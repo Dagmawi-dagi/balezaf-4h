@@ -27,6 +27,7 @@ const links = computed(() => [
   { label: t.value.nav.about, to: '/about' },
   { label: t.value.nav.products, to: '/products' },
   { label: t.value.nav.blog, to: '/blog' },
+  { label: t.value.nav.events, to: '/events' },
   { label: t.value.nav.order, to: '/order' },
   { label: t.value.nav.careers, to: '/careers' },
 ])
@@ -39,7 +40,7 @@ const links = computed(() => [
         <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
           <a href="tel:+251914300007" class="whitespace-nowrap transition hover:text-[#b8d7af]">+251 914 300 007</a>
           <a href="tel:+251914705089" class="hidden whitespace-nowrap transition hover:text-[#b8d7af] sm:inline">+251 914 705 089</a>
-          <a href="mailto:destaalcohol@gmail.com" class="hidden truncate transition hover:text-[#b8d7af] sm:inline">destaalcohol@gmail.com</a>
+          <a href="mailto:balezafalcohol@gmail.com" class="hidden truncate transition hover:text-[#b8d7af] sm:inline">balezafalcohol@gmail.com</a>
         </div>
         <div class="flex items-center gap-3 sm:gap-4">
           <span class="hidden items-center gap-2 whitespace-nowrap text-[#b8d7af] md:inline-flex">
@@ -72,7 +73,7 @@ const links = computed(() => [
     </div>
     <div class="mx-auto flex max-w-7xl min-w-0 items-center justify-between gap-4 px-4 py-4 sm:px-6 sm:py-5 lg:px-10">
       <NuxtLink to="/" class="flex min-w-0 shrink items-center gap-2 sm:gap-3" aria-label="Balezaf Alcohol Liquors Factory PLC home">
-        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/balezaf%20alcohol%20liquors%20factory%20plc%20LOGO-qsQOjEqqCnEubCgRx3GHDzu11GaPo2.png" alt="Balezaf Alcohol Liquors Factory PLC logo" class="h-10 w-10 shrink-0 rounded-full object-cover sm:h-12 sm:w-12" />
+        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/balezaf%20alcohol%20liquors%20factory%20plc%20LOGO-qsQOjEqqCnEubCgRx3GHDzu11GaPo2.png" alt="Balezaf Alcohol Liquors Factory PLC logo" class="h-10 w-10 shrink-0 rounded-full object-cover sm:h-12 sm:w-12" loading="eager" decoding="async" />
         <div class="min-w-0 max-w-[170px] leading-tight sm:max-w-[220px]">
           <span class="block truncate text-[11px] font-semibold uppercase tracking-[0.06em] sm:text-sm sm:tracking-[0.08em]">Balezaf</span>
           <span class="mt-1 block truncate text-[8px] uppercase tracking-[0.14em] text-[#65975d] sm:text-[9px] sm:tracking-[0.22em]">Alcohol &amp; Liquor Factory</span>

@@ -10,12 +10,28 @@
     "about": "About Us",
     "products": "Products",
     "blog": "Blog",
+    "events": "Events",
     "order": "Order",
     "careers": "Careers",
     "contact": "Contact Us",
     "admin": "Admin",
     "menu": "Menu",
     "language": "Language"
+  },
+  "events": {
+    "eyebrow": "Gather with us",
+    "title": "Events made for",
+    "titleItalic": "good company.",
+    "desc": "Join tastings, workshops, and cultural moments from the Balezaf community.",
+    "upcoming": "Upcoming events",
+    "calendar": "The events calendar",
+    "reserve": "Reserve a place",
+    "empty": "New events are being planned.",
+    "emptyHint": "Check back soon for tasting dates and cultural evenings.",
+    "viewJournal": "Read the journal",
+    "hostEyebrow": "Host with us",
+    "hostTitle": "Planning a tasting, launch, or cultural evening? Let's make it memorable.",
+    "hostCta": "Talk to our team"
   },
   "hero": {
     "badge": "Made with patience · Bottled with purpose",

@@ -1,32 +1,30 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useEvents } from '~/composables/useEvents'
 
-const defaultPosts = [
+usePageSeo({
+  title: 'Journal & Events | Balezaf Alcohol & Liquors',
+  description:
+    'Stories from the Balezaf distillery: Ethiopian botanicals, cocktail serve notes, hospitality culture, and upcoming tastings in Addis Ababa.',
+  path: '/blog',
+})
+
+interface JournalItem {
+  kind: 'Blog' | 'Event'
+  category: string
+  title: string
+  date: string
+  image: string
+  text: string
+  place?: string
+  fullContent?: string
+}
+
+const defaultPosts: JournalItem[] = [
   { kind: 'Blog', category: 'MAKING BALEZAF', title: 'The botanicals that make our gin unmistakably Ethiopian', date: '12 April 2026', image: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/balezaf_blog_bg_green-VvU1YVwjlyPHJV2gYJlczTbYJ6iLwp.png', text: 'From bright citrus to fragrant herbs, explore the local ingredients that shape our signature profile.' },
   { kind: 'Blog', category: 'SERVE NOTES', title: 'A better highball starts with patience', date: '28 March 2026', image: '', text: 'A simple ritual for a fresh, balanced serve that lets every note in the bottle breathe.' },
   { kind: 'Blog', category: 'PEOPLE & PLACE', title: 'Inside the new generation of Addis hospitality', date: '04 February 2026', image: '', text: 'The bartenders, chefs, and hosts building a more generous drinks culture in Ethiopia.' },
 ]
-
-const defaultEvents = [
-  { kind: 'Event', category: 'UPCOMING EVENT', title: 'Balezaf Tasting Table', date: '18 May 2026', image: '', place: 'Balezaf House · Addis Ababa', text: 'An intimate evening exploring our newest botanical spirits and seasonal serves.' },
-  { kind: 'Event', category: 'UPCOMING EVENT', title: 'Taste of Ethiopia', date: '06 June 2026', image: '', place: 'Millennium Hall · Addis Ababa', text: 'Meet our makers and discover the ingredients behind Ethiopia’s modern spirit.' },
-  { kind: 'Event', category: 'UPCOMING EVENT', title: 'Craft & Culture', date: '24 July 2026', image: '', place: 'The Skylight Garden · Addis Ababa', text: 'A creative gathering pairing local food, music, and considered cocktails.' },
-]
-
-const posts = ref([...defaultPosts])
-const events = ref([...defaultEvents])
-
-const journalItems = computed(() => [...posts.value, ...events.value])
-const fallbackImage = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/balezaf_blog_bg_green-VvU1YVwjlyPHJV2gYJlczTbYJ6iLwp.png'
-const selectedPost = ref<(typeof journalItems.value)[number] | null>(null)
-
-function openPost(post: (typeof journalItems.value)[number]) {
-  selectedPost.value = post
-}
-
-function closePost() {
-  selectedPost.value = null
-}
 
 function formatDate(isoString: string): string {
   try {
@@ -37,64 +35,56 @@ function formatDate(isoString: string): string {
   }
 }
 
-async function fetchBlogPosts() {
-  try {
-    const res: any = await $fetch('/api/blogs')
-    if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
-      posts.value = res.data.map((p: any) => ({
-        kind: 'Blog',
-        category: p.category || 'MAKING BALEZAF',
-        title: p.title,
-        date: formatDate(p.createdAt),
-        image: p.imageUrl || '',
-        text: p.excerpt || p.content?.slice(0, 140) + '...',
-        fullContent: p.content,
-      }))
-      return
-    }
-  } catch (err) {
-    console.warn('Could not fetch posts from API, falling back to local/default:', err)
-  }
-
-  // Fallback to localStorage if API wasn't available
-  if (typeof window !== 'undefined') {
+const { data: blogPosts } = await useAsyncData<JournalItem[]>(
+  'journal-blog-posts',
+  async () => {
     try {
-      const storedPosts = localStorage.getItem('balezaf_blog_posts')
-      if (storedPosts) {
-        const parsed = JSON.parse(storedPosts)
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          posts.value = parsed.map((p: any) => ({
-            ...p,
-            kind: 'Blog',
-          }))
-        }
+      const res: any = await $fetch('/api/blogs')
+      if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
+        return res.data.map((p: any) => ({
+          kind: 'Blog' as const,
+          category: p.category || 'MAKING BALEZAF',
+          title: p.title,
+          date: formatDate(p.createdAt),
+          image: p.imageUrl || '',
+          text: p.excerpt || `${p.content?.slice(0, 140) || ''}...`,
+          fullContent: p.content,
+        }))
       }
-    } catch (e) {
-      console.warn('Could not hydrate blog items from localStorage', e)
+    } catch (err) {
+      console.warn('Could not fetch posts from API:', err)
     }
-  }
+    return defaultPosts
+  },
+  { default: () => defaultPosts, server: true }
+)
+
+const { events: eventRecords } = useEvents()
+
+const posts = computed(() => blogPosts.value || defaultPosts)
+const events = computed<JournalItem[]>(() =>
+  (eventRecords.value || []).map((event) => ({
+    kind: 'Event',
+    category: event.category,
+    title: event.title,
+    date: event.date,
+    image: event.image || '',
+    place: event.place,
+    text: event.text,
+  }))
+)
+
+const journalItems = computed(() => [...posts.value, ...events.value])
+const fallbackImage = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/balezaf_blog_bg_green-VvU1YVwjlyPHJV2gYJlczTbYJ6iLwp.png'
+const selectedPost = ref<JournalItem | null>(null)
+
+function openPost(post: JournalItem) {
+  selectedPost.value = post
 }
 
-onMounted(() => {
-  fetchBlogPosts()
-
-  if (typeof window !== 'undefined') {
-    try {
-      const storedEvents = localStorage.getItem('balezaf_events')
-      if (storedEvents) {
-        const parsed = JSON.parse(storedEvents)
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          events.value = parsed.map((e: any) => ({
-            ...e,
-            kind: 'Event',
-          }))
-        }
-      }
-    } catch (e) {
-      console.warn('Could not hydrate events from localStorage', e)
-    }
-  }
-})
+function closePost() {
+  selectedPost.value = null
+}
 </script>
 
 <template>

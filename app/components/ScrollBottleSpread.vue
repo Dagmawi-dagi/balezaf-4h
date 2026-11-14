@@ -25,7 +25,7 @@ interface ShowcaseBottle {
 const bottles: ShowcaseBottle[] = [
   {
     id: 'gin',
-    name: 'Desta Dry Gin',
+    name: 'Balezaf Dry Gin',
     category: 'Botanical Gin',
     abv: '40% ABV',
     botanical: 'Kosoret & Highland Juniper',
@@ -45,7 +45,7 @@ const bottles: ShowcaseBottle[] = [
   },
   {
     id: 'vodka',
-    name: 'Desta Vodka',
+    name: 'Balezaf Vodka',
     category: 'Pure Vodka',
     abv: '40% ABV',
     botanical: 'Volcanic Aquifer Water',
@@ -65,7 +65,7 @@ const bottles: ShowcaseBottle[] = [
   },
   {
     id: 'uozo',
-    name: 'Desta Uozo',
+    name: 'Balezaf Uozo',
     category: 'Classic Spirit',
     abv: '41% ABV',
     botanical: 'Mediterranean Anisette',
@@ -85,7 +85,7 @@ const bottles: ShowcaseBottle[] = [
   },
   {
     id: 'cognac',
-    name: 'Desta Brandy',
+    name: 'Balezaf Brandy',
     category: 'Distilled Brandy',
     abv: '40% ABV',
     botanical: 'Oak Matured & Dried Fig',
@@ -295,6 +295,7 @@ onUnmounted(() => {
             :alt="bottle.name"
             class="h-64 sm:h-76 md:h-84 w-auto max-w-[130px] sm:max-w-[155px] object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.7)]"
             loading="lazy"
+            decoding="async"
           />
         </div>
 

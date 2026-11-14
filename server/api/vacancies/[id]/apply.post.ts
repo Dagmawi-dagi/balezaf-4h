@@ -1,5 +1,13 @@
 import { defineEventHandler, getRouterParam, readMultipartFormData, readBody, createError } from 'h3'
 import { prisma } from '../../../utils/prisma'
+import {
+  MAX_FILES_PER_APPLICATION,
+  MAX_TOTAL_UPLOAD_BYTES,
+  removeStoredFile,
+  saveUploadedFile,
+  type PendingUpload,
+  type SavedUpload,
+} from '../../../utils/uploads'
 
 export default defineEventHandler(async (event) => {
   const routerVacancyId = getRouterParam(event, 'id')
@@ -17,6 +25,7 @@ export default defineEventHandler(async (event) => {
   let uploadedFiles: string[] = []
   let resumeUrl = ''
   let coverLetter = ''
+  const pendingUploads: PendingUpload[] = []
 
   if (contentType.includes('multipart/form-data')) {
     const parts = await readMultipartFormData(event)
@@ -41,7 +50,17 @@ export default defineEventHandler(async (event) => {
           }
         } else if (name === 'uploaded_files') {
           if (part.filename) {
-            uploadedFiles.push(part.filename)
+            if (pendingUploads.length >= MAX_FILES_PER_APPLICATION) {
+              throw createError({
+                statusCode: 400,
+                statusMessage: `You can upload at most ${MAX_FILES_PER_APPLICATION} files.`,
+              })
+            }
+            pendingUploads.push({
+              filename: part.filename,
+              data: part.data,
+              mimeType: part.type,
+            })
           }
         } else if (name === 'fullName') {
           fullName = part.data.toString('utf-8')
@@ -115,38 +134,71 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const application = await prisma.vacancyApplication.create({
-    data: {
-      vacancyId,
-      fullName: String(fullName).trim(),
-      email: email ? String(email).trim().toLowerCase() : null,
-      phone: phoneNumber ? String(phoneNumber).trim() : null,
-      phoneNumber: phoneNumber ? String(phoneNumber).trim() : null,
-      gender: gender ? String(gender).trim() : null,
-      workExperience: workExperience ? String(workExperience).trim() : null,
-      languages,
-      skills,
-      workExperienceInformation: workExperienceInformation ? workExperienceInformation : undefined,
-      uploadedFiles,
-      resumeUrl: resumeUrl ? String(resumeUrl).trim() : null,
-      coverLetter: coverLetter ? String(coverLetter).trim() : null,
-      status: 'PENDING',
-    },
-    include: {
-      vacancy: {
-        select: {
-          id: true,
-          title: true,
-          team: true,
-          company: true,
-        },
-      },
-    },
-  })
+  const totalUploadBytes = pendingUploads.reduce((total, upload) => total + upload.data.length, 0)
+  if (totalUploadBytes > MAX_TOTAL_UPLOAD_BYTES) {
+    throw createError({
+      statusCode: 413,
+      statusMessage: 'The combined size of uploaded files must not exceed 25 MB.',
+    })
+  }
 
-  return {
-    success: true,
-    message: 'Vacancy applied successfully!',
-    data: application,
+  const savedUploads: SavedUpload[] = []
+
+  try {
+    for (const upload of pendingUploads) {
+      savedUploads.push(await saveUploadedFile(upload))
+    }
+
+    const application = await prisma.vacancyApplication.create({
+      data: {
+        vacancyId,
+        fullName: String(fullName).trim(),
+        email: email ? String(email).trim().toLowerCase() : null,
+        phone: phoneNumber ? String(phoneNumber).trim() : null,
+        phoneNumber: phoneNumber ? String(phoneNumber).trim() : null,
+        gender: gender ? String(gender).trim() : null,
+        workExperience: workExperience ? String(workExperience).trim() : null,
+        languages,
+        skills,
+        workExperienceInformation: workExperienceInformation ? workExperienceInformation : undefined,
+        uploadedFiles: savedUploads.length > 0
+          ? savedUploads.map((file) => file.originalName)
+          : uploadedFiles,
+        files: savedUploads.length > 0
+          ? {
+              create: savedUploads.map((file) => ({
+                originalName: file.originalName,
+                storedName: file.storedName,
+                mimeType: file.mimeType,
+                size: file.size,
+              })),
+            }
+          : undefined,
+        resumeUrl: resumeUrl ? String(resumeUrl).trim() : null,
+        coverLetter: coverLetter ? String(coverLetter).trim() : null,
+        status: 'PENDING',
+      },
+      include: {
+        vacancy: {
+          select: {
+            id: true,
+            title: true,
+            team: true,
+            company: true,
+          },
+        },
+        files: true,
+      },
+    })
+
+    return {
+      success: true,
+      message: 'Vacancy applied successfully!',
+      data: application,
+    }
+  } catch (error) {
+    // Never leave orphaned files behind if saving the application failed.
+    await Promise.all(savedUploads.map((file) => removeStoredFile(file.storedName)))
+    throw error
   }
 })

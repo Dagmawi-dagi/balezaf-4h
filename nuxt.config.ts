@@ -8,6 +8,16 @@ export default defineNuxtConfig({
     port: 3000,
   },
   modules: ['@vueform/nuxt'],
+  runtimeConfig: {
+    public: {
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://balezaf.com',
+    },
+  },
+  nitro: {
+    experimental: {
+      websocket: true,
+    },
+  },
   css: ['~/assets/css/main.css', '@vueform/vueform/dist/vueform.css'],
   vite: {
     plugins: [tailwindcss()],

@@ -3,12 +3,31 @@ import { ref } from 'vue'
 
 const inquirySent = ref(false)
 
+usePageSeo({
+  title: 'Contact Balezaf | Wholesale, Distribution & Partnerships',
+  description:
+    'Contact the Balezaf distillery team in Addis Ababa for wholesale orders, retail distribution, partnerships, or bottle enquiries.',
+  path: '/contact',
+})
+
 const submitInquiry = async (FormD: any, form$: any) => {
+  const data = form$.data
   try {
+    await $fetch('/api/inquiries', {
+      method: 'POST',
+      body: {
+        name: data.name,
+        email: data.email,
+        message: data.message,
+        source: 'CONTACT',
+      },
+    })
     inquirySent.value = true
     frontEndErrorFeedback().success('Thanks! Your inquiry has been received.')
+    form$.reset()
   } catch (error) {
     frontEndErrorFeedback().err(error)
+    throw error
   }
 }
 </script>
@@ -29,7 +48,7 @@ const submitInquiry = async (FormD: any, form$: any) => {
             <div class="mt-8 space-y-4 text-sm text-[#587361]">
               <p><span class="mr-2 text-[#6d9b6b]">✦</span>Addis Ababa, Ethiopia</p>
               <p><span class="mr-2 text-[#6d9b6b]">✦</span>+251 914 300 007</p>
-              <p><span class="mr-2 text-[#6d9b6b]">✦</span>destaalcohol@gmail.com</p>
+              <p><span class="mr-2 text-[#6d9b6b]">✦</span>balezafalcohol@gmail.com</p>
             </div>
             <div class="mt-8 border-t border-[#d9e6d5] pt-6">
               <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#6d9b6b]">Hours</p>

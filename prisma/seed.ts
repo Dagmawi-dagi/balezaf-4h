@@ -1,20 +1,95 @@
 import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 
 const prisma = new PrismaClient()
+
+function readJson<T>(relativePath: string): T {
+  return JSON.parse(readFileSync(path.resolve(process.cwd(), relativePath), 'utf-8')) as T
+}
+
+function productSeedData(product: any, index: number) {
+  return {
+    name: product.name,
+    category: product.category || 'Craft Spirit',
+    volume: product.volume || '750ml',
+    abv: product.abv || '40% Vol.',
+    tagline: product.tagline || '',
+    note: product.note || '',
+    imageKey: product.imageKey || 'gin',
+    imageUrl: product.imageUrl || null,
+    color: product.color || '#52965b',
+    glowColor: product.glowColor || 'rgba(82, 150, 91, 0.45)',
+    aroma: product.aroma || '',
+    palate: product.palate || '',
+    finish: product.finish || '',
+    serving: product.serving || '',
+    isTopFlagship: Boolean(product.isTopFlagship),
+    sortOrder: index,
+  }
+}
+
+function eventSeedData(event: any, index: number) {
+  return {
+    title: event.title,
+    date: event.date,
+    place: event.place || 'Addis Ababa',
+    category: event.category || 'UPCOMING EVENT',
+    text: event.text || '',
+    image: event.image || null,
+    status: event.status || 'Published',
+    sortOrder: index,
+  }
+}
+
+function testimonialSeedData(testimonial: any, index: number) {
+  const createdAt = testimonial.createdAt ? new Date(testimonial.createdAt) : null
+
+  return {
+    type: testimonial.type === 'employee' ? 'EMPLOYEE' as const : 'CUSTOMER' as const,
+    author: testimonial.author || null,
+    title: testimonial.title || null,
+    titleAm: testimonial.titleAm || null,
+    establishment: testimonial.establishment || null,
+    establishmentAm: testimonial.establishmentAm || null,
+    rating: testimonial.rating ? Number(testimonial.rating) : null,
+    badge: testimonial.badge || null,
+    initials: testimonial.initials || null,
+    avatar: testimonial.avatar || null,
+    featured: Boolean(testimonial.featured),
+    name: testimonial.name || null,
+    role: testimonial.role || null,
+    tenure: testimonial.tenure || null,
+    image: testimonial.image || null,
+    specialty: testimonial.specialty || null,
+    quote: testimonial.quote || '',
+    quoteAm: testimonial.quoteAm || null,
+    highlights: Array.isArray(testimonial.highlights) ? testimonial.highlights : [],
+    sortOrder: index,
+    ...(createdAt && !Number.isNaN(createdAt.getTime()) ? { createdAt } : {}),
+  }
+}
 
 async function main() {
   console.log('🌱 Seeding Balezaf database...')
 
+  if (!process.env.ADMIN_PASSWORD && process.env.NODE_ENV === 'production') {
+    throw new Error('ADMIN_PASSWORD is required when seeding with NODE_ENV=production.')
+  }
+
   // 1. Admin User
-  const adminEmail = 'admin@balezaf.et'
+  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@balezaf.et').trim().toLowerCase()
+  const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@123456'
+  const usingDefaultPassword = !process.env.ADMIN_PASSWORD
+
   const existingAdmin = await prisma.user.findUnique({
     where: { email: adminEmail },
   })
 
   let adminUser = existingAdmin
   if (!existingAdmin) {
-    const passwordHash = await bcrypt.hash('Admin@123456', 10)
+    const passwordHash = await bcrypt.hash(adminPassword, 10)
     adminUser = await prisma.user.create({
       data: {
         email: adminEmail,
@@ -23,7 +98,10 @@ async function main() {
         role: 'ADMIN',
       },
     })
-    console.log(`✅ Created default admin user: ${adminEmail} (password: Admin@123456)`)
+    console.log(`✅ Created admin user: ${adminEmail}`)
+    if (usingDefaultPassword) {
+      console.warn('⚠️  Using the default development password. Set ADMIN_PASSWORD before seeding a real environment.')
+    }
   } else {
     console.log(`ℹ️ Admin user already exists: ${adminEmail}`)
   }
@@ -126,6 +204,179 @@ async function main() {
     }
   }
   console.log(`✅ Seeded default job vacancies and sample application.`)
+
+  // 4. Product catalogue
+  const products = readJson<any[]>('app/data/products.json')
+  for (const [index, product] of products.entries()) {
+    const data = productSeedData(product, index)
+    await prisma.product.upsert({
+      where: { id: product.id },
+      update: data,
+      create: { id: product.id, ...data },
+    })
+  }
+  console.log(`✅ Seeded ${products.length} products.`)
+
+  // 5. Events
+  const events = readJson<any[]>('app/data/events.json')
+  for (const [index, event] of events.entries()) {
+    const data = eventSeedData(event, index)
+    await prisma.event.upsert({
+      where: { id: event.id },
+      update: data,
+      create: { id: event.id, ...data },
+    })
+  }
+  console.log(`✅ Seeded ${events.length} events.`)
+
+  // 6. Testimonials
+  const testimonials = readJson<any[]>('app/data/testimonials.json')
+  for (const [index, testimonial] of testimonials.entries()) {
+    const data = testimonialSeedData(testimonial, index)
+    await prisma.testimonial.upsert({
+      where: { id: testimonial.id },
+      update: data,
+      create: { id: testimonial.id, ...data },
+    })
+  }
+  console.log(`✅ Seeded ${testimonials.length} testimonials.`)
+
+  // 7. Demo inquiries (skipped in production unless explicitly enabled)
+  const shouldSeedInquiries =
+    process.env.SEED_DEMO_INQUIRIES === 'true' ||
+    (process.env.SEED_DEMO_INQUIRIES !== 'false' && process.env.NODE_ENV !== 'production')
+
+  if (shouldSeedInquiries) {
+    const now = Date.now()
+    const hoursAgo = (hours: number) => new Date(now - hours * 60 * 60 * 1000)
+
+    const demoInquiries = [
+      {
+        id: 'demo-inquiry-order-1',
+        name: 'Selamawit Bekele',
+        email: 'selamawit.bekele@example.com',
+        phone: '+251 91 234 5678',
+        company: 'Hyatt Regency Addis',
+        message:
+          'We are refreshing our lobby bar menu and would like 24 bottles of the flagship gin plus 12 of the vodka for a launch weekend.',
+        source: 'ORDER' as const,
+        status: 'NEW' as const,
+        orderArea: 'Addis Ababa · Bole',
+        product: 'Balezaf Signature Gin',
+        quantity: '36 bottles',
+        assignedTo: null,
+        notes: null,
+        repliedAt: null,
+        createdAt: hoursAgo(2),
+        updatedAt: hoursAgo(2),
+      },
+      {
+        id: 'demo-inquiry-home-1',
+        name: 'Daniel Mekonnen',
+        email: 'daniel.mekonnen@example.com',
+        phone: '+251 92 345 6789',
+        company: null,
+        message:
+          'I tasted Balezaf at a wedding in Entoto last month. Where can I buy a bottle in Addis, and do you deliver to Kazanchis?',
+        source: 'HOME' as const,
+        status: 'IN_PROGRESS' as const,
+        orderArea: null,
+        product: null,
+        quantity: null,
+        assignedTo: 'Balezaf Head Administrator',
+        notes: 'Shared the retailer list and asked for a delivery address. Waiting on reply.',
+        repliedAt: null,
+        createdAt: hoursAgo(20),
+        updatedAt: hoursAgo(6),
+      },
+      {
+        id: 'demo-inquiry-contact-1',
+        name: 'Hanna Girma',
+        email: 'hanna.girma@example.com',
+        phone: '+251 93 456 7890',
+        company: 'Sheraton Addis Events',
+        message:
+          'We are planning a corporate gala in December and would like a tasting station with a brand ambassador. Can you send a proposal?',
+        source: 'CONTACT' as const,
+        status: 'RESPONDED' as const,
+        orderArea: null,
+        product: null,
+        quantity: null,
+        assignedTo: 'Events Team',
+        notes: 'Proposal sent with two activation packages. Follow up on 20 Nov.',
+        repliedAt: hoursAgo(28),
+        createdAt: hoursAgo(52),
+        updatedAt: hoursAgo(28),
+      },
+      {
+        id: 'demo-inquiry-order-2',
+        name: 'Yonas Tesfaye',
+        email: 'yonas.tesfaye@example.com',
+        phone: '+251 94 567 8901',
+        company: 'The Lantern Lounge',
+        message:
+          'Opening a new cocktail bar in Piassa. Interested in a monthly wholesale allocation and staff training on the Balezaf range.',
+        source: 'ORDER' as const,
+        status: 'IN_PROGRESS' as const,
+        orderArea: 'Addis Ababa · Piassa',
+        product: 'Balezaf Full Range',
+        quantity: '60 bottles / month',
+        assignedTo: 'Commercial Team',
+        notes: 'Requested trade licence and projected monthly volume. Site visit scheduled.',
+        repliedAt: null,
+        createdAt: hoursAgo(74),
+        updatedAt: hoursAgo(30),
+      },
+      {
+        id: 'demo-inquiry-contact-2',
+        name: 'Marta Alemu',
+        email: 'marta.alemu@example.com',
+        phone: '+251 91 678 9012',
+        company: 'Ethio Telecom Staff Events',
+        message: 'Do you offer branded gift boxes for end-of-year staff awards? Looking for around 40 units.',
+        source: 'CONTACT' as const,
+        status: 'CLOSED' as const,
+        orderArea: null,
+        product: null,
+        quantity: null,
+        assignedTo: 'Commercial Team',
+        notes: 'Order confirmed and delivered. Customer very happy with the custom ribbon.',
+        repliedAt: hoursAgo(120),
+        createdAt: hoursAgo(168),
+        updatedAt: hoursAgo(96),
+      },
+      {
+        id: 'demo-inquiry-home-2',
+        name: 'Kalkidan Desta',
+        email: 'kalkidan@example.com',
+        phone: '+251 92 789 0123',
+        company: null,
+        message: 'I would love to visit the distillery with a small group. Do you run public tours on Saturdays?',
+        source: 'HOME' as const,
+        status: 'RESPONDED' as const,
+        orderArea: null,
+        product: null,
+        quantity: null,
+        assignedTo: 'Events Team',
+        notes: 'Sent the tour calendar and reserved 4 places for the next Saturday session.',
+        repliedAt: hoursAgo(48),
+        createdAt: hoursAgo(60),
+        updatedAt: hoursAgo(48),
+      },
+    ]
+
+    for (const inquiry of demoInquiries) {
+      const { id, ...data } = inquiry
+      await prisma.inquiry.upsert({
+        where: { id },
+        update: data,
+        create: { id, ...data },
+      })
+    }
+    console.log(`✅ Seeded ${demoInquiries.length} demo inquiries.`)
+  } else {
+    console.log('ℹ️ Skipped demo inquiries (SEED_DEMO_INQUIRIES=false or NODE_ENV=production).')
+  }
 
   console.log('🎉 Seeding completed successfully!')
 }

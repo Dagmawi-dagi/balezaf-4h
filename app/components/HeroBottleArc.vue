@@ -22,7 +22,7 @@ const activeBottle = computed(() => {
   if (!bottles.value || bottles.value.length === 0) {
     return {
       id: 'default',
-      name: 'Desta Spirit',
+      name: 'Balezaf Spirit',
       category: 'Signature Spirit',
       volume: '750ml',
       abv: '40% Vol.',
@@ -213,6 +213,8 @@ onUnmounted(() => {
             :alt="bottle.name"
             class="h-36 w-auto max-w-[90px] object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,0.5)] transition-all sm:h-48 sm:max-w-[115px] lg:h-54 lg:max-w-[130px]"
             loading="eager"
+            fetchpriority="high"
+            decoding="async"
             draggable="false"
           />
         </div>

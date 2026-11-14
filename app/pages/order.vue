@@ -1,22 +1,40 @@
 <script setup lang="ts">
+import { ref } from 'vue'
+
+const orderSent = ref(false)
+
+usePageSeo({
+  title: 'Order Wholesale Spirits | Balezaf Alcohol & Liquors',
+  description:
+    'Place a local or export order for Balezaf gins, vodkas, ouzo, zebib, and liqueurs. Our sales team follows up with availability, pricing, and delivery details.',
+  path: '/order',
+})
+
 const submitOrder = async (FormD: any, form$: any) => {
   const data = form$.data
-  const subject = encodeURIComponent(`Order inquiry from ${data.name || 'website visitor'}`)
-  const body = encodeURIComponent([
-    `Order area: ${data.area || 'Local'}`,
-    `Product: ${data.product || ''}`,
-    `Quantity: ${data.quantity || ''}`,
-    `Name: ${data.name || ''}`,
-    `Company: ${data.company || 'N/A'}`,
-    `Email: ${data.email || ''}`,
-    `Phone: ${data.phone || ''}`,
-    '',
-    data.message || '',
-  ].join('\n'))
 
-  frontEndErrorFeedback().success('Opening your email client to dispatch order inquiry...')
-  if (typeof window !== 'undefined') {
-    window.location.href = `mailto:destaalcohol@gmail.com?subject=${subject}&body=${body}`
+  try {
+    await $fetch('/api/inquiries', {
+      method: 'POST',
+      body: {
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        company: data.company,
+        message: data.message,
+        source: 'ORDER',
+        orderArea: data.area,
+        product: data.product,
+        quantity: data.quantity,
+      },
+    })
+
+    orderSent.value = true
+    frontEndErrorFeedback().success('Your order inquiry has been sent to our sales team.')
+    form$.reset()
+  } catch (error) {
+    frontEndErrorFeedback().err(error)
+    throw error
   }
 }
 </script>
@@ -44,16 +62,23 @@ const submitOrder = async (FormD: any, form$: any) => {
             <p class="eyebrow">Order form</p>
             <h2 class="mt-3 font-serif text-4xl leading-tight tracking-[-0.03em] sm:text-5xl">Let&apos;s talk about your order.</h2>
             <p class="mt-5 max-w-md text-sm leading-6 text-[#53705c] sm:text-base">
-              For local or export orders, complete the form and your email client will prepare a message for our sales team.
+              For local or export orders, complete the form and our sales team will follow up with availability, pricing, and delivery details.
             </p>
             <div class="mt-8 border-t border-[#d7e1d2] pt-6 text-sm leading-7 text-[#315a43]">
               <p>Orders & partnerships</p>
-              <a class="block font-semibold text-[#17633a] hover:underline" href="mailto:destaalcohol@gmail.com">destaalcohol@gmail.com</a>
+              <a class="block font-semibold text-[#17633a] hover:underline" href="mailto:balezafalcohol@gmail.com">balezafalcohol@gmail.com</a>
               <a class="block hover:text-[#17633a]" href="tel:+251914300007">+251 914 300 007</a>
             </div>
           </div>
 
           <div class="rounded-3xl bg-[#f1f5ed] p-6 sm:p-8 lg:p-10 shadow-sm">
+            <div
+              v-if="orderSent"
+              class="mb-6 rounded-xl border border-[#b8d7af] bg-white p-4 text-sm text-[#35653c]"
+            >
+              Thanks — your order inquiry has been received. Our sales team will contact you shortly.
+            </div>
+
             <ClientOnly>
               <Vueform :endpoint="submitOrder">
                 <RadiogroupElement
@@ -118,7 +143,7 @@ const submitOrder = async (FormD: any, form$: any) => {
                 />
                 <ButtonElement
                   name="submit"
-                  button-label="Prepare order email"
+                  button-label="Send order inquiry ↗"
                   :submits="true"
                   :full="true"
                 />

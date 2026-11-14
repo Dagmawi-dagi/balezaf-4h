@@ -19,9 +19,10 @@ function closeProductModal() {
   selectedProduct.value = null
 }
 
-useSeoMeta({
-  title: 'Products | Desta Spirits & Liqueurs',
+usePageSeo({
+  title: 'Products | Balezaf Spirits & Liqueurs',
   description: 'Explore the complete 10-bottle portfolio of spirits and craft liqueurs made in Ethiopia.',
+  path: '/products',
 })
 </script>
 
@@ -76,6 +77,7 @@ useSeoMeta({
                   :alt="product.name"
                   class="relative z-10 h-48 w-auto max-w-[125px] object-contain drop-shadow-xl transition-transform duration-500 group-hover:scale-105 sm:h-56 sm:max-w-[145px] lg:h-60 lg:max-w-[155px]"
                   loading="lazy"
+                  decoding="async"
                 />
               </div>
 

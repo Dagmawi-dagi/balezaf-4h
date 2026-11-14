@@ -1,6 +1,7 @@
 import { defineEventHandler, getRouterParam, createError } from 'h3'
 import { prisma } from '../../utils/prisma'
 import { requireAdmin } from '../../utils/auth'
+import { removeStoredFile } from '../../utils/uploads'
 
 export default defineEventHandler(async (event) => {
   requireAdmin(event)
@@ -15,6 +16,11 @@ export default defineEventHandler(async (event) => {
 
   const existing = await prisma.vacancyApplication.findUnique({
     where: { id },
+    include: {
+      files: {
+        select: { storedName: true },
+      },
+    },
   })
 
   if (!existing) {
@@ -27,6 +33,8 @@ export default defineEventHandler(async (event) => {
   await prisma.vacancyApplication.delete({
     where: { id },
   })
+
+  await Promise.all(existing.files.map((file) => removeStoredFile(file.storedName)))
 
   return {
     success: true,

@@ -141,6 +141,8 @@ onBeforeUnmount(() => {
                 :src="product.image"
                 :alt="product.name"
                 class="relative z-10 h-64 w-auto max-w-[170px] object-contain drop-shadow-[0_20px_25px_rgba(0,0,0,0.65)] transition-transform duration-500 hover:scale-105 sm:h-76 md:h-80"
+                loading="lazy"
+                decoding="async"
               />
 
               <!-- Bottom Amharic / Origin Badge -->

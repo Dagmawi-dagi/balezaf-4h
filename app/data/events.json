@@ -1,0 +1,32 @@
+[
+  {
+    "id": "evt-1",
+    "title": "Balezaf Tasting Table",
+    "date": "18 May 2026",
+    "place": "Balezaf House · Addis Ababa",
+    "category": "UPCOMING EVENT",
+    "image": "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/balezaf_blog_bg_green-VvU1YVwjlyPHJV2gYJlczTbYJ6iLwp.png",
+    "text": "An intimate evening exploring our newest botanical spirits and seasonal serves with our master distillers.",
+    "status": "Published"
+  },
+  {
+    "id": "evt-2",
+    "title": "Taste of Ethiopia",
+    "date": "06 June 2026",
+    "place": "Millennium Hall · Addis Ababa",
+    "category": "UPCOMING EVENT",
+    "image": "",
+    "text": "Meet our makers and discover the indigenous botanicals behind Ethiopia’s modern spirits.",
+    "status": "Published"
+  },
+  {
+    "id": "evt-3",
+    "title": "Craft & Culture Gala",
+    "date": "24 July 2026",
+    "place": "The Skylight Garden · Addis Ababa",
+    "category": "UPCOMING EVENT",
+    "image": "",
+    "text": "A creative gathering pairing local culinary craft, live music, and considered cocktail pairings.",
+    "status": "Published"
+  }
+]

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
-import { type ProductItem, resolveBottleImage, useProducts } from '~/composables/useProducts'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { type ProductItem, useProducts } from '~/composables/useProducts'
 import { useAuth } from '~/composables/useAuth'
+import { useEvents, type EventItem } from '~/composables/useEvents'
 import { useTestimonials, type CustomerTestimonial, type EmployeeTestimonial, type TestimonialItem } from '~/composables/useTestimonials'
 
 const {
   products,
-  topProducts,
   updateProduct,
   addProduct,
   deleteProduct,
@@ -17,23 +17,29 @@ const {
 } = useProducts()
 
 const {
+  events,
+  refresh: refreshEvents,
+  addEvent,
+  updateEvent,
+  deleteEvent,
+} = useEvents({ all: true })
+
+const {
   allTestimonials,
   customerTestimonials,
   employeeTestimonials,
   addTestimonial,
   updateTestimonial,
   deleteTestimonial,
-  resetToDefaults: resetTestimonialsToDefaults,
   downloadJsonFile: downloadTestimonialsJson,
-  importJsonString: importTestimonialsJsonString,
   fetchServerTestimonials,
 } = useTestimonials()
 
 const { user, loading: authLoading, initialized: authInitialized, fetchUser, login, logout } = useAuth()
 
 const loginForm = reactive({
-  email: 'admin@balezaf.et',
-  password: 'Admin@123456',
+  email: '',
+  password: '',
 })
 const loginError = ref('')
 const isLoggingIn = ref(false)
@@ -48,6 +54,7 @@ async function handleAdminLogin() {
   } else {
     notify('Welcome back, Admin!')
     await fetchBackendData()
+    startInquirySocket()
   }
 }
 
@@ -62,16 +69,18 @@ async function handleAdminLoginVueform(FD: any, form$: any) {
   } else {
     frontEndErrorFeedback().success('Welcome back, Admin!')
     await fetchBackendData()
+    startInquirySocket()
   }
 }
 
 async function handleAdminLogout() {
+  stopInquirySocket()
   await logout()
   notify('Signed out successfully.')
 }
 
 const activeTab = ref('Products')
-const tabs = ['Products', 'Testimonials', 'Overview', 'Events', 'Blog posts', 'Job vacancies', 'Applications']
+const tabs = ['Products', 'Testimonials', 'Overview', 'Events', 'Blog posts', 'Job vacancies', 'Applications', 'Inquiries']
 const viewMode = ref<'table' | 'grid'>('table')
 const searchQuery = ref('')
 
@@ -87,7 +96,7 @@ function notify(msg: string) {
 }
 
 // Client-side image compression helper (max 960px width, 82% quality)
-// Ensures uploaded photos load instantly and fit comfortably in localStorage
+// Keeps event and testimonial photos small before they are stored in PostgreSQL
 async function processImageFile(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     if (!file.type.startsWith('image/')) {
@@ -215,16 +224,20 @@ function openProductAddModal() {
   isProductModalOpen.value = true
 }
 
-function saveProductChanges() {
+async function saveProductChanges() {
   if (!productForm.name.trim()) return
-  if (isNewProduct.value) {
-    addProduct({ ...productForm })
-    notify(`Created "${productForm.name}"!`)
-  } else if (editingProduct.value) {
-    updateProduct(editingProduct.value.id, { ...productForm })
-    notify(`Updated "${productForm.name}"!`)
+  try {
+    if (isNewProduct.value) {
+      await addProduct({ ...productForm })
+      notify(`Created "${productForm.name}"!`)
+    } else if (editingProduct.value) {
+      await updateProduct(editingProduct.value.id, { ...productForm })
+      notify(`Updated "${productForm.name}"!`)
+    }
+    isProductModalOpen.value = false
+  } catch (error) {
+    frontEndErrorFeedback().err(error)
   }
-  isProductModalOpen.value = false
 }
 
 const productFormValues = computed(() => ({
@@ -241,112 +254,70 @@ const productFormValues = computed(() => ({
   isTopFlagship: !!productForm.isTopFlagship,
 }))
 
-function saveProductChangesVueform(FD: any, form$: any) {
+async function saveProductChangesVueform(FD: any, form$: any) {
   const d = form$.data
-  if (isNewProduct.value) {
-    addProduct({
-      ...productForm,
-      name: d.name,
-      category: d.category,
-      abv: d.abv,
-      volume: d.volume,
-      imageKey: d.imageKey,
-      note: d.note,
-      aroma: d.aroma,
-      palate: d.palate,
-      finish: d.finish,
-      serving: d.serving,
-      isTopFlagship: !!d.isTopFlagship,
-    })
-    frontEndErrorFeedback().success(`Created "${d.name}"!`)
-  } else if (editingProduct.value) {
-    updateProduct(editingProduct.value.id, {
-      ...productForm,
-      name: d.name,
-      category: d.category,
-      abv: d.abv,
-      volume: d.volume,
-      imageKey: d.imageKey,
-      note: d.note,
-      aroma: d.aroma,
-      palate: d.palate,
-      finish: d.finish,
-      serving: d.serving,
-      isTopFlagship: !!d.isTopFlagship,
-    })
-    frontEndErrorFeedback().success(`Updated "${d.name}"!`)
+  const payload = {
+    ...productForm,
+    name: d.name,
+    category: d.category,
+    abv: d.abv,
+    volume: d.volume,
+    imageKey: d.imageKey,
+    note: d.note,
+    aroma: d.aroma,
+    palate: d.palate,
+    finish: d.finish,
+    serving: d.serving,
+    isTopFlagship: !!d.isTopFlagship,
   }
-  isProductModalOpen.value = false
+
+  try {
+    if (isNewProduct.value) {
+      await addProduct(payload)
+      frontEndErrorFeedback().success(`Created "${d.name}"!`)
+    } else if (editingProduct.value) {
+      await updateProduct(editingProduct.value.id, payload)
+      frontEndErrorFeedback().success(`Updated "${d.name}"!`)
+    }
+    isProductModalOpen.value = false
+  } catch (error) {
+    frontEndErrorFeedback().err(error)
+  }
 }
 
-function removeProduct(id: string, name: string) {
+async function removeProduct(id: string, name: string) {
   if (confirm(`Delete "${name}" from catalogue?`)) {
-    deleteProduct(id)
-    notify(`Deleted "${name}".`)
+    try {
+      await deleteProduct(id)
+      notify(`Deleted "${name}".`)
+    } catch (error) {
+      frontEndErrorFeedback().err(error)
+    }
   }
 }
 
-function toggleFlagship(prod: any) {
+async function toggleFlagship(prod: any) {
   const currentFlagships = products.value.filter((p) => p.isTopFlagship)
   if (!prod.isTopFlagship && currentFlagships.length >= 3) {
     notify('Home page already features 3 flagships. Remove one first.')
     return
   }
-  updateProduct(prod.id, { isTopFlagship: !prod.isTopFlagship })
-  notify(
-    !prod.isTopFlagship
-      ? `"${prod.name}" featured on Home Page!`
-      : `Removed "${prod.name}" from Home Page top 3.`
-  )
+
+  try {
+    await updateProduct(prod.id, { isTopFlagship: !prod.isTopFlagship })
+    notify(
+      !prod.isTopFlagship
+        ? `"${prod.name}" featured on Home Page!`
+        : `Removed "${prod.name}" from Home Page top 3.`
+    )
+  } catch (error) {
+    frontEndErrorFeedback().err(error)
+  }
 }
 
 // ----------------------------------------------------
 // 2. EVENTS MANAGEMENT (With Image Upload)
 // ----------------------------------------------------
-interface EventItem {
-  id: string
-  title: string
-  date: string
-  place: string
-  category: string
-  text: string
-  image?: string
-  status: string
-}
-
-const events = ref<EventItem[]>([
-  {
-    id: 'evt-1',
-    title: 'Desta Tasting Table',
-    date: '18 May 2026',
-    place: 'Desta House · Addis Ababa',
-    category: 'UPCOMING EVENT',
-    image: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/balezaf_blog_bg_green-VvU1YVwjlyPHJV2gYJlczTbYJ6iLwp.png',
-    text: 'An intimate evening exploring our newest botanical spirits and seasonal serves with our master distillers.',
-    status: 'Published',
-  },
-  {
-    id: 'evt-2',
-    title: 'Taste of Ethiopia',
-    date: '06 June 2026',
-    place: 'Millennium Hall · Addis Ababa',
-    category: 'UPCOMING EVENT',
-    image: '',
-    text: 'Meet our makers and discover the indigenous botanicals behind Ethiopia’s modern spirits.',
-    status: 'Published',
-  },
-  {
-    id: 'evt-3',
-    title: 'Craft & Culture Gala',
-    date: '24 July 2026',
-    place: 'The Skylight Garden · Addis Ababa',
-    category: 'UPCOMING EVENT',
-    image: '',
-    text: 'A creative gathering pairing local culinary craft, live music, and considered cocktail pairings.',
-    status: 'Published',
-  },
-])
-
 const isEventModalOpen = ref(false)
 const isNewEvent = ref(false)
 const editingEventId = ref<string | null>(null)
@@ -412,20 +383,20 @@ function removeEventImage() {
   if (eventFileInput.value) eventFileInput.value.value = ''
 }
 
-function saveEventChanges() {
+async function saveEventChanges() {
   if (!eventForm.title.trim()) return
-  if (isNewEvent.value) {
-    events.value.unshift({ ...eventForm })
-    notify(`Created event "${eventForm.title}"!`)
-  } else {
-    const idx = events.value.findIndex((e) => e.id === editingEventId.value)
-    if (idx !== -1) {
-      events.value[idx] = { ...eventForm }
+  try {
+    if (isNewEvent.value) {
+      await addEvent({ ...eventForm })
+      notify(`Created event "${eventForm.title}"!`)
+    } else if (editingEventId.value) {
+      await updateEvent(editingEventId.value, { ...eventForm })
       notify(`Updated event "${eventForm.title}"!`)
     }
+    isEventModalOpen.value = false
+  } catch (error) {
+    frontEndErrorFeedback().err(error)
   }
-  saveEventsToStorage()
-  isEventModalOpen.value = false
 }
 
 const eventFormValues = computed(() => ({
@@ -435,46 +406,38 @@ const eventFormValues = computed(() => ({
   place: eventForm.place || '',
 }))
 
-function saveEventChangesVueform(FD: any, form$: any) {
+async function saveEventChangesVueform(FD: any, form$: any) {
   const d = form$.data
-  if (isNewEvent.value) {
-    events.value.unshift({
-      ...eventForm,
-      title: d.title,
-      date: d.date,
-      status: d.status,
-      place: d.place,
-    })
-    frontEndErrorFeedback().success(`Created event "${d.title}"!`)
-  } else {
-    const idx = events.value.findIndex((e) => e.id === editingEventId.value)
-    if (idx !== -1) {
-      events.value[idx] = {
-        ...events.value[idx],
-        ...eventForm,
-        title: d.title,
-        date: d.date,
-        status: d.status,
-        place: d.place,
-      }
+  const payload = {
+    ...eventForm,
+    title: d.title,
+    date: d.date,
+    status: d.status,
+    place: d.place,
+  }
+
+  try {
+    if (isNewEvent.value) {
+      await addEvent(payload)
+      frontEndErrorFeedback().success(`Created event "${d.title}"!`)
+    } else if (editingEventId.value) {
+      await updateEvent(editingEventId.value, payload)
       frontEndErrorFeedback().success(`Updated event "${d.title}"!`)
     }
+    isEventModalOpen.value = false
+  } catch (error) {
+    frontEndErrorFeedback().err(error)
   }
-  saveEventsToStorage()
-  isEventModalOpen.value = false
 }
 
-function removeEvent(id: string, title: string) {
+async function removeEvent(id: string, title: string) {
   if (confirm(`Delete event "${title}"?`)) {
-    events.value = events.value.filter((e) => e.id !== id)
-    saveEventsToStorage()
-    notify(`Deleted event "${title}".`)
-  }
-}
-
-function saveEventsToStorage() {
-  if (typeof window !== 'undefined') {
-    localStorage.setItem('balezaf_events', JSON.stringify(events.value))
+    try {
+      await deleteEvent(id)
+      notify(`Deleted event "${title}".`)
+    } catch (error) {
+      frontEndErrorFeedback().err(error)
+    }
   }
 }
 
@@ -604,67 +567,75 @@ function removeTestimonialImage() {
   if (testimonialFileInput.value) testimonialFileInput.value.value = ''
 }
 
-function saveTestimonialVueform(FD: any, form$: any) {
+async function saveTestimonialVueform(FD: any, form$: any) {
   const d = form$.data
   const type = testimonialType.value
 
-  if (type === 'customer') {
-    const itemData: Omit<CustomerTestimonial, 'id'> = {
-      type: 'customer',
-      author: d.author || 'Anonymous Partner',
-      title: d.title || 'Client / Partner',
-      titleAm: d.titleAm || '',
-      establishment: d.establishment || 'Balezaf Partner Venue',
-      establishmentAm: d.establishmentAm || '',
-      rating: Number(d.rating) || 5,
-      badge: d.badge || 'Customer Voice',
-      quote: d.quote || '',
-      quoteAm: d.quoteAm || '',
-      avatar: testimonialForm.image || '',
-      initials: (d.author || 'CP').split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase(),
-      featured: true,
+  try {
+    if (type === 'customer') {
+      const itemData: Omit<CustomerTestimonial, 'id'> = {
+        type: 'customer',
+        author: d.author || 'Anonymous Partner',
+        title: d.title || 'Client / Partner',
+        titleAm: d.titleAm || '',
+        establishment: d.establishment || 'Balezaf Partner Venue',
+        establishmentAm: d.establishmentAm || '',
+        rating: Number(d.rating) || 5,
+        badge: d.badge || 'Customer Voice',
+        quote: d.quote || '',
+        quoteAm: d.quoteAm || '',
+        avatar: testimonialForm.image || '',
+        initials: (d.author || 'CP').split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase(),
+        featured: true,
+      }
+
+      if (isNewTestimonial.value) {
+        await addTestimonial(itemData)
+        frontEndErrorFeedback().success(`Added customer testimonial from "${itemData.author}"!`)
+      } else if (editingTestimonialId.value) {
+        await updateTestimonial(editingTestimonialId.value, itemData)
+        frontEndErrorFeedback().success(`Updated customer testimonial from "${itemData.author}"!`)
+      }
+    } else {
+      const highlights = d.highlightsText
+        ? d.highlightsText.split('\n').map((l: string) => l.trim()).filter(Boolean)
+        : []
+
+      const itemData: Omit<EmployeeTestimonial, 'id'> = {
+        type: 'employee',
+        name: d.name || 'Team Member',
+        role: d.role || 'Distillery Specialist',
+        tenure: d.tenure || 'Team Balezaf',
+        specialty: d.specialty || 'Craft Distillation & Quality',
+        quote: d.quote || '',
+        quoteAm: d.quoteAm || '',
+        highlights,
+        image: testimonialForm.image || '/images/staff-distiller.jpg',
+      }
+
+      if (isNewTestimonial.value) {
+        await addTestimonial(itemData)
+        frontEndErrorFeedback().success(`Added employee testimony for "${itemData.name}"!`)
+      } else if (editingTestimonialId.value) {
+        await updateTestimonial(editingTestimonialId.value, itemData)
+        frontEndErrorFeedback().success(`Updated employee testimony for "${itemData.name}"!`)
+      }
     }
 
-    if (isNewTestimonial.value) {
-      addTestimonial(itemData)
-      frontEndErrorFeedback().success(`Added customer testimonial from "${itemData.author}"!`)
-    } else if (editingTestimonialId.value) {
-      updateTestimonial(editingTestimonialId.value, itemData)
-      frontEndErrorFeedback().success(`Updated customer testimonial from "${itemData.author}"!`)
-    }
-  } else {
-    const highlights = d.highlightsText
-      ? d.highlightsText.split('\n').map((l: string) => l.trim()).filter(Boolean)
-      : []
-
-    const itemData: Omit<EmployeeTestimonial, 'id'> = {
-      type: 'employee',
-      name: d.name || 'Team Member',
-      role: d.role || 'Distillery Specialist',
-      tenure: d.tenure || 'Team Balezaf',
-      specialty: d.specialty || 'Craft Distillation & Quality',
-      quote: d.quote || '',
-      quoteAm: d.quoteAm || '',
-      highlights,
-      image: testimonialForm.image || '/images/staff-distiller.jpg',
-    }
-
-    if (isNewTestimonial.value) {
-      addTestimonial(itemData)
-      frontEndErrorFeedback().success(`Added employee testimony for "${itemData.name}"!`)
-    } else if (editingTestimonialId.value) {
-      updateTestimonial(editingTestimonialId.value, itemData)
-      frontEndErrorFeedback().success(`Updated employee testimony for "${itemData.name}"!`)
-    }
+    isTestimonialModalOpen.value = false
+  } catch (error) {
+    frontEndErrorFeedback().err(error)
   }
-
-  isTestimonialModalOpen.value = false
 }
 
-function removeTestimonial(id: string, name: string) {
+async function removeTestimonial(id: string, name: string) {
   if (confirm(`Are you sure you want to delete the testimonial from "${name}"?`)) {
-    deleteTestimonial(id)
-    notify(`Deleted testimonial from "${name}"`)
+    try {
+      await deleteTestimonial(id)
+      notify(`Deleted testimonial from "${name}"`)
+    } catch (error) {
+      frontEndErrorFeedback().err(error)
+    }
   }
 }
 
@@ -1094,6 +1065,13 @@ function saveJobsToStorage() {
 // ----------------------------------------------------
 // 5. APPLICATIONS MANAGEMENT
 // ----------------------------------------------------
+interface ApplicationFile {
+  id: string
+  originalName: string
+  mimeType: string
+  size: number
+}
+
 interface ApplicationItem {
   id: string
   vacancyId: string
@@ -1107,6 +1085,7 @@ interface ApplicationItem {
   skills?: string[]
   workExperienceInformation?: any[]
   uploadedFiles?: string[]
+  files?: ApplicationFile[]
   resumeUrl?: string
   coverLetter?: string
   status: string
@@ -1122,6 +1101,12 @@ interface ApplicationItem {
 const applications = ref<ApplicationItem[]>([])
 const selectedApp = ref<ApplicationItem | null>(null)
 const appFilterStatus = ref('ALL')
+
+function formatFileSize(bytes: number): string {
+  if (!bytes || bytes < 1024) return `${bytes || 0} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
 
 const filteredApplications = computed(() => {
   if (appFilterStatus.value === 'ALL') return applications.value
@@ -1152,6 +1137,405 @@ async function removeApplication(id: string, name: string) {
     } catch (err: any) {
       alert(err?.data?.statusMessage || 'Failed to delete application.')
     }
+  }
+}
+
+// ----------------------------------------------------
+// INQUIRIES
+// ----------------------------------------------------
+interface InquiryItem {
+  id: string
+  name: string
+  email: string
+  phone?: string | null
+  company?: string | null
+  message: string
+  source: 'HOME' | 'CONTACT' | 'ORDER'
+  status: 'NEW' | 'IN_PROGRESS' | 'RESPONDED' | 'CLOSED'
+  orderArea?: string | null
+  product?: string | null
+  quantity?: string | null
+  assignedTo?: string | null
+  notes?: string | null
+  repliedAt?: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+const inquiries = ref<InquiryItem[]>([])
+const selectedInquiry = ref<InquiryItem | null>(null)
+const inquiryFilterStatus = ref('ALL')
+const inquiryFilterSource = ref('ALL')
+
+const inquirySocket = ref<WebSocket | null>(null)
+const socketStatus = ref<'connecting' | 'connected' | 'disconnected'>('disconnected')
+let socketEnabled = false
+let socketReconnectTimer: ReturnType<typeof setTimeout> | null = null
+
+// Browser alert preferences (persisted locally per admin device)
+const inquiryAlertsEnabled = ref(false)
+const inquirySoundEnabled = ref(true)
+const notificationPermission = ref<'default' | 'granted' | 'denied' | 'unsupported'>('default')
+let alertAudioContext: AudioContext | null = null
+
+function loadAlertPreferences() {
+  if (typeof window === 'undefined') return
+
+  notificationPermission.value = 'Notification' in window ? Notification.permission : 'unsupported'
+  try {
+    inquiryAlertsEnabled.value =
+      localStorage.getItem('balezaf_inquiry_alerts') === 'true' && notificationPermission.value === 'granted'
+    inquirySoundEnabled.value = localStorage.getItem('balezaf_inquiry_sound') !== 'false'
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function persistAlertPreferences() {
+  if (typeof window === 'undefined') return
+  try {
+    localStorage.setItem('balezaf_inquiry_alerts', String(inquiryAlertsEnabled.value))
+    localStorage.setItem('balezaf_inquiry_sound', String(inquirySoundEnabled.value))
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+async function enableInquiryAlerts() {
+  if (typeof window === 'undefined') return
+
+  if (!('Notification' in window)) {
+    notificationPermission.value = 'unsupported'
+    notify('This browser does not support desktop notifications.')
+    return
+  }
+
+  const permission =
+    Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission()
+
+  notificationPermission.value = permission
+  inquiryAlertsEnabled.value = permission === 'granted'
+  persistAlertPreferences()
+
+  if (permission === 'granted') {
+    ensureAlertAudio()
+    notify('Desktop inquiry alerts enabled.')
+  } else {
+    notify('Notification permission was not granted.')
+  }
+}
+
+function toggleInquirySound() {
+  inquirySoundEnabled.value = !inquirySoundEnabled.value
+  if (inquirySoundEnabled.value) ensureAlertAudio()
+  persistAlertPreferences()
+}
+
+function ensureAlertAudio() {
+  if (typeof window === 'undefined' || alertAudioContext) return
+  try {
+    const AudioContextCtor = window.AudioContext || (window as any).webkitAudioContext
+    if (AudioContextCtor) alertAudioContext = new AudioContextCtor()
+  } catch {
+    alertAudioContext = null
+  }
+}
+
+function playInquiryTone() {
+  if (!inquirySoundEnabled.value) return
+  ensureAlertAudio()
+  if (!alertAudioContext) return
+
+  try {
+    if (alertAudioContext.state === 'suspended') {
+      alertAudioContext.resume().catch(() => {})
+    }
+
+    const start = alertAudioContext.currentTime
+    ;[880, 1174.66].forEach((frequency, index) => {
+      const oscillator = alertAudioContext!.createOscillator()
+      const gain = alertAudioContext!.createGain()
+      oscillator.type = 'sine'
+      oscillator.frequency.value = frequency
+      gain.gain.setValueAtTime(0.0001, start + index * 0.14)
+      gain.gain.exponentialRampToValueAtTime(0.12, start + index * 0.14 + 0.02)
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + index * 0.14 + 0.13)
+      oscillator.connect(gain)
+      gain.connect(alertAudioContext!.destination)
+      oscillator.start(start + index * 0.14)
+      oscillator.stop(start + index * 0.14 + 0.14)
+    })
+  } catch {
+    // Audio feedback is a progressive enhancement
+  }
+}
+
+function showInquiryBrowserNotification(inquiry: InquiryItem) {
+  if (!inquiryAlertsEnabled.value || notificationPermission.value !== 'granted') return
+  try {
+    const notification = new Notification(
+      `New ${inquirySourceLabel(inquiry.source).toLowerCase()} inquiry`,
+      {
+        body: `${inquiry.name} — ${inquiry.message.slice(0, 120)}${inquiry.message.length > 120 ? '…' : ''}`,
+        tag: inquiry.id,
+        icon: '/favicon.ico',
+      }
+    )
+    notification.onclick = () => {
+      window.focus()
+      selectedInquiry.value = inquiry
+      notification.close()
+    }
+  } catch {
+    // Ignore notification failures
+  }
+}
+
+function connectInquirySocket() {
+  if (typeof window === 'undefined' || !socketEnabled || inquirySocket.value) return
+
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+  const socket = new WebSocket(`${protocol}//${window.location.host}/_ws`)
+  inquirySocket.value = socket
+  socketStatus.value = 'connecting'
+
+  socket.addEventListener('open', () => {
+    socketStatus.value = 'connected'
+  })
+
+  socket.addEventListener('message', (event) => {
+    try {
+      const message = JSON.parse(event.data)
+      if (message?.type !== 'inquiry:new' || !message.data) return
+
+      const inquiry = message.data as InquiryItem
+      if (!inquiries.value.some((item) => item.id === inquiry.id)) {
+        inquiries.value = [inquiry, ...inquiries.value]
+      }
+      notify(`New ${inquirySourceLabel(inquiry.source).toLowerCase()} inquiry from ${inquiry.name}`)
+      playInquiryTone()
+      showInquiryBrowserNotification(inquiry)
+    } catch (error) {
+      console.warn('Could not read real-time inquiry notification:', error)
+    }
+  })
+
+  socket.addEventListener('close', () => {
+    inquirySocket.value = null
+    socketStatus.value = 'disconnected'
+    if (socketEnabled) {
+      socketReconnectTimer = setTimeout(connectInquirySocket, 4000)
+    }
+  })
+
+  socket.addEventListener('error', () => {
+    socket.close()
+  })
+}
+
+function startInquirySocket() {
+  socketEnabled = true
+  connectInquirySocket()
+}
+
+function stopInquirySocket() {
+  socketEnabled = false
+  if (socketReconnectTimer) {
+    clearTimeout(socketReconnectTimer)
+    socketReconnectTimer = null
+  }
+  inquirySocket.value?.close()
+  inquirySocket.value = null
+  socketStatus.value = 'disconnected'
+}
+
+const filteredInquiries = computed(() => {
+  return inquiries.value.filter((inquiry) => {
+    const matchesStatus =
+      inquiryFilterStatus.value === 'ALL' || inquiry.status === inquiryFilterStatus.value
+    const matchesSource =
+      inquiryFilterSource.value === 'ALL' || inquiry.source === inquiryFilterSource.value
+    return matchesStatus && matchesSource
+  })
+})
+
+const openInquiryCount = computed(() =>
+  inquiries.value.filter((i) => i.status === 'NEW').length
+)
+
+const unassignedInquiryCount = computed(() =>
+  inquiries.value.filter((i) => i.status !== 'CLOSED' && !i.assignedTo).length
+)
+
+function inquirySourceLabel(source: string): string {
+  switch (source) {
+    case 'HOME':
+      return 'Home page'
+    case 'ORDER':
+      return 'Order form'
+    default:
+      return 'Contact page'
+  }
+}
+
+function formatDateTime(value: string | null | undefined): string {
+  if (!value) return '—'
+  return new Date(value).toLocaleString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
+async function saveInquiry(
+  id: string,
+  payload: {
+    status?: string
+    assignedTo?: string | null
+    notes?: string | null
+    repliedAt?: string | null
+  },
+  message?: string
+): Promise<boolean> {
+  try {
+    const res: any = await $fetch(`/api/inquiries/${id}`, {
+      method: 'PUT',
+      body: payload,
+    })
+
+    if (res?.success && res.data) {
+      const index = inquiries.value.findIndex((item) => item.id === id)
+      if (index !== -1) {
+        inquiries.value[index] = { ...inquiries.value[index], ...res.data }
+      }
+      if (selectedInquiry.value?.id === id) {
+        selectedInquiry.value = { ...selectedInquiry.value, ...res.data }
+      }
+      if (message) notify(message)
+      return true
+    }
+    return false
+  } catch (err: any) {
+    alert(err?.data?.statusMessage || 'Failed to update inquiry.')
+    return false
+  }
+}
+
+function updateInquiryStatus(id: string, newStatus: string) {
+  return saveInquiry(id, { status: newStatus }, `Inquiry marked ${newStatus.replace('_', ' ').toLowerCase()}.`)
+}
+
+async function saveInquiryWorkflow(inquiry: InquiryItem) {
+  const saved = await saveInquiry(
+    inquiry.id,
+    {
+      assignedTo: inquiry.assignedTo || null,
+      notes: inquiry.notes || null,
+    },
+    'Inquiry workflow saved.'
+  )
+  if (saved) await fetchInquiries()
+}
+
+function markInquiryReplied(inquiry: InquiryItem) {
+  return saveInquiry(
+    inquiry.id,
+    { status: 'RESPONDED', repliedAt: inquiry.repliedAt || new Date().toISOString() },
+    'Inquiry marked as responded.'
+  )
+}
+
+async function removeInquiry(id: string, name: string) {
+  if (confirm(`Delete the inquiry from "${name}"?`)) {
+    try {
+      await $fetch(`/api/inquiries/${id}`, { method: 'DELETE' })
+      inquiries.value = inquiries.value.filter((i) => i.id !== id)
+      if (selectedInquiry.value?.id === id) selectedInquiry.value = null
+      notify(`Deleted inquiry from ${name}.`)
+    } catch (err: any) {
+      alert(err?.data?.statusMessage || 'Failed to delete inquiry.')
+    }
+  }
+}
+
+function updateSelectedInquiryStatus(newStatus: string) {
+  if (!selectedInquiry.value) return
+  return updateInquiryStatus(selectedInquiry.value.id, newStatus)
+}
+
+function deleteSelectedInquiry() {
+  if (!selectedInquiry.value) return
+  return removeInquiry(selectedInquiry.value.id, selectedInquiry.value.name)
+}
+
+function csvCell(value: unknown): string {
+  const raw = value === undefined || value === null ? '' : String(value)
+  return `"${raw.replace(/"/g, '""')}"`
+}
+
+function exportInquiriesCsv() {
+  const rows = [
+    [
+      'Received',
+      'Name',
+      'Email',
+      'Phone',
+      'Company',
+      'Source',
+      'Order area',
+      'Product',
+      'Quantity',
+      'Status',
+      'Assigned to',
+      'Replied at',
+      'Message',
+      'Notes',
+    ],
+    ...filteredInquiries.value.map((inquiry) => [
+      formatDateTime(inquiry.createdAt),
+      inquiry.name,
+      inquiry.email,
+      inquiry.phone || '',
+      inquiry.company || '',
+      inquirySourceLabel(inquiry.source),
+      inquiry.orderArea || '',
+      inquiry.product || '',
+      inquiry.quantity || '',
+      inquiry.status,
+      inquiry.assignedTo || '',
+      inquiry.repliedAt ? formatDateTime(inquiry.repliedAt) : '',
+      inquiry.message,
+      inquiry.notes || '',
+    ]),
+  ]
+
+  const csv = rows.map((row) => row.map(csvCell).join(',')).join('\r\n')
+  const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `balezaf-inquiries-${new Date().toISOString().slice(0, 10)}.csv`
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(url)
+  notify(`Exported ${filteredInquiries.value.length} inquiries to CSV.`)
+}
+
+async function fetchInquiries() {
+  try {
+    const inquiryRes: any = await $fetch('/api/inquiries')
+    if (inquiryRes?.success && Array.isArray(inquiryRes.data)) {
+      inquiries.value = inquiryRes.data
+      if (selectedInquiry.value) {
+        selectedInquiry.value =
+          inquiries.value.find((item) => item.id === selectedInquiry.value?.id) || null
+      }
+    }
+  } catch (err) {
+    console.warn('Could not refresh inquiries:', err)
   }
 }
 
@@ -1199,8 +1583,12 @@ async function fetchBackendData() {
       applications.value = appRes.data
     }
 
-    // 4. Fetch live Testimonials from server JSON file
+    // 4. Fetch contact, home-page, and order inquiries
+    await fetchInquiries()
+
+    // 5. Fetch testimonials and events (including drafts) after authentication
     await fetchServerTestimonials()
+    await refreshEvents()
   } catch (err) {
     console.warn('Could not sync with backend API, using cached:', err)
   }
@@ -1212,9 +1600,9 @@ async function fetchBackendData() {
 const showImportModal = ref(false)
 const importJsonText = ref('')
 
-function handleImport() {
+async function handleImport() {
   if (!importJsonText.value.trim()) return
-  const success = importJsonString(importJsonText.value.trim())
+  const success = await importJsonString(importJsonText.value.trim())
   if (success) {
     notify('Imported product catalogue from JSON!')
     showImportModal.value = false
@@ -1228,10 +1616,10 @@ function handleFileUpload(event: Event) {
   const file = (event.target as HTMLInputElement).files?.[0]
   if (!file) return
   const reader = new FileReader()
-  reader.onload = (e) => {
+  reader.onload = async (e) => {
     const content = e.target?.result as string
     if (content) {
-      const success = importJsonString(content)
+      const success = await importJsonString(content)
       if (success) {
         notify('Successfully imported JSON file!')
         showImportModal.value = false
@@ -1243,37 +1631,36 @@ function handleFileUpload(event: Event) {
   reader.readAsText(file)
 }
 
-function handleResetDefaults() {
+async function handleResetDefaults() {
   if (confirm('Reset catalogue back to factory defaults from products.json? Any custom edits will be reverted.')) {
-    resetToDefaults()
-    notify('Reset to default products catalogue.')
+    try {
+      await resetToDefaults()
+      notify('Reset to default products catalogue.')
+    } catch (error) {
+      frontEndErrorFeedback().err(error)
+    }
   }
 }
 
 // Hydrate and authenticate on mounted
 onMounted(async () => {
+  loadAlertPreferences()
   await fetchUser()
   if (user.value) {
     await fetchBackendData()
-  }
-
-  if (typeof window !== 'undefined') {
-    try {
-      const storedEvt = localStorage.getItem('balezaf_events')
-      if (storedEvt) events.value = JSON.parse(storedEvt)
-      const storedBlog = localStorage.getItem('balezaf_blog_posts')
-      if (storedBlog && (!blogPosts.value || blogPosts.value.length === 0)) blogPosts.value = JSON.parse(storedBlog)
-      const storedJobs = localStorage.getItem('balezaf_jobs')
-      if (storedJobs && (!jobVacancies.value || jobVacancies.value.length === 0)) jobVacancies.value = JSON.parse(storedJobs)
-    } catch (e) {
-      console.warn('Could not load custom content from localStorage', e)
-    }
+    startInquirySocket()
   }
 })
 
-useSeoMeta({
+onBeforeUnmount(() => {
+  stopInquirySocket()
+})
+
+usePageSeo({
   title: 'Admin Workspace | Balezaf Biherawi',
   description: 'Manage products catalogue, tasting profiles, events, journal stories, and job vacancies.',
+  path: '/admin',
+  noIndex: true,
 })
 </script>
 
@@ -1313,10 +1700,7 @@ useSeoMeta({
 
         <div class="mt-6">
           <ClientOnly>
-            <Vueform
-              :endpoint="handleAdminLoginVueform"
-              :default-values="{ email: 'admin@balezaf.et', password: 'Admin@123456' }"
-            >
+            <Vueform :endpoint="handleAdminLoginVueform">
               <TextElement
                 name="email"
                 input-type="email"
@@ -1341,7 +1725,7 @@ useSeoMeta({
           </ClientOnly>
 
           <p class="mt-4 text-center text-[11px] text-gray-400">
-            Default credentials: <span class="font-mono text-[#173b2b]">admin@balezaf.et</span> / <span class="font-mono text-[#173b2b]">Admin@123456</span>
+            Contact the site administrator if you need access.
           </p>
         </div>
       </div>
@@ -1403,6 +1787,12 @@ useSeoMeta({
                 class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold"
               >
                 {{ applications.length }}
+              </span>
+              <span
+                v-else-if="tab === 'Inquiries'"
+                class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold"
+              >
+                {{ openInquiryCount }}
               </span>
             </button>
           </nav>
@@ -1884,7 +2274,7 @@ useSeoMeta({
           <!-- 2. OVERVIEW TAB (Standard Metrics Dashboard)   -->
           <!-- ============================================== -->
           <div v-else-if="activeTab === 'Overview'" class="space-y-4">
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               <div class="rounded-xl border border-[#dce8d7] bg-white p-4 shadow-2xs">
                 <span class="text-[11px] font-semibold uppercase tracking-wider text-[#6e8a72]">Spirits Catalogue</span>
                 <div class="mt-1 flex items-baseline justify-between">
@@ -1930,6 +2320,16 @@ useSeoMeta({
                 <div class="mt-1 flex items-baseline justify-between">
                   <strong class="font-serif text-2xl font-bold text-[#173b2b]">{{ jobVacancies.length }}</strong>
                   <button class="text-[11px] font-semibold text-[#35653c] hover:underline" @click="activeTab = 'Job vacancies'">
+                    View →
+                  </button>
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-[#dce8d7] bg-white p-4 shadow-2xs">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#6e8a72]">New Inquiries</span>
+                <div class="mt-1 flex items-baseline justify-between">
+                  <strong class="font-serif text-2xl font-bold text-[#173b2b]">{{ openInquiryCount }}</strong>
+                  <button class="text-[11px] font-semibold text-[#35653c] hover:underline" @click="activeTab = 'Inquiries'">
                     View →
                   </button>
                 </div>
@@ -2301,9 +2701,321 @@ useSeoMeta({
               </div>
             </div>
           </div>
+
+          <!-- ============================================== -->
+          <!-- 8. INQUIRIES TAB                               -->
+          <!-- ============================================== -->
+          <div v-else-if="activeTab === 'Inquiries'" class="space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dce8d7] bg-white p-3.5 shadow-2xs">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-xs font-bold uppercase tracking-wider text-[#547959]">Customer Inquiries</h2>
+                  <span
+                    class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase"
+                    :class="socketStatus === 'connected' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'"
+                  >
+                    <span
+                      class="h-1.5 w-1.5 rounded-full"
+                      :class="socketStatus === 'connected' ? 'bg-emerald-500' : 'bg-amber-500'"
+                    ></span>
+                    {{ socketStatus === 'connected' ? 'Live' : socketStatus === 'connecting' ? 'Connecting' : 'Reconnecting' }}
+                  </span>
+                </div>
+                <p class="text-[11px] text-[#6e8a72]">Messages submitted from the contact, home, and order forms.</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-semibold text-[#547959]">Status:</span>
+                <select v-model="inquiryFilterStatus" class="admin-input !py-1 text-xs">
+                  <option value="ALL">All Inquiries ({{ inquiries.length }})</option>
+                  <option value="NEW">New ({{ openInquiryCount }})</option>
+                  <option value="IN_PROGRESS">In progress</option>
+                  <option value="RESPONDED">Responded</option>
+                  <option value="CLOSED">Closed</option>
+                </select>
+                <select v-model="inquiryFilterSource" class="admin-input !py-1 text-xs">
+                  <option value="ALL">All sources</option>
+                  <option value="CONTACT">Contact form</option>
+                  <option value="HOME">Home page</option>
+                  <option value="ORDER">Order form</option>
+                </select>
+                <button
+                  type="button"
+                  class="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
+                  :class="inquiryAlertsEnabled ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-[#cddfc9] bg-white text-[#35653c] hover:bg-[#edf5e9]'"
+                  :title="notificationPermission === 'unsupported' ? 'Desktop notifications are not supported in this browser' : 'Enable desktop alerts for new inquiries'"
+                  @click="enableInquiryAlerts()"
+                >
+                  {{ inquiryAlertsEnabled ? 'Alerts on' : 'Enable alerts' }}
+                </button>
+                <button
+                  type="button"
+                  class="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
+                  :class="inquirySoundEnabled ? 'border-[#cddfc9] bg-white text-[#35653c] hover:bg-[#edf5e9]' : 'border-gray-200 bg-gray-50 text-gray-400'"
+                  title="Toggle alert sound"
+                  @click="toggleInquirySound()"
+                >
+                  {{ inquirySoundEnabled ? 'Sound on' : 'Sound off' }}
+                </button>
+                <button
+                  type="button"
+                  class="rounded-md border border-[#cddfc9] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#173b2b] transition hover:bg-[#edf5e9]"
+                  @click="exportInquiriesCsv()"
+                >
+                  Export CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 rounded-lg border border-[#e6efe3] bg-[#f9fbf8] px-3.5 py-2 text-[11px] text-[#55775b]">
+              <span><strong class="text-[#173b2b]">{{ openInquiryCount }}</strong> new</span>
+              <span class="text-[#c8d8c3]">·</span>
+              <span><strong class="text-[#173b2b]">{{ unassignedInquiryCount }}</strong> unassigned open</span>
+              <span class="text-[#c8d8c3]">·</span>
+              <span><strong class="text-[#173b2b]">{{ filteredInquiries.length }}</strong> shown</span>
+              <span class="text-[#c8d8c3]">·</span>
+              <span>{{ notificationPermission === 'granted' ? 'Browser alerts ready' : 'Browser alerts need permission' }}</span>
+            </div>
+
+            <div v-if="filteredInquiries.length === 0" class="rounded-xl border border-[#dce8d7] bg-white p-12 text-center text-gray-500">
+              <p class="font-medium">No inquiries found.</p>
+              <p class="mt-1 text-xs text-gray-400">New contact and home-page form messages will appear here.</p>
+            </div>
+
+            <div v-else class="overflow-hidden rounded-xl border border-[#dce8d7] bg-white shadow-2xs">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead class="border-b border-[#e6efe3] bg-[#f9fbf8] text-[10px] font-bold uppercase tracking-wider text-[#55775b]">
+                    <tr>
+                      <th class="py-3 px-4">Received</th>
+                      <th class="py-3 px-4">Contact</th>
+                      <th class="py-3 px-4">Source</th>
+                      <th class="py-3 px-4">Message</th>
+                      <th class="py-3 px-4">Status</th>
+                      <th class="py-3 px-4">Workflow</th>
+                      <th class="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[#edf3eb]">
+                    <tr v-for="inquiry in filteredInquiries" :key="inquiry.id" class="hover:bg-[#fbfcfb]">
+                      <td class="py-3 px-4 text-gray-500 text-[11px] whitespace-nowrap">
+                        {{ new Date(inquiry.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) }}
+                      </td>
+                      <td class="py-3 px-4">
+                        <div class="font-semibold text-[#173b2b]">{{ inquiry.name }}</div>
+                        <a :href="`mailto:${inquiry.email}`" class="text-[11px] text-[#35653c] hover:underline">{{ inquiry.email }}</a>
+                        <div v-if="inquiry.phone || inquiry.company" class="text-[11px] text-gray-500">
+                          {{ [inquiry.phone, inquiry.company].filter(Boolean).join(' · ') }}
+                        </div>
+                      </td>
+                      <td class="py-3 px-4">
+                        <span class="rounded-full bg-[#f1f6ed] px-2 py-0.5 text-[10px] font-bold uppercase text-[#35653c]">
+                          {{ inquirySourceLabel(inquiry.source) }}
+                        </span>
+                        <div v-if="inquiry.source === 'ORDER'" class="mt-1 text-[10px] text-gray-500">
+                          {{ [inquiry.product, inquiry.quantity].filter(Boolean).join(' · ') }}
+                        </div>
+                      </td>
+                      <td class="py-3 px-4 text-[#587361] max-w-xs">
+                        {{ inquiry.message.length > 90 ? `${inquiry.message.slice(0, 90)}…` : inquiry.message }}
+                      </td>
+                      <td class="py-3 px-4">
+                        <select
+                          :value="inquiry.status"
+                          @change="updateInquiryStatus(inquiry.id, ($event.target as HTMLSelectElement).value)"
+                          class="rounded-md border border-[#cddfc9] bg-white px-2 py-1 text-[11px] font-semibold"
+                          :class="{
+                            'text-amber-700 bg-amber-50': inquiry.status === 'NEW',
+                            'text-blue-700 bg-blue-50': inquiry.status === 'IN_PROGRESS',
+                            'text-emerald-700 bg-emerald-50': inquiry.status === 'RESPONDED',
+                            'text-gray-600 bg-gray-50': inquiry.status === 'CLOSED',
+                          }"
+                        >
+                          <option value="NEW">NEW</option>
+                          <option value="IN_PROGRESS">IN PROGRESS</option>
+                          <option value="RESPONDED">RESPONDED</option>
+                          <option value="CLOSED">CLOSED</option>
+                        </select>
+                      </td>
+                      <td class="py-3 px-4 text-[11px] whitespace-nowrap">
+                        <div
+                          class="font-semibold"
+                          :class="inquiry.assignedTo ? 'text-[#35653c]' : 'text-gray-400'"
+                        >
+                          {{ inquiry.assignedTo || 'Unassigned' }}
+                        </div>
+                        <div v-if="inquiry.repliedAt" class="text-[10px] text-emerald-700">
+                          Replied {{ new Date(inquiry.repliedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) }}
+                        </div>
+                        <div v-else-if="inquiry.notes" class="text-[10px] text-gray-500">Notes added</div>
+                      </td>
+                      <td class="py-3 px-4 text-right space-x-2">
+                        <button
+                          type="button"
+                          class="rounded border border-[#cddfc9] px-2.5 py-1 text-[11px] font-semibold text-[#173b2b] hover:bg-[#edf5e9]"
+                          @click="selectedInquiry = inquiry"
+                        >
+                          View
+                        </button>
+                        <button
+                          type="button"
+                          class="rounded px-2 py-1 text-[11px] text-red-600 hover:bg-red-50"
+                          @click="removeInquiry(inquiry.id, inquiry.name)"
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </div>
       </main>
     </div>
+
+    <!-- ============================================== -->
+    <!-- MODAL: INQUIRY DETAILS                         -->
+    <!-- ============================================== -->
+    <Teleport to="body">
+      <div
+        v-if="selectedInquiry"
+        class="fixed inset-0 z-[160] flex items-center justify-center p-4"
+      >
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-xs" @click="selectedInquiry = null"></div>
+        <div class="relative z-10 w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-xl border border-[#cddfc9] bg-white p-6 shadow-2xl text-xs">
+          <div class="flex items-start justify-between border-b border-[#edf3eb] pb-3">
+            <div>
+              <h3 class="font-serif text-lg font-bold text-[#173b2b]">{{ selectedInquiry.name }}</h3>
+              <a :href="`mailto:${selectedInquiry.email}`" class="text-xs text-[#35653c] hover:underline">
+                {{ selectedInquiry.email }}
+              </a>
+            </div>
+            <button class="text-gray-400 hover:text-gray-600 text-sm font-bold" @click="selectedInquiry = null">✕</button>
+          </div>
+
+          <div class="mt-4 grid grid-cols-2 gap-3 rounded-lg border border-[#edf3eb] bg-[#fcfdfb] p-3">
+            <div>
+              <span class="block text-[10px] font-bold uppercase text-[#547959]">Source</span>
+              <p class="mt-0.5 text-xs font-semibold text-[#173b2b]">{{ inquirySourceLabel(selectedInquiry.source) }}</p>
+            </div>
+            <div>
+              <span class="block text-[10px] font-bold uppercase text-[#547959]">Received</span>
+              <p class="mt-0.5 text-xs font-semibold text-[#173b2b]">
+                {{ new Date(selectedInquiry.createdAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }}
+              </p>
+            </div>
+            <div v-if="selectedInquiry.phone">
+              <span class="block text-[10px] font-bold uppercase text-[#547959]">Phone</span>
+              <a :href="`tel:${selectedInquiry.phone}`" class="mt-0.5 block text-xs font-semibold text-[#35653c] hover:underline">{{ selectedInquiry.phone }}</a>
+            </div>
+            <div v-if="selectedInquiry.company">
+              <span class="block text-[10px] font-bold uppercase text-[#547959]">Company</span>
+              <p class="mt-0.5 text-xs font-semibold text-[#173b2b]">{{ selectedInquiry.company }}</p>
+            </div>
+          </div>
+
+          <div v-if="selectedInquiry.source === 'ORDER'" class="mt-3 grid grid-cols-3 gap-3 rounded-lg border border-[#edf3eb] bg-[#fcfdfb] p-3">
+            <div>
+              <span class="block text-[10px] font-bold uppercase text-[#547959]">Order area</span>
+              <p class="mt-0.5 text-xs font-semibold text-[#173b2b]">{{ selectedInquiry.orderArea || 'Not specified' }}</p>
+            </div>
+            <div>
+              <span class="block text-[10px] font-bold uppercase text-[#547959]">Product</span>
+              <p class="mt-0.5 text-xs font-semibold text-[#173b2b]">{{ selectedInquiry.product || 'Not specified' }}</p>
+            </div>
+            <div>
+              <span class="block text-[10px] font-bold uppercase text-[#547959]">Quantity</span>
+              <p class="mt-0.5 text-xs font-semibold text-[#173b2b]">{{ selectedInquiry.quantity || 'Not specified' }}</p>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <span class="block text-[10px] font-bold uppercase text-[#547959]">Message</span>
+            <p class="mt-1 whitespace-pre-wrap rounded-lg border border-[#edf3eb] bg-white p-3 text-xs leading-6 text-[#315a43]">{{ selectedInquiry.message }}</p>
+          </div>
+
+          <div class="mt-4 space-y-3 rounded-lg border border-[#edf3eb] bg-[#fcfdfb] p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase text-[#547959]">Workflow</span>
+              <span v-if="selectedInquiry.repliedAt" class="text-[10px] font-semibold text-emerald-700">
+                Replied {{ formatDateTime(selectedInquiry.repliedAt) }}
+              </span>
+              <span v-else class="text-[10px] text-gray-400">No reply recorded yet</span>
+            </div>
+
+            <label class="block">
+              <span class="mb-1 block text-[10px] font-bold uppercase text-[#547959]">Assigned to</span>
+              <input
+                v-model="selectedInquiry.assignedTo"
+                type="text"
+                maxlength="120"
+                placeholder="e.g. Sales team, Meseret"
+                class="admin-input w-full"
+              />
+            </label>
+
+            <label class="block">
+              <span class="mb-1 block text-[10px] font-bold uppercase text-[#547959]">Internal notes</span>
+              <textarea
+                v-model="selectedInquiry.notes"
+                rows="3"
+                maxlength="5000"
+                placeholder="Follow-up details, quoted pricing, next steps…"
+                class="admin-input w-full resize-y"
+              ></textarea>
+            </label>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                class="rounded-md bg-[#173b2b] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#245240]"
+                @click="saveInquiryWorkflow(selectedInquiry)"
+              >
+                Save workflow
+              </button>
+              <button
+                type="button"
+                class="rounded-md border border-emerald-200 px-3 py-1.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50"
+                @click="markInquiryReplied(selectedInquiry)"
+              >
+                Mark replied
+              </button>
+              <a
+                :href="`mailto:${selectedInquiry.email}?subject=${encodeURIComponent(`Re: your inquiry to Balezaf`)}`"
+                class="rounded-md border border-[#cddfc9] px-3 py-1.5 text-[11px] font-semibold text-[#173b2b] hover:bg-[#edf5e9]"
+              >
+                Compose reply
+              </a>
+            </div>
+          </div>
+
+          <div class="mt-4 flex items-center justify-between border-t border-[#edf3eb] pt-3">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-bold uppercase text-[#547959]">Status</span>
+              <select
+                :value="selectedInquiry.status"
+                @change="updateSelectedInquiryStatus(($event.target as HTMLSelectElement).value)"
+                class="rounded-md border border-[#cddfc9] bg-white px-2 py-1 text-[11px] font-semibold"
+              >
+                <option value="NEW">NEW</option>
+                <option value="IN_PROGRESS">IN PROGRESS</option>
+                <option value="RESPONDED">RESPONDED</option>
+                <option value="CLOSED">CLOSED</option>
+              </select>
+            </div>
+            <button
+              type="button"
+              class="rounded-md border border-red-200 px-3 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50"
+              @click="deleteSelectedInquiry()"
+            >
+              Delete inquiry
+            </button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
 
     <!-- ============================================== -->
     <!-- MODAL: APPLICATION DETAILS                     -->
@@ -2397,7 +3109,9 @@ useSeoMeta({
             </div>
 
             <!-- File Attachments / Resume -->
-            <div v-if="(selectedApp.uploadedFiles && selectedApp.uploadedFiles.length > 0) || selectedApp.resumeUrl">
+            <div
+              v-if="(selectedApp.files && selectedApp.files.length > 0) || (selectedApp.uploadedFiles && selectedApp.uploadedFiles.length > 0) || selectedApp.resumeUrl"
+            >
               <span class="block text-[10px] font-bold uppercase text-[#547959] mb-1.5">File Attachments / Resume</span>
               <div class="space-y-1">
                 <a
@@ -2409,6 +3123,19 @@ useSeoMeta({
                 >
                   <span>Open Attached Link / Resume</span>
                   <span>↗</span>
+                </a>
+                <a
+                  v-for="file in selectedApp.files"
+                  :key="file.id"
+                  :href="`/api/uploads/${file.id}`"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex items-center gap-2 rounded border border-[#cddfc9] bg-[#f7fbf4] px-3 py-1.5 text-xs text-[#173b2b] hover:bg-[#edf5e9]"
+                >
+                  <span>📄</span>
+                  <span class="font-medium truncate">{{ file.originalName }}</span>
+                  <span class="ml-auto shrink-0 text-[10px] text-gray-500">{{ formatFileSize(file.size) }}</span>
+                  <span aria-hidden="true">↗</span>
                 </a>
                 <div
                   v-for="(fn, fIdx) in selectedApp.uploadedFiles"
@@ -2493,7 +3220,7 @@ useSeoMeta({
                 <TextElement
                   name="name"
                   label="Spirit Name *"
-                  placeholder="e.g. Desta Dry Gin"
+                  placeholder="e.g. Balezaf Dry Gin"
                   :rules="['required']"
                   :columns="{ container: 6 }"
                 />
@@ -2901,7 +3628,7 @@ useSeoMeta({
                 <TextareaElement
                   name="highlightsText"
                   label="Key Highlights (One achievement per line)"
-                  placeholder="Supervised 2,400+ distillation runs&#10;Pioneered signature Desta recipes&#10;Trained 18 young apprentices"
+                  placeholder="Supervised 2,400+ distillation runs&#10;Pioneered signature Balezaf recipes&#10;Trained 18 young apprentices"
                   :rows="3"
                 />
                 <TextareaElement
@@ -3276,7 +4003,7 @@ useSeoMeta({
                 v-model="importJsonText"
                 rows="4"
                 class="admin-input font-mono text-[11px]"
-                placeholder='[ { "id": "gin", "name": "Desta Dry Gin", ... } ]'
+                placeholder='[ { "id": "gin", "name": "Balezaf Dry Gin", ... } ]'
               ></textarea>
             </div>
 

@@ -7,9 +7,10 @@ import { useTestimonials } from '~/composables/useTestimonials'
 const { t, isAmharic } = useLanguage()
 const { employeeTestimonials: staffTeam } = useTestimonials()
 
-useSeoMeta({
+usePageSeo({
   title: 'About Balezaf Biherawi | Modern Distillation & Ethiopian Craft',
   description: 'Discover Balezaf Biherawi Alcohol & Liquor Factory: modern beverage engineering, sustainable distillation, Ethiopian highland botanicals, and world-class spirits manufacturing.',
+  path: '/about',
 })
 
 // Interactive Process Stages
@@ -124,8 +125,8 @@ const milestones = [
   },
   {
     year: '2020',
-    title: 'Launch of the Desta Craft Series',
-    description: 'Master distillers introduce the Desta spirits portfolio (Dry Gin, Premium Vodka, Zebib), bringing Ethiopian botanicals and modern mixology together.',
+    title: 'Launch of the Balezaf Craft Series',
+    description: 'Master distillers introduce the Balezaf spirits portfolio (Dry Gin, Premium Vodka, Zebib), bringing Ethiopian botanicals and modern mixology together.',
   },
   {
     year: '2024',
@@ -260,7 +261,7 @@ const sustainabilityMetrics = [
                 In 2012, <strong>Balezaf Biherawi Alcohol &amp; Liquor Factory</strong> was founded in Addis Ababa to rewrite that narrative. We set out to build a modern, high-capacity distillery that honors the distinctiveness of Ethiopian botanicals while adopting the strict engineering, automated quality control, and fractional rectification demanded by premier international distilleries.
               </p>
               <p>
-                Today, our facility manufactures both our acclaimed craft spirits portfolio (headed by our flagship <strong>Desta Dry Gin</strong>, <strong>Desta Premium Vodka</strong>, and artisanal <strong>Desta Zebib</strong>) and pure technical and commercial ethyl spirits that power food, hospitality, and pharmaceutical supply chains throughout the country.
+                Today, our facility manufactures both our acclaimed craft spirits portfolio (headed by our flagship <strong>Balezaf Dry Gin</strong>, <strong>Balezaf Premium Vodka</strong>, and artisanal <strong>Balezaf Zebib</strong>) and pure technical and commercial ethyl spirits that power food, hospitality, and pharmaceutical supply chains throughout the country.
               </p>
             </div>
 
@@ -571,6 +572,7 @@ const sustainabilityMetrics = [
                   alt="Ethiopian community members planting trees in highland reforestation initiative"
                   class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   loading="lazy"
+                  decoding="async"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
                 <div class="absolute bottom-5 left-6 right-6 flex items-end justify-between">
@@ -616,6 +618,7 @@ const sustainabilityMetrics = [
                   alt="Ethiopian rural community collecting potable water from modern tap stations"
                   class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   loading="lazy"
+                  decoding="async"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
                 <div class="absolute bottom-5 left-6 right-6 flex items-end justify-between">
@@ -719,6 +722,7 @@ const sustainabilityMetrics = [
                     :alt="member.name + ' - ' + member.role"
                     class="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                     loading="lazy"
+                    decoding="async"
                   />
                   <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
                   

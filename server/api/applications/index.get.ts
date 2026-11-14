@@ -31,6 +31,7 @@ export default defineEventHandler(async (event) => {
           status: true,
         },
       },
+      files: true,
     },
   })
 

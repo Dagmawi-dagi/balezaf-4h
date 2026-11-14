@@ -1,7 +1,7 @@
 [
   {
     "id": "gin",
-    "name": "Desta Dry Gin",
+    "name": "Balezaf Dry Gin",
     "category": "Signature London Dry",
     "volume": "750ml",
     "abv": "40% Vol.",
@@ -18,7 +18,7 @@
   },
   {
     "id": "vodka",
-    "name": "Desta Premium Vodka",
+    "name": "Balezaf Premium Vodka",
     "category": "Triple-Filtered Vodka",
     "volume": "750ml",
     "abv": "40% Vol.",
@@ -35,7 +35,7 @@
   },
   {
     "id": "uozo",
-    "name": "Desta Ouzo",
+    "name": "Balezaf Ouzo",
     "category": "Traditional Anise Spirit",
     "volume": "750ml",
     "abv": "41% Vol.",
@@ -52,7 +52,7 @@
   },
   {
     "id": "zebib",
-    "name": "Desta Zebib",
+    "name": "Balezaf Zebib",
     "category": "Heritage Dry Anise",
     "volume": "750ml",
     "abv": "43% Vol.",
@@ -69,7 +69,7 @@
   },
   {
     "id": "cognac",
-    "name": "Desta Fine Brandy",
+    "name": "Balezaf Fine Brandy",
     "category": "Oak-Aged Brandy",
     "volume": "750ml",
     "abv": "40% Vol.",
@@ -86,7 +86,7 @@
   },
   {
     "id": "coffee",
-    "name": "Desta Coffee Liqueur",
+    "name": "Balezaf Coffee Liqueur",
     "category": "Arabica Coffee Liqueur",
     "volume": "750ml",
     "abv": "24% Vol.",
@@ -103,7 +103,7 @@
   },
   {
     "id": "ananas",
-    "name": "Desta Ananas Liqueur",
+    "name": "Balezaf Ananas Liqueur",
     "category": "Tropical Pineapple Liqueur",
     "volume": "750ml",
     "abv": "24% Vol.",
@@ -120,7 +120,7 @@
   },
   {
     "id": "apple",
-    "name": "Desta Apple Liqueur",
+    "name": "Balezaf Apple Liqueur",
     "category": "Orchard Apple Liqueur",
     "volume": "750ml",
     "abv": "24% Vol.",
@@ -137,7 +137,7 @@
   },
   {
     "id": "lime",
-    "name": "Desta Lime Spirit",
+    "name": "Balezaf Lime Spirit",
     "category": "Highland Lime Spirit",
     "volume": "750ml",
     "abv": "28% Vol.",
@@ -154,7 +154,7 @@
   },
   {
     "id": "aprative",
-    "name": "Desta Aperitif",
+    "name": "Balezaf Aperitif",
     "category": "Botanical Aperitivo",
     "volume": "750ml",
     "abv": "20% Vol.",

@@ -10,6 +10,13 @@ const { t, isAmharic } = useLanguage()
 const { topProducts } = useProducts()
 const { customerTestimonials: rawTestimonials } = useTestimonials()
 
+usePageSeo({
+  title: 'Balezaf Alcohol & Liquors Factory PLC | Ethiopian Craft Spirits',
+  description:
+    'Discover Balezaf gins, vodkas, ouzo, zebib, and fruit liqueurs distilled with Ethiopian botanicals in Addis Ababa. Wholesale and distribution inquiries welcome.',
+  path: '/',
+})
+
 // Modal state
 const isModalOpen = ref(false)
 const selectedProduct = ref<ProductDetail | null>(null)
@@ -90,11 +97,23 @@ const partnerMetrics = computed(() => [
 const inquirySent = ref(false)
 
 const submitInquiry = async (FormD: any, form$: any) => {
+  const data = form$.data
   try {
+    await $fetch('/api/inquiries', {
+      method: 'POST',
+      body: {
+        name: data.name,
+        email: data.email,
+        message: data.message,
+        source: 'HOME',
+      },
+    })
     inquirySent.value = true
     frontEndErrorFeedback().success(t.value.contact.successMsg)
+    form$.reset()
   } catch (error) {
     frontEndErrorFeedback().err(error)
+    throw error
   }
 }
 </script>
@@ -332,6 +351,7 @@ const submitInquiry = async (FormD: any, form$: any) => {
                   :alt="product.name"
                   class="relative z-10 h-48 w-auto max-w-[125px] object-contain drop-shadow-2xl transition duration-500 group-hover:scale-105 sm:h-56 sm:max-w-[145px] lg:h-60 lg:max-w-[155px]"
                   loading="lazy"
+                  decoding="async"
                 />
               </div>
 
@@ -413,6 +433,8 @@ const submitInquiry = async (FormD: any, form$: any) => {
                   :src="item.avatar"
                   :alt="item.author"
                   class="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-[#dfe9da]"
+                  loading="lazy"
+                  decoding="async"
                 />
                 <div
                   v-else
@@ -466,7 +488,7 @@ const submitInquiry = async (FormD: any, form$: any) => {
               <span class="text-[#65975d]">✦</span> +251 914 300 007
             </p>
             <p class="flex items-center gap-3">
-              <span class="text-[#65975d]">✦</span> destaalcohol@gmail.com
+              <span class="text-[#65975d]">✦</span> balezafalcohol@gmail.com
             </p>
           </div>
         </div>

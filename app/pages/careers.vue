@@ -267,11 +267,10 @@ const vacanciesSchema = computed(() => ({
     })) || [],
 }))
 
-useSeoMeta({
-  title: 'Careers - BALEZAF ALCOHOL & LIQUORS FACTORY PLC',
+usePageSeo({
+  title: 'Careers | Balezaf Alcohol & Liquors Factory PLC',
   description: "Join Balezaf Alcohol & Liquors Factory PLC. Explore current job openings and career opportunities in Ethiopia's premier distillery.",
-  ogTitle: 'Careers - BALEZAF ALCOHOL & LIQUORS FACTORY PLC',
-  ogDescription: 'Join Balezaf. Explore current job openings and career opportunities.',
+  path: '/careers',
 })
 
 useHead({

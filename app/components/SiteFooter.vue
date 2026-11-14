@@ -12,6 +12,7 @@ const exploreLinks = computed(() => [
   { label: t.value.nav.products, to: '/products' },
   { label: t.value.nav.order, to: '/order' },
   { label: t.value.nav.blog, to: '/blog' },
+  { label: t.value.nav.events, to: '/events' },
   { label: t.value.nav.careers, to: '/careers' },
   { label: t.value.nav.contact, to: '/contact' },
   { label: t.value.nav.admin, to: '/admin' },
@@ -57,6 +58,8 @@ const socialLinks = [
               src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/balezaf%20alcohol%20liquors%20factory%20plc%20LOGO-qsQOjEqqCnEubCgRx3GHDzu11GaPo2.png"
               alt="Balezaf Alcohol Liquors Factory PLC logo"
               class="h-12 w-12 rounded-full object-cover ring-2 ring-white/10 transition group-hover:ring-[#81ab71]"
+              loading="lazy"
+              decoding="async"
             />
             <div>
               <span class="block text-sm font-semibold tracking-wider text-white">BALEZAF</span>
@@ -81,13 +84,13 @@ const socialLinks = [
             </a>
 
             <a
-              href="mailto:destaalcohol@gmail.com"
+              href="mailto:balezafalcohol@gmail.com"
               class="group flex items-center gap-2.5 transition hover:text-[#c6dfbc]"
             >
               <span class="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-[10px] text-[#81ab71] group-hover:bg-[#81ab71] group-hover:text-[#0d271c] transition">
                 ✉
               </span>
-              <span>destaalcohol@gmail.com</span>
+              <span>balezafalcohol@gmail.com</span>
             </a>
 
             <p class="flex items-center gap-2.5 text-xs text-[#a8c0a5]">
@@ -134,7 +137,7 @@ const socialLinks = [
             {{ t.footer.explore }}
           </p>
           <ul class="space-y-2">
-            <li v-for="link in exploreLinks.slice(0, 6)" :key="link.to">
+            <li v-for="link in exploreLinks.slice(0, 8)" :key="link.to">
               <NuxtLink
                 :to="link.to"
                 class="group flex items-center justify-between text-xs text-[#c8ddc4] transition-all hover:translate-x-1 hover:text-white"

@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import defaultProductsData from '~/data/products.json'
 
 import ananasImg from '~/assets/ananas.png'
@@ -21,6 +21,7 @@ export interface ProductItem {
   tagline: string
   note: string
   imageKey: string
+  imageUrl?: string | null
   color: string
   glowColor: string
   aroma: string
@@ -28,8 +29,11 @@ export interface ProductItem {
   finish: string
   serving: string
   isTopFlagship: boolean
+  sortOrder?: number
   badge?: string
 }
+
+const defaultProducts = defaultProductsData as ProductItem[]
 
 // Map imageKey to imported asset URL
 const imageMap: Record<string, string> = {
@@ -54,41 +58,36 @@ export function resolveBottleImage(keyOrUrl: string): string {
   return ginImg
 }
 
-const STORAGE_KEY = 'balezaf_products_v1'
+function cloneDefaults(): ProductItem[] {
+  return JSON.parse(JSON.stringify(defaultProducts))
+}
 
-// Shared reactive state
-const productsState = ref<ProductItem[]>([])
-const isInitialized = ref(false)
-
-function initProducts() {
-  if (isInitialized.value) return
-  if (typeof window !== 'undefined') {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY)
-      if (stored) {
-        const parsed = JSON.parse(stored)
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          productsState.value = parsed
-          isInitialized.value = true
-          return
-        }
-      }
-    } catch (e) {
-      console.warn('Could not read products from localStorage:', e)
+async function fetchProductsFromApi(): Promise<ProductItem[]> {
+  try {
+    const res: any = await $fetch('/api/products')
+    if (res?.success && Array.isArray(res.data)) {
+      return res.data as ProductItem[]
     }
+  } catch (error) {
+    console.warn('Could not load products from the database:', error)
   }
-  // Default to products.json
-  productsState.value = JSON.parse(JSON.stringify(defaultProductsData))
-  isInitialized.value = true
+  return cloneDefaults()
 }
 
 export function useProducts() {
-  initProducts()
+  const { data, pending, error, refresh } = useAsyncData<ProductItem[]>(
+    'products',
+    fetchProductsFromApi,
+    {
+      default: cloneDefaults,
+      server: true,
+    }
+  )
 
   const allProducts = computed(() => {
-    return productsState.value.map((p) => ({
+    return (data.value || []).map((p) => ({
       ...p,
-      image: resolveBottleImage(p.imageKey),
+      image: resolveBottleImage(p.imageUrl || p.imageKey),
       badge: getBadgeClass(p.id),
     }))
   })
@@ -97,49 +96,62 @@ export function useProducts() {
   const topProducts = computed(() => {
     const flagships = allProducts.value.filter((p) => p.isTopFlagship)
     if (flagships.length >= 3) return flagships.slice(0, 3)
-    // Fallback: take first 3 if fewer than 3 flagged
     return allProducts.value.slice(0, 3)
   })
 
-  function saveToStorage() {
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(productsState.value))
-      } catch (e) {
-        console.warn('Could not save products to localStorage:', e)
-      }
-    }
-  }
-
-  function updateProduct(id: string, updated: Partial<ProductItem>) {
-    const idx = productsState.value.findIndex((p) => p.id === id)
-    if (idx !== -1) {
-      productsState.value[idx] = { ...productsState.value[idx], ...updated }
-      saveToStorage()
+  async function addProduct(item: ProductItem): Promise<boolean> {
+    const res: any = await $fetch('/api/products', {
+      method: 'POST',
+      body: item,
+    })
+    if (res?.success) {
+      await refresh()
       return true
     }
     return false
   }
 
-  function addProduct(item: ProductItem) {
-    productsState.value.push(item)
-    saveToStorage()
-  }
-
-  function deleteProduct(id: string) {
-    productsState.value = productsState.value.filter((p) => p.id !== id)
-    saveToStorage()
-  }
-
-  function resetToDefaults() {
-    productsState.value = JSON.parse(JSON.stringify(defaultProductsData))
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem(STORAGE_KEY)
+  async function updateProduct(id: string, updated: Partial<ProductItem>): Promise<boolean> {
+    const res: any = await $fetch(`/api/products/${id}`, {
+      method: 'PUT',
+      body: updated,
+    })
+    if (res?.success) {
+      await refresh()
+      return true
     }
+    return false
+  }
+
+  async function deleteProduct(id: string): Promise<boolean> {
+    const res: any = await $fetch(`/api/products/${id}`, {
+      method: 'DELETE',
+    })
+    if (res?.success) {
+      await refresh()
+      return true
+    }
+    return false
+  }
+
+  async function importProducts(items: ProductItem[]): Promise<boolean> {
+    const res: any = await $fetch('/api/products/import', {
+      method: 'POST',
+      body: { items },
+    })
+    if (res?.success) {
+      await refresh()
+      return true
+    }
+    return false
+  }
+
+  async function resetToDefaults(): Promise<boolean> {
+    return importProducts(cloneDefaults())
   }
 
   function exportJson(): string {
-    return JSON.stringify(productsState.value, null, 2)
+    return JSON.stringify(data.value || [], null, 2)
   }
 
   function downloadJsonFile() {
@@ -154,13 +166,11 @@ export function useProducts() {
     URL.revokeObjectURL(url)
   }
 
-  function importJsonString(jsonStr: string): boolean {
+  async function importJsonString(jsonStr: string): Promise<boolean> {
     try {
       const parsed = JSON.parse(jsonStr)
       if (Array.isArray(parsed) && parsed.length > 0) {
-        productsState.value = parsed
-        saveToStorage()
-        return true
+        return await importProducts(parsed)
       }
     } catch (e) {
       console.error('Invalid JSON file format', e)
@@ -170,12 +180,16 @@ export function useProducts() {
 
   return {
     products: allProducts,
-    rawProducts: productsState,
+    rawProducts: computed(() => data.value || []),
     topProducts,
+    loading: pending,
+    error,
+    refresh,
     updateProduct,
     addProduct,
     deleteProduct,
     resetToDefaults,
+    importProducts,
     exportJson,
     downloadJsonFile,
     importJsonString,
