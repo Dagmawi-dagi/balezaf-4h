@@ -230,3 +230,36 @@ model SiteSetting {
 
   @@map("site_settings")
 }
+
+model CommunityStory {
+  id            String   @id @default(cuid())
+  badgeEn       String   @default("")
+  badgeAm       String   @default("")
+  locationEn    String   @default("")
+  locationAm    String   @default("")
+  titleEn       String   @default("")
+  titleAm       String   @default("")
+  descriptionEn String   @db.Text
+  descriptionAm String   @db.Text
+  image         String?  @db.Text
+  stats         Json     @default("[]")
+  isPublished   Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("community_stories")
+}
+
+model AboutSection {
+  id          String   @id @default(cuid())
+  variant     String   @default("process")
+  content     Json
+  sortOrder   Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([sortOrder])
+  @@map("about_sections")
+}

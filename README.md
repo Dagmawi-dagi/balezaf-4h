@@ -172,9 +172,45 @@ Published events are managed in the admin **Events** tab and appear on the publi
 
 Set `NUXT_PUBLIC_SITE_URL` so all generated URLs point at the production domain.
 
-## feature to update/add
+## Page content management
 
-1. i need the comunity page to have db and controlled by the admin page
+The public **Community** page and the **Manufacturing Lifecycle** / **Objective, Vision & Purpose** tabs on the About page are managed from the admin workspace, so edits appear on the live site without a redeploy.
 
-2. i need the Manufacturing Lifecycle please add for section with tabs  &  "objective, vission, Purpose" to be contrllde by the admin 
-so that admin can add/edit tab and content  
+### Community Page (`/admin` → Community Page)
+
+The Community page is a database-backed list of **Initiative Story Cards**, following the same pattern as Blog posts and Events:
+
+- **Table** (`prisma/schema.prisma`): `community_stories` — one row per story card, with bilingual title, badge, location, description, image, impact statistics, `sortOrder`, and `isPublished`.
+- **API**:
+  - `GET /api/community` — public list of published story cards
+  - `GET /api/community?all=true` — admin view, including unpublished cards
+  - `POST /api/community` — create a story card
+  - `PUT|DELETE /api/community/:id` — update/delete a story card
+  - `POST /api/community/reset` — restore the bundled defaults
+- **Defaults**: `app/data/community.json`. The table is seeded from this file the first time the list is requested (or via `npm run prisma:seed`).
+
+Admins can create as many story cards as needed, and edit, reorder, or remove them. Each field is edited per language with the English / አማርኛ toggle, and **Save All Changes** writes both languages to the database.
+
+The community hero copy (eyebrow, title, description, CTA labels) is edited from **Languages (JSON)** in the admin workspace. The hero statistics are hard-coded in `app/pages/community.vue`.
+
+### About Page Sections (`/admin` → About Lifecycle)
+
+The tabbed sections on the About page are database-backed and fully dynamic. Each row is one **heading + tabs + content card** section:
+
+- **Table** (`prisma/schema.prisma`): `about_sections` — bilingual `content` JSON, a `variant` (`process` or `principles`), `sortOrder`, and `isPublished`.
+- **API**:
+  - `GET /api/about-sections` — public list of published sections
+  - `GET /api/about-sections?all=true` — admin view, including drafts
+  - `POST /api/about-sections` — create a section
+  - `PUT|DELETE /api/about-sections/:id` — update/delete a section
+  - `POST /api/about-sections/reset` — restore the defaults
+- **Defaults**: generated from the current locale bundle (`about.lifecycle` and `about.pillars`) the first time the table is populated, so existing content is preserved. `npm run prisma:seed` also seeds it.
+
+Admins can create **as many sections as needed**, and edit, reorder, or remove them. Each section has:
+
+- Section heading (eyebrow, title, italic title, subtitle)
+- Card and navigation labels (stage/standards heading, previous/next, "of", blueprint title/description, link label + URL)
+- Any number of tabs (step, tab label, category, title, summary, description, tag, bullet list, and metrics)
+- A layout variant: **Process** (standards + technical metric strip) or **Principles** (highlights + per-tab metrics)
+
+Each field is edited per language with the English / አማርኛ toggle. Tabs, ordering, and layout are shared between languages. The public `/about` page renders every published section in order.

@@ -241,7 +241,44 @@ async function main() {
   }
   console.log(`✅ Seeded ${testimonials.length} testimonials.`)
 
-  // 7. Demo inquiries (skipped in production unless explicitly enabled)
+  // 7. Community story cards
+  const communityStories = readJson<any[]>('app/data/community.json')
+  const communityCount = await prisma.communityStory.count()
+
+  if (communityCount === 0) {
+    for (const [index, story] of communityStories.entries()) {
+      await prisma.communityStory.create({
+        data: {
+          badgeEn: story.badgeEn || '',
+          badgeAm: story.badgeAm || '',
+          locationEn: story.locationEn || '',
+          locationAm: story.locationAm || '',
+          titleEn: story.titleEn || '',
+          titleAm: story.titleAm || '',
+          descriptionEn: story.descriptionEn || '',
+          descriptionAm: story.descriptionAm || '',
+          image: story.image || null,
+          stats: Array.isArray(story.stats) ? story.stats : [],
+          sortOrder: index,
+        },
+      })
+    }
+    console.log(`✅ Seeded ${communityStories.length} community story cards.`)
+  } else {
+    console.log('ℹ️ Skipped community story cards (already present).')
+  }
+
+  // 8. About page tabbed sections (heading + tabs + content card)
+  const aboutSectionCount = await prisma.aboutSection.count()
+  if (aboutSectionCount === 0) {
+    const { ensureAboutSectionsSeeded } = await import('../server/utils/about-sections')
+    await ensureAboutSectionsSeeded()
+    console.log(`✅ Seeded ${await prisma.aboutSection.count()} About page sections.`)
+  } else {
+    console.log('ℹ️ Skipped About page sections (already present).')
+  }
+
+  // 9. Demo inquiries (skipped in production unless explicitly enabled)
   const shouldSeedInquiries =
     process.env.SEED_DEMO_INQUIRIES === 'true' ||
     (process.env.SEED_DEMO_INQUIRIES !== 'false' && process.env.NODE_ENV !== 'production')

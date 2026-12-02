@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import AmbientPattern from '~/components/AmbientPattern.vue'
+import { useCommunity } from '~/composables/useCommunity'
 import { useLanguage } from '~/composables/useLanguage'
 
 const { t, isAmharic } = useLanguage()
+const { stories: storyRecords } = useCommunity()
 
 usePageSeo({
   title: 'Community & Social Responsibility | Balezaf Alcohol & Liquors Factory PLC',
@@ -12,52 +14,35 @@ usePageSeo({
   path: '/community',
 })
 
-const sustainabilityMetrics = computed(() =>
-  isAmharic.value
-    ? [
-        {
-          stat: '65%',
-          label: 'ውሃን መልሶ መጠቀም',
-          desc: 'ዝግ የማቀዝቀዣ ስርዓት በማጣራት ሂደት የሚወጣውን ውሃ መልሶ በመጠቀም የንፁህ ውሃ ፍጆታን በከፍተኛ ሁኔታ ይቀንሳል።',
-        },
-        {
-          stat: '100%',
-          label: 'የእጽዋት ተረፈ-ምርት አጠቃቀም',
-          desc: 'ከማጣራት የተረፉ እህሎችና እጽዋት ለአካባቢው አርሶ አደሮች ወደሚሆን የተፈጥሮ ማዳበሪያ ይቀየራሉ።',
-        },
-        {
-          stat: '100%',
-          label: 'መልሶ ጥቅም ላይ የሚውል ማሸጊያ',
-          desc: 'መልሶ ጥቅም ላይ በሚውል ብርጭቆ እና በአካባቢ ተስማሚ ወረቀትና ቀለም ብቻ የታሸጉ ምርቶች።',
-        },
-        {
-          stat: 'ዜሮ',
-          label: 'ሰው ሰራሽ ተጨማሪዎች',
-          desc: 'ምንም ዓይነት ሰው ሰራሽ ማጣፈጫ፣ ቀለም ወይም ኬሚካላዊ ተጨማሪ ነገር በምርቶቻችን ውስጥ አይገባም።',
-        },
-      ]
-    : [
-        {
-          stat: '65%',
-          label: 'Water Recirculation',
-          desc: 'Closed-loop cooling towers recycle condensation water throughout distillation, vastly reducing municipal fresh water intake.',
-        },
-        {
-          stat: '100%',
-          label: 'Botanical Upcycling',
-          desc: 'Spent grain and extracted botanical biomass are converted into nutrient-rich organic compost and bio-fertilizer for local highland farmers.',
-        },
-        {
-          stat: '100%',
-          label: 'Recyclable Packaging',
-          desc: 'Bottled exclusively in recyclable flint glass with lead-free closures and FSC-certified paper labels with non-toxic vegetal inks.',
-        },
-        {
-          stat: 'Zero',
-          label: 'Synthetic Additives',
-          desc: 'No artificial flavorings, high-fructose corn syrups, or synthetic coloring agents are ever introduced into our spirit formulas.',
-        },
-      ]
+// Hero statistics are intentionally hard-coded; story cards come from the database.
+const HERO_STATS = [
+  { value: '60,000+', labelEn: 'Seedlings Planted', labelAm: 'የተተከሉ ችግኞች' },
+  { value: '8,500+', labelEn: 'Clean Water Recipients', labelAm: 'ንፁህ ውሃ ተጠቃሚዎች' },
+  { value: '120+', labelEn: 'Partner Farm Families', labelAm: 'አጋር አርሶ አደር ቤተሰቦች' },
+  { value: '70%+', labelEn: 'Apprentice Placement', labelAm: 'ቋሚ ስራ ያገኙ ሰልጣኞች' },
+]
+
+const heroStats = computed(() =>
+  HERO_STATS.map((stat) => ({
+    value: stat.value,
+    label: isAmharic.value ? stat.labelAm : stat.labelEn,
+  }))
+)
+
+const stories = computed(() =>
+  storyRecords.value.map((story) => ({
+    badge: isAmharic.value ? story.badgeAm : story.badgeEn,
+    location: isAmharic.value ? story.locationAm : story.locationEn,
+    title: isAmharic.value ? story.titleAm : story.titleEn,
+    description: isAmharic.value ? story.descriptionAm : story.descriptionEn,
+    image: story.image || '/images/reforestation.webp',
+    stats: (story.stats || [])
+      .map((stat) => ({
+        value: isAmharic.value ? stat.valueAm : stat.valueEn,
+        label: isAmharic.value ? stat.labelAm : stat.labelEn,
+      }))
+      .filter((stat) => stat.value || stat.label),
+  }))
 )
 </script>
 
@@ -100,55 +85,38 @@ const sustainabilityMetrics = computed(() =>
           </div>
 
           <div class="mt-16 grid grid-cols-2 gap-6 border-t border-white/15 pt-8 sm:grid-cols-4 lg:gap-10">
-            <div>
-              <span class="block font-serif text-3xl font-bold text-white sm:text-4xl">60,000+</span>
-              <span class="mt-1 block text-xs uppercase tracking-wider text-[#9fc495]">
-                {{ isAmharic ? 'የተተከሉ ችግኞች' : 'Seedlings Planted' }}
-              </span>
-            </div>
-            <div>
-              <span class="block font-serif text-3xl font-bold text-white sm:text-4xl">8,500+</span>
-              <span class="mt-1 block text-xs uppercase tracking-wider text-[#9fc495]">
-                {{ isAmharic ? 'ንፁህ ውሃ ተጠቃሚዎች' : 'Clean Water Recipients' }}
-              </span>
-            </div>
-            <div>
-              <span class="block font-serif text-3xl font-bold text-white sm:text-4xl">120+</span>
-              <span class="mt-1 block text-xs uppercase tracking-wider text-[#9fc495]">
-                {{ isAmharic ? 'አጋር አርሶ አደር ቤተሰቦች' : 'Partner Farm Families' }}
-              </span>
-            </div>
-            <div>
-              <span class="block font-serif text-3xl font-bold text-white sm:text-4xl">70%+</span>
-              <span class="mt-1 block text-xs uppercase tracking-wider text-[#9fc495]">
-                {{ isAmharic ? 'ቋሚ ስራ ያገኙ ሰልጣኞች' : 'Apprentice Placement' }}
-              </span>
+            <div v-for="stat in heroStats" :key="stat.label">
+              <span class="block font-serif text-3xl font-bold text-white sm:text-4xl">{{ stat.value }}</span>
+              <span class="mt-1 block text-xs uppercase tracking-wider text-[#9fc495]">{{ stat.label }}</span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Community Photo Stories & Initiatives -->
+      <!-- Initiative Story Cards (database-backed) -->
       <section class="border-b border-[#dce8d7] bg-[#f8faf5] px-6 py-24 sm:py-28 lg:px-12">
         <div class="mx-auto max-w-7xl">
           <div class="grid gap-10 lg:grid-cols-2">
-            <!-- Story 1: Highland Reforestation -->
-            <div class="group flex flex-col overflow-hidden rounded-3xl border border-[#dce8d7] bg-white shadow-sm transition hover:border-[#65975d]/40 hover:shadow-xl">
+            <div
+              v-for="(story, storyIndex) in stories"
+              :key="story.title + storyIndex"
+              class="group flex flex-col overflow-hidden rounded-3xl border border-[#dce8d7] bg-white shadow-sm transition hover:border-[#65975d]/40 hover:shadow-xl"
+            >
               <div class="relative h-72 w-full overflow-hidden bg-[#173b2b] sm:h-84">
                 <img
-                  src="/images/reforestation.webp"
-                  alt="Ethiopian community members planting trees in highland reforestation initiative"
+                  :src="story.image || '/images/reforestation.webp'"
+                  :alt="story.title"
                   class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   loading="lazy"
                   decoding="async"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
-                <div class="absolute bottom-5 left-6 right-6 flex items-end justify-between">
+                <div class="absolute bottom-5 left-6 right-6 flex items-end justify-between gap-3">
                   <span class="rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#173b2b] backdrop-blur-xs">
-                    {{ isAmharic ? 'አረንጓዴ አሻራ ፕሮጀክት' : 'Green Canopy Project' }}
+                    {{ story.badge }}
                   </span>
-                  <span class="text-xs font-semibold text-white/90">
-                    {{ isAmharic ? 'ኦሮሚያ እና ስምጥ ሸለቆ' : 'Oromia & Rift Valley Highlands' }}
+                  <span class="text-right text-xs font-semibold text-white/90">
+                    {{ story.location }}
                   </span>
                 </div>
               </div>
@@ -156,154 +124,26 @@ const sustainabilityMetrics = computed(() =>
               <div class="flex flex-1 flex-col justify-between p-7 sm:p-9">
                 <div>
                   <h2 class="font-serif text-2xl font-bold text-[#173b2b] sm:text-3xl">
-                    {{ isAmharic ? 'የደጋ ተፋሰስ እና የችግኝ ተከላ መርሐግብር' : 'Highland Watershed & Tree Planting Initiative' }}
+                    {{ story.title }}
                   </h2>
-                  <p v-if="isAmharic" class="mt-4 text-sm leading-relaxed text-[#55715a]">
-                    በኢትዮጵያ ደጋማ አካባቢዎች ጥላ በሆኑት ባህር ዛፎች የተሰየመው ፋብሪካችን ከአርሶ አደር ማህበራትና ወጣቶች ጋር በመተባበር በየዓመቱ የችግኝ ተከላ ዘመቻ ያካሂዳል። እስካሁን ከ<strong>60,000+ በላይ ሀገር በቀል ችግኞች</strong> ተተክለው የአፈር መሸርሸርን ለመከላከልና የተፈጥሮ ምንጮችን ለመጠበቅ አስችለዋል።
-                  </p>
-                  <p v-else class="mt-4 text-sm leading-relaxed text-[#55715a]">
-                    Named after <em>Balezaf</em> (ባህር ዛፍ)—the iconic trees that shade Ethiopia’s highland terrain—we lead annual community tree planting drives alongside agricultural cooperatives and local youth. Over <strong>60,000+ native acacia, wild juniper, and eucalyptus seedlings</strong> have been planted across vulnerable hillside watersheds to curb soil erosion, restore tree cover, and naturally safeguard mountain aquifer springs.
+                  <p class="mt-4 text-sm leading-relaxed text-[#55715a]">
+                    {{ story.description }}
                   </p>
                 </div>
 
-                <div class="mt-8 grid grid-cols-3 gap-3 border-t border-[#edf3ea] pt-6 text-center">
-                  <div>
-                    <strong class="font-serif text-2xl font-bold text-[#285736] sm:text-3xl">60,000+</strong>
-                    <span class="mt-0.5 block text-[11px] uppercase tracking-wider text-[#718e75]">{{ isAmharic ? 'ችግኞች' : 'Seedlings Planted' }}</span>
-                  </div>
-                  <div>
-                    <strong class="font-serif text-2xl font-bold text-[#285736] sm:text-3xl">150+</strong>
-                    <span class="mt-0.5 block text-[11px] uppercase tracking-wider text-[#718e75]">{{ isAmharic ? 'ሄክታር' : 'Hectares Protected' }}</span>
-                  </div>
-                  <div>
-                    <strong class="font-serif text-2xl font-bold text-[#285736] sm:text-3xl">12</strong>
-                    <span class="mt-0.5 block text-[11px] uppercase tracking-wider text-[#718e75]">{{ isAmharic ? 'ማህበራት' : 'Highland Co-ops' }}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Story 2: Clean Water Access -->
-            <div class="group flex flex-col overflow-hidden rounded-3xl border border-[#dce8d7] bg-white shadow-sm transition hover:border-[#65975d]/40 hover:shadow-xl">
-              <div class="relative h-72 w-full overflow-hidden bg-[#173b2b] sm:h-84">
-                <img
-                  src="/images/clean-water.webp"
-                  alt="Ethiopian rural community collecting potable water from modern tap stations"
-                  class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
-                <div class="absolute bottom-5 left-6 right-6 flex items-end justify-between">
-                  <span class="rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#173b2b] backdrop-blur-xs">
-                    {{ isAmharic ? 'ንፁህ የመጠጥ ውሃ' : 'Clean Water Access' }}
-                  </span>
-                  <span class="text-xs font-semibold text-white/90">
-                    {{ isAmharic ? 'የገጠር እና አጎራባች ወረዳዎች' : 'Peri-Urban & Rural Woredas' }}
-                  </span>
-                </div>
-              </div>
-
-              <div class="flex flex-1 flex-col justify-between p-7 sm:p-9">
-                <div>
-                  <h2 class="font-serif text-2xl font-bold text-[#173b2b] sm:text-3xl">
-                    {{ isAmharic ? 'በፀሐይ ኃይል የሚሰሩ የማህበረሰብ ውሃ ጣቢያዎች' : 'Solar-Powered Community Water Stations' }}
-                  </h2>
-                  <p v-if="isAmharic" class="mt-4 text-sm leading-relaxed text-[#55715a]">
-                    ውሃ የምርታችን ልብና የሰው ልጅ መሠረታዊ ፍላጎት ነው። የውሃ ማጣሪያ ባለሙያዎቻችንን ልምድ በመጠቀም በአጎራባች የገጠር አካባቢዎች <strong>4 ጥልቅ የፀሐይ ኃይል ውሃ ጣቢያዎችን</strong> ገንብተናል። ዛሬ ከ8,500 በላይ ነዋሪዎች እና ተማሪዎች በየቀኑ ንፁህ የመጠጥ ውሃ በነጻ ያገኛሉ።
-                  </p>
-                  <p v-else class="mt-4 text-sm leading-relaxed text-[#55715a]">
-                    Water is the heart of distillation and the essential lifeline of human dignity. We leveraged our water-treatment engineering expertise to finance, drill, and construct <strong>4 deep-aquifer solar-pumped public water tap stations</strong> in neighboring rural communities. Today, more than 8,500 residents, mothers, and school children access clean, certified drinking water daily, eliminating hours of hazardous daily collection treks.
-                  </p>
-                </div>
-
-                <div class="mt-8 grid grid-cols-3 gap-3 border-t border-[#edf3ea] pt-6 text-center">
-                  <div>
-                    <strong class="font-serif text-2xl font-bold text-[#285736] sm:text-3xl">4</strong>
-                    <span class="mt-0.5 block text-[11px] uppercase tracking-wider text-[#718e75]">{{ isAmharic ? 'የውሃ ጣቢያዎች' : 'Well Stations Built' }}</span>
-                  </div>
-                  <div>
-                    <strong class="font-serif text-2xl font-bold text-[#285736] sm:text-3xl">8,500+</strong>
-                    <span class="mt-0.5 block text-[11px] uppercase tracking-wider text-[#718e75]">{{ isAmharic ? 'ተጠቃሚዎች' : 'Villagers Served' }}</span>
-                  </div>
-                  <div>
-                    <strong class="font-serif text-2xl font-bold text-[#285736] sm:text-3xl">{{ isAmharic ? 'ነጻ' : 'Zero' }}</strong>
-                    <span class="mt-0.5 block text-[11px] uppercase tracking-wider text-[#718e75]">{{ isAmharic ? 'ለቤተሰቦች ክፍያ' : 'Cost to Families' }}</span>
+                <div v-if="story.stats.length" class="mt-8 grid grid-cols-3 gap-3 border-t border-[#edf3ea] pt-6 text-center">
+                  <div v-for="stat in story.stats" :key="stat.label">
+                    <strong class="font-serif text-2xl font-bold text-[#285736] sm:text-3xl">{{ stat.value }}</strong>
+                    <span class="mt-0.5 block text-[11px] uppercase tracking-wider text-[#718e75]">{{ stat.label }}</span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Secondary Community Pillars: Farmers & Youth Apprenticeships -->
-          <div class="mt-10 grid gap-6 sm:grid-cols-2">
-            <div class="rounded-3xl border border-[#dce8d7] bg-white p-7 shadow-2xs sm:p-8">
-              <div class="flex items-center gap-3">
-                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#edf5e9] font-bold text-[#285736]">
-                  🌱
-                </div>
-                <div>
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#65975d]">
-                    {{ isAmharic ? 'ቀጥተኛ ፍትሃዊ ግብይት' : 'Direct Fair-Trade' }}
-                  </span>
-                  <h3 class="text-base font-bold text-[#173b2b]">
-                    {{ isAmharic ? 'ከደጋ አርሶ አደር ቤተሰቦች ጋር አጋርነት' : 'Highland Farming Family Partnership' }}
-                  </h3>
-                </div>
-              </div>
-              <p class="mt-4 text-xs leading-relaxed text-[#55715a]">
-                {{ isAmharic
-                  ? 'ኮሶረት፣ ጌሾ፣ ዝንጅብል እና ሎሚ ከሚያመርቱ ከ120 በላይ አነስተኛ የኢትዮጵያ አርሶ አደር ቤተሰቦች በቀጥታ እንገዛለን። ደላሎችን በማስቀረት እና ቀጣይነት ያለው ውል በመግባት ለገጠር ቤተሰቦች ዘላቂ የገቢ ዋስትና እንሰጣለን።'
-                  : 'We buy raw ingredients directly from over 120 smallholder Ethiopian farming households cultivating kosoret, wild gesho, ginger, and citrus rinds. By eliminating predatory middlemen and establishing multi-year harvest contracts with guaranteed above-market pricing, we provide predictable economic stability for rural families while securing the purest aromatic crops.'
-                }}
-              </p>
-            </div>
-
-            <div class="rounded-3xl border border-[#dce8d7] bg-white p-7 shadow-2xs sm:p-8">
-              <div class="flex items-center gap-3">
-                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#edf5e9] font-bold text-[#285736]">
-                  ⚙️
-                </div>
-                <div>
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#65975d]">
-                    {{ isAmharic ? 'የወጣቶች ልማት' : 'Youth Development' }}
-                  </span>
-                  <h3 class="text-base font-bold text-[#173b2b]">
-                    {{ isAmharic ? 'የቴክኒክ እና የምህንድስና ስልጠና ፕሮግራም' : 'Distillery Engineering Apprenticeships' }}
-                  </h3>
-                </div>
-              </div>
-              <p class="mt-4 text-xs leading-relaxed text-[#55715a]">
-                {{ isAmharic
-                  ? 'ዓመታዊው የቴክኒክ ስልጠና ፕሮግራማችን ከአጎራባች ወረዳዎች ለሚመጡ ወጣት ሴቶችና ወንዶች ክፍያ ያለው የሙያ ስልጠና ይሰጣል። ሰልጣኞች በላብራቶሪ ፍተሻ፣ በማጣሪያ ጥገናና በማሸጊያ ቴክኖሎጂ ልምድ ያገኛሉ፤ ከ70% በላይ የሚሆኑትም በፋብሪካችን ቋሚ የስራ እድል ያገኛሉ።'
-                  : 'Our annual technical apprenticeship program provides paid vocational education to young Ethiopian women and men from neighboring districts. Trainees gain hands-on expertise in chemical laboratory analysis, mechanical distillation maintenance, and automated packaging logistics. Over 70% of graduates transition directly into permanent, pension-backed positions at our campus.'
-                }}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Environmental Stewardship Metrics -->
-      <section class="mx-auto max-w-7xl px-6 py-20 lg:px-12 lg:py-24">
-        <div class="max-w-3xl">
-          <p class="text-xs font-bold uppercase tracking-[0.25em] text-[#65975d]">{{ t.community.sustainabilityEyebrow }}</p>
-          <h2 class="mt-3 font-serif text-3xl font-semibold text-[#173b2b] sm:text-4xl lg:text-5xl">
-            {{ t.community.sustainabilityTitle }}
-            <em class="font-normal text-[#65975d]">{{ t.community.sustainabilityTitleItalic }}</em>
-          </h2>
-        </div>
-
-        <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <div
-            v-for="item in sustainabilityMetrics"
-            :key="item.label"
-            class="rounded-3xl border border-[#dce8d7] bg-white p-6 shadow-2xs transition hover:border-[#65975d]/50"
-          >
-            <strong class="font-serif text-3xl font-bold text-[#285736]">{{ item.stat }}</strong>
-            <h3 class="mt-2 text-sm font-bold uppercase tracking-wider text-[#173b2b]">{{ item.label }}</h3>
-            <p class="mt-2 text-xs leading-relaxed text-[#55715a]">{{ item.desc }}</p>
-          </div>
+          <p v-if="!stories.length" class="rounded-3xl border border-dashed border-[#cddfc9] bg-white p-10 text-center text-sm text-[#55715a]">
+            Community stories are being prepared. Check back soon.
+          </p>
         </div>
       </section>
     </main>

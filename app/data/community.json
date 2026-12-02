@@ -1,0 +1,64 @@
+[
+  {
+    "badgeEn": "Green Canopy Project",
+    "badgeAm": "አረንጓዴ አሻራ ፕሮጀክት",
+    "locationEn": "Oromia & Rift Valley Highlands",
+    "locationAm": "ኦሮሚያ እና ስምጥ ሸለቆ",
+    "titleEn": "Highland Watershed & Tree Planting Initiative",
+    "titleAm": "የደጋ ተፋሰስ እና የችግኝ ተከላ መርሐግብር",
+    "descriptionEn": "Named after Balezaf (ባህር ዛፍ)—the iconic trees that shade Ethiopia’s highland terrain—we lead annual community tree planting drives alongside agricultural cooperatives and local youth. Over 60,000+ native acacia, wild juniper, and eucalyptus seedlings have been planted across vulnerable hillside watersheds to curb soil erosion, restore tree cover, and naturally safeguard mountain aquifer springs.",
+    "descriptionAm": "በኢትዮጵያ ደጋማ አካባቢዎች ጥላ በሆኑት ባህር ዛፎች የተሰየመው ፋብሪካችን ከአርሶ አደር ማህበራትና ወጣቶች ጋር በመተባበር በየዓመቱ የችግኝ ተከላ ዘመቻ ያካሂዳል። እስካሁን ከ60,000+ በላይ ሀገር በቀል ችግኞች ተተክለው የአፈር መሸርሸርን ለመከላከልና የተፈጥሮ ምንጮችን ለመጠበቅ አስችለዋል።",
+    "image": "/images/reforestation.webp",
+    "stats": [
+      {
+        "valueEn": "60,000+",
+        "valueAm": "60,000+",
+        "labelEn": "Seedlings Planted",
+        "labelAm": "ችግኞች"
+      },
+      {
+        "valueEn": "150+",
+        "valueAm": "150+",
+        "labelEn": "Hectares Protected",
+        "labelAm": "ሄክታር"
+      },
+      {
+        "valueEn": "12",
+        "valueAm": "12",
+        "labelEn": "Highland Co-ops",
+        "labelAm": "ማህበራት"
+      }
+    ]
+  },
+  {
+    "badgeEn": "Clean Water Access",
+    "badgeAm": "ንፁህ የመጠጥ ውሃ",
+    "locationEn": "Peri-Urban & Rural Woredas",
+    "locationAm": "የገጠር እና አጎራባች ወረዳዎች",
+    "titleEn": "Solar-Powered Community Water Stations",
+    "titleAm": "በፀሐይ ኃይል የሚሰሩ የማህበረሰብ ውሃ ጣቢያዎች",
+    "descriptionEn": "Water is the heart of distillation and the essential lifeline of human dignity. We leveraged our water-treatment engineering expertise to finance, drill, and construct 4 deep-aquifer solar-pumped public water tap stations in neighboring rural communities. Today, more than 8,500 residents, mothers, and school children access clean, certified drinking water daily, eliminating hours of hazardous daily collection treks.",
+    "descriptionAm": "ውሃ የምርታችን ልብና የሰው ልጅ መሠረታዊ ፍላጎት ነው። የውሃ ማጣሪያ ባለሙያዎቻችንን ልምድ በመጠቀም በአጎራባች የገጠር አካባቢዎች 4 ጥልቅ የፀሐይ ኃይል ውሃ ጣቢያዎችን ገንብተናል። ዛሬ ከ8,500 በላይ ነዋሪዎች እና ተማሪዎች በየቀኑ ንፁህ የመጠጥ ውሃ በነጻ ያገኛሉ።",
+    "image": "/images/clean-water.webp",
+    "stats": [
+      {
+        "valueEn": "4",
+        "valueAm": "4",
+        "labelEn": "Well Stations Built",
+        "labelAm": "የውሃ ጣቢያዎች"
+      },
+      {
+        "valueEn": "8,500+",
+        "valueAm": "8,500+",
+        "labelEn": "Villagers Served",
+        "labelAm": "ተጠቃሚዎች"
+      },
+      {
+        "valueEn": "Zero",
+        "valueAm": "ነጻ",
+        "labelEn": "Cost to Families",
+        "labelAm": "ለቤተሰቦች ክፍያ"
+      }
+    ]
+  }
+]

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import AdminCommunityEditor from '~/components/AdminCommunityEditor.vue'
+import AdminLifecycleEditor from '~/components/AdminLifecycleEditor.vue'
 import AdminLocaleEditor from '~/components/AdminLocaleEditor.vue'
 import AmbientPattern from '~/components/AmbientPattern.vue'
 import { type ProductItem, useProducts } from '~/composables/useProducts'
@@ -121,6 +123,8 @@ const tabs = [
   'Applications',
   'Orders',
   'Contacts',
+  'Community Page',
+  'About Lifecycle',
   'Site Settings',
   'Languages (JSON)',
 ]
@@ -3465,6 +3469,13 @@ usePageSeo({
           <!-- ============================================== -->
           <!-- 10. LANGUAGES (LOCALES JSON) TAB               -->
           <!-- ============================================== -->
+          <AdminCommunityEditor v-else-if="activeTab === 'Community Page'" @notify="notify" />
+
+          <!-- ============================================== -->
+          <!-- 11. ABOUT LIFECYCLE & PRINCIPLES EDITOR        -->
+          <!-- ============================================== -->
+          <AdminLifecycleEditor v-else-if="activeTab === 'About Lifecycle'" @notify="notify" />
+
           <AdminLocaleEditor v-else-if="activeTab === 'Languages (JSON)'" @notify="notify" />
         </div>
       </main>

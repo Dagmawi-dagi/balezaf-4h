@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import AmbientPattern from '~/components/AmbientPattern.vue'
+import AboutPrinciplesSection from '~/components/AboutPrinciplesSection.vue'
+import AboutProcessSection from '~/components/AboutProcessSection.vue'
+import { useAboutSections } from '~/composables/useAboutSections'
 import { useLanguage } from '~/composables/useLanguage'
 import { useTestimonials } from '~/composables/useTestimonials'
 
@@ -14,17 +17,16 @@ usePageSeo({
   path: '/about',
 })
 
-// Interactive Manufacturing Lifecycle Stages (from localized bundle so Admin can edit too)
-const activeProcessStep = ref(0)
-const lifecycle = computed(() => t.value.about.lifecycle)
-const processSteps = computed(() => lifecycle.value?.stages || [])
-const currentStage = computed(() => processSteps.value[activeProcessStep.value] || processSteps.value[0])
-
-// Interactive Objective, Vision, Purpose Tabs (same interactive layout as Manufacturing Lifecycle)
-const activePillarIdx = ref(0)
-const pillarsSection = computed(() => t.value.about.pillars)
-const pillarItems = computed(() => pillarsSection.value?.items || [])
-const currentPillar = computed(() => pillarItems.value[activePillarIdx.value] || pillarItems.value[0])
+// DB-backed tabbed sections (heading + tabs + content card). Admins can add as
+// many as needed from the About Lifecycle tab in the admin workspace.
+const { sections: aboutSectionRecords } = useAboutSections()
+const aboutSections = computed(() =>
+  aboutSectionRecords.value.map((section) => ({
+    id: section.id,
+    variant: section.variant,
+    ...(isAmharic.value ? section.content.am : section.content.en),
+  }))
+)
 
 // Timeline Milestones
 const milestones = computed(() =>
@@ -173,290 +175,14 @@ const milestones = computed(() =>
       </section>
 
       <!-- ============================================== -->
-      <!-- 2. OBJECTIVE, VISION & PURPOSE (Tabbed)        -->
+      <!-- 2. DYNAMIC TABBED SECTIONS (DB-BACKED)         -->
       <!-- ============================================== -->
-      <section v-if="currentPillar" class="border-b border-[#dce8d7] bg-white px-6 py-24 sm:py-28 lg:px-12">
-        <div class="mx-auto max-w-7xl">
-          <div class="mx-auto max-w-3xl text-center">
-            <p class="text-xs font-bold uppercase tracking-[0.25em] text-[#65975d]">
-              {{ pillarsSection.eyebrow }}
-            </p>
-            <h2 class="mt-3 font-serif text-4xl font-semibold text-[#173b2b] sm:text-5xl lg:text-6xl">
-              {{ pillarsSection.title }} <em class="font-normal text-[#65975d]">{{ pillarsSection.titleItalic }}</em>
-            </h2>
-            <p class="mt-5 text-base leading-relaxed text-[#527359]">
-              {{ pillarsSection.subtitle }}
-            </p>
-          </div>
-
-          <!-- Fully Visible Selector Tabs (Wrapped, Zero Overflow) -->
-          <div class="mt-12 flex flex-wrap items-center justify-center gap-3">
-            <button
-              v-for="(item, idx) in pillarItems"
-              :key="item.key"
-              type="button"
-              class="flex items-center gap-2.5 rounded-full px-6 py-3 text-xs font-semibold transition"
-              :class="activePillarIdx === idx ? 'bg-[#173b2b] text-white shadow-md' : 'border border-[#d0ded0] bg-[#f8faf5] text-[#456b4f] hover:bg-[#e4ede1]'"
-              @click="activePillarIdx = idx"
-            >
-              <span class="font-mono text-[10px] opacity-75">{{ item.step }}</span>
-              <span>{{ item.tabLabel }}</span>
-            </button>
-          </div>
-
-          <!-- Active Pillar Showcase Card -->
-          <div class="mt-8 overflow-hidden rounded-3xl border border-[#dce8d7] bg-white shadow-lg transition-all duration-300">
-            <div class="grid lg:grid-cols-[1.1fr_0.9fr]">
-              <div class="p-8 sm:p-12">
-                <div class="flex flex-wrap items-center gap-3">
-                  <span class="rounded bg-[#edf4eb] px-2.5 py-1 font-mono text-xs font-bold text-[#2b5837]">
-                    {{ currentPillar.step }}
-                  </span>
-                  <span class="text-xs font-bold uppercase tracking-wider text-[#65975d]">
-                    {{ currentPillar.category }}
-                  </span>
-                </div>
-
-                <h3 class="mt-4 font-serif text-3xl font-semibold text-[#173b2b] sm:text-4xl">
-                  {{ currentPillar.title }}
-                </h3>
-
-                <p class="mt-3 text-sm font-semibold leading-relaxed text-[#3b6647]">
-                  {{ currentPillar.summary }}
-                </p>
-
-                <p class="mt-5 text-sm leading-relaxed text-[#55715a]">
-                  {{ currentPillar.description }}
-                </p>
-
-                <div class="mt-8 border-t border-[#edf3ea] pt-6">
-                  <h4 class="text-xs font-bold uppercase tracking-wider text-[#173b2b]">
-                    {{ pillarsSection.pillarsHeading }}
-                  </h4>
-                  <ul class="mt-3 grid gap-2.5 sm:grid-cols-2">
-                    <li
-                      v-for="highlight in currentPillar.highlights"
-                      :key="highlight"
-                      class="flex items-center gap-2 text-xs font-medium text-[#2d5837]"
-                    >
-                      <span class="text-[#52965b]">✓</span>
-                      <span>{{ highlight }}</span>
-                    </li>
-                  </ul>
-                </div>
-
-                <div class="mt-10 flex items-center justify-between border-t border-[#edf3ea] pt-6">
-                  <button
-                    type="button"
-                    :disabled="activePillarIdx === 0"
-                    class="rounded-full px-4 py-2 text-xs font-semibold text-[#173b2b] transition hover:bg-[#edf5e9] disabled:pointer-events-none disabled:opacity-30"
-                    @click="activePillarIdx--"
-                  >
-                    {{ pillarsSection.prevBtn }}
-                  </button>
-
-                  <span class="font-mono text-xs text-[#728f76]">
-                    {{ activePillarIdx + 1 }} {{ pillarsSection.ofLabel }} {{ pillarItems.length }}
-                  </span>
-
-                  <button
-                    type="button"
-                    :disabled="activePillarIdx === pillarItems.length - 1"
-                    class="rounded-full bg-[#173b2b] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#2b593a] disabled:pointer-events-none disabled:opacity-30"
-                    @click="activePillarIdx++"
-                  >
-                    {{ pillarsSection.nextBtn }}
-                  </button>
-                </div>
-              </div>
-
-              <div class="relative flex flex-col justify-between overflow-hidden bg-[#173b2b] p-8 text-white sm:p-12">
-                <AmbientPattern />
-                <div class="relative">
-                  <div class="flex items-center justify-between text-xs text-[#9fc495]">
-                    <span class="uppercase tracking-widest">{{ pillarsSection.blueprintTitle }}</span>
-                    <span class="font-mono">0{{ activePillarIdx + 1 }}</span>
-                  </div>
-
-                  <h4 class="mt-6 font-serif text-2xl font-bold text-white sm:text-3xl">
-                    {{ currentPillar.tag }}
-                  </h4>
-
-                  <p class="mt-4 text-xs leading-relaxed text-[#c6dfbc]">
-                    {{ pillarsSection.blueprintDesc }}
-                  </p>
-                </div>
-
-                <div class="relative mt-8 space-y-4 rounded-2xl border border-white/15 bg-white/5 p-6 backdrop-blur-xs">
-                  <div
-                    v-for="metric in currentPillar.metrics"
-                    :key="metric.label"
-                    class="flex items-center justify-between text-xs"
-                  >
-                    <span class="text-[#9fc495]">{{ metric.label }}</span>
-                    <span class="font-semibold text-white">{{ metric.value }}</span>
-                  </div>
-                </div>
-
-                <div class="relative mt-8 border-t border-white/10 pt-4 text-right">
-                  <NuxtLink
-                    to="/community"
-                    class="text-xs font-semibold text-[#b8d7af] transition hover:text-white"
-                  >
-                    {{ pillarsSection.ctaText }}
-                  </NuxtLink>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============================================== -->
-      <!-- 3. INTERACTIVE MANUFACTURING PROCESS: 5 Stages -->
-      <!-- ============================================== -->
-      <section v-if="currentStage" class="border-b border-[#dce8d7] bg-[#f2f7ef] px-6 py-24 sm:py-32 lg:px-12">
-        <div class="mx-auto max-w-7xl">
-          <div class="mx-auto max-w-3xl text-center">
-            <p class="text-xs font-bold uppercase tracking-[0.25em] text-[#65975d]">
-              {{ lifecycle.eyebrow }}
-            </p>
-            <h2 class="mt-3 font-serif text-4xl font-semibold text-[#173b2b] sm:text-5xl lg:text-6xl">
-              {{ lifecycle.title }} <em class="font-normal text-[#65975d]">{{ lifecycle.titleItalic }}</em>
-            </h2>
-            <p class="mt-5 text-base leading-relaxed text-[#527359]">
-              {{ lifecycle.subtitle }}
-            </p>
-          </div>
-
-          <!-- Step Selector Tabs (All 5 Tabs Fully Visible via flex-wrap, no clipping/overflow) -->
-          <div class="mt-14 flex flex-wrap items-center justify-center gap-2.5">
-            <button
-              v-for="(item, idx) in processSteps"
-              :key="item.step"
-              type="button"
-              class="flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold transition sm:px-5 sm:py-3"
-              :class="activeProcessStep === idx ? 'bg-[#173b2b] text-white shadow-md' : 'border border-[#d0ded0] bg-white text-[#456b4f] hover:bg-[#e4ede1]'"
-              @click="activeProcessStep = idx"
-            >
-              <span class="font-mono text-[10px] opacity-75">{{ item.step }}</span>
-              <span class="text-left">{{ item.title }}</span>
-            </button>
-          </div>
-
-          <!-- Active Step Deep-Dive Card -->
-          <div class="mt-8 overflow-hidden rounded-3xl border border-[#dce8d7] bg-white shadow-lg transition-all duration-300">
-            <div class="grid lg:grid-cols-[1.1fr_0.9fr]">
-              <div class="p-8 sm:p-12">
-                <div class="flex flex-wrap items-center gap-3">
-                  <span class="rounded bg-[#edf4eb] px-2.5 py-1 font-mono text-xs font-bold text-[#2b5837]">
-                    {{ lifecycle.stageLabel }} {{ currentStage.step }}
-                  </span>
-                  <span class="text-xs font-bold uppercase tracking-wider text-[#65975d]">
-                    {{ currentStage.category }}
-                  </span>
-                </div>
-
-                <h3 class="mt-4 font-serif text-3xl font-semibold text-[#173b2b] sm:text-4xl">
-                  {{ currentStage.title }}
-                </h3>
-
-                <p class="mt-3 text-sm font-semibold leading-relaxed text-[#3b6647]">
-                  {{ currentStage.summary }}
-                </p>
-
-                <p class="mt-5 text-sm leading-relaxed text-[#55715a]">
-                  {{ currentStage.description }}
-                </p>
-
-                <div class="mt-8 border-t border-[#edf3ea] pt-6">
-                  <h4 class="text-xs font-bold uppercase tracking-wider text-[#173b2b]">
-                    {{ lifecycle.standardsHeading }}
-                  </h4>
-                  <ul class="mt-3 grid gap-2.5 sm:grid-cols-2">
-                    <li
-                      v-for="spec in currentStage.specs"
-                      :key="spec"
-                      class="flex items-center gap-2 text-xs font-medium text-[#2d5837]"
-                    >
-                      <span class="text-[#52965b]">✓</span>
-                      <span>{{ spec }}</span>
-                    </li>
-                  </ul>
-                </div>
-
-                <!-- Navigation between steps -->
-                <div class="mt-10 flex items-center justify-between border-t border-[#edf3ea] pt-6">
-                  <button
-                    type="button"
-                    :disabled="activeProcessStep === 0"
-                    class="rounded-full px-4 py-2 text-xs font-semibold text-[#173b2b] transition hover:bg-[#edf5e9] disabled:pointer-events-none disabled:opacity-30"
-                    @click="activeProcessStep--"
-                  >
-                    {{ lifecycle.prevStage }}
-                  </button>
-
-                  <span class="font-mono text-xs text-[#728f76]">
-                    {{ activeProcessStep + 1 }} {{ lifecycle.ofLabel }} {{ processSteps.length }}
-                  </span>
-
-                  <button
-                    type="button"
-                    :disabled="activeProcessStep === processSteps.length - 1"
-                    class="rounded-full bg-[#173b2b] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#2b593a] disabled:pointer-events-none disabled:opacity-30"
-                    @click="activeProcessStep++"
-                  >
-                    {{ lifecycle.nextStage }}
-                  </button>
-                </div>
-              </div>
-
-              <!-- Graphic / Technical Metric Box -->
-              <div class="relative flex flex-col justify-between overflow-hidden bg-[#173b2b] p-8 text-white sm:p-12">
-                <AmbientPattern />
-                <div class="relative">
-                  <div class="flex items-center justify-between text-xs text-[#9fc495]">
-                    <span class="uppercase tracking-widest">{{ lifecycle.blueprintTitle }}</span>
-                    <span class="font-mono">P-{{ currentStage.step }}</span>
-                  </div>
-
-                  <h4 class="mt-6 font-serif text-2xl font-bold text-white sm:text-3xl">
-                    {{ currentStage.tag }}
-                  </h4>
-
-                  <p class="mt-4 text-xs leading-relaxed text-[#c6dfbc]">
-                    {{ lifecycle.blueprintDesc }}
-                  </p>
-                </div>
-
-                <div class="relative mt-8 space-y-4 rounded-2xl border border-white/15 bg-white/5 p-6 backdrop-blur-xs">
-                  <div class="flex items-center justify-between text-xs">
-                    <span class="text-[#9fc495]">{{ lifecycle.validationLabel }}</span>
-                    <span class="font-semibold text-white">{{ lifecycle.validationValue }}</span>
-                  </div>
-                  <div class="flex items-center justify-between text-xs">
-                    <span class="text-[#9fc495]">{{ lifecycle.atmosphereLabel }}</span>
-                    <span class="font-semibold text-white">{{ lifecycle.atmosphereValue }}</span>
-                  </div>
-                  <div class="flex items-center justify-between text-xs">
-                    <span class="text-[#9fc495]">{{ lifecycle.retentionLabel }}</span>
-                    <span class="font-semibold text-white">{{ lifecycle.retentionValue }}</span>
-                  </div>
-                </div>
-
-                <div class="relative mt-8 border-t border-white/10 pt-4 text-right">
-                  <NuxtLink
-                    to="/products"
-                    class="text-xs font-semibold text-[#b8d7af] transition hover:text-white"
-                  >
-                    {{ lifecycle.viewBottles }}
-                  </NuxtLink>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <component
+        :is="section.variant === 'principles' ? AboutPrinciplesSection : AboutProcessSection"
+        v-for="section in aboutSections"
+        :key="section.id"
+        :section="section"
+      />
 
       <!-- ============================================== -->
       <!-- 4. STAFF TESTIMONIALS & MASTER CRAFTSPEOPLE    -->

@@ -8,7 +8,9 @@
   "nav": {
     "home": "Home",
     "about": "About Us",
+    "community": "Community",
     "products": "Products",
+    "news": "News & Events",
     "blog": "Blog",
     "events": "Events",
     "order": "Order",
@@ -17,6 +19,22 @@
     "admin": "Admin",
     "menu": "Menu",
     "language": "Language"
+  },
+  "news": {
+    "eyebrow": "Balezaf News & Calendar",
+    "title": "Stories and",
+    "titleItalic": "events.",
+    "desc": "Factory news, Ethiopian botanical stories, cocktail serve notes, and tasting events happening around Addis Ababa.",
+    "filterAll": "All news & events",
+    "filterStories": "News & stories",
+    "filterEvents": "Upcoming events",
+    "readMore": "Read more",
+    "reserve": "Reserve a place",
+    "emptyStories": "No stories have been published for this filter yet.",
+    "emptyEvents": "New events are being planned.",
+    "hostEyebrow": "Host with us",
+    "hostTitle": "Planning a tasting, launch, or cultural evening? Let's make it memorable.",
+    "hostCta": "Talk to our team"
   },
   "events": {
     "eyebrow": "Gather with us",
@@ -106,11 +124,229 @@
   },
   "about": {
     "eyebrow": "Our Manufacturing Standard",
-    "title": "Distilling Ethiopian heritage with",
-    "titleItalic": "modern industrial precision.",
+    "badgeCompany": "Balezaf Biherawi Alcohol & Liquor Factory",
+    "badgeEst": "Est. 2012 · Addis Ababa",
+    "title": "Precision manufacturing.",
+    "titleItalic": "Ethiopian character.",
+    "desc": "We engineer world-class spirits at the intersection of modern fractional distillation, advanced analytical chemistry, and centuries of indigenous Ethiopian botanical wisdom.",
+    "ctaPortfolio": "Explore Spirits Portfolio ↗",
+    "ctaVisit": "Schedule Factory Visit / Tour",
     "peopleTitle": "The People of Balezaf",
     "peopleSubtitle": "The master distillers & engineers behind every batch.",
+    "peopleSubtitleItalic": "Craft, science, and patience.",
+    "peopleDesc": "World-class spirits are never made by machinery alone. Meet the Ethiopian chemists, distillers, and line supervisors who bottle every drop with precision and pride.",
     "communityTitle": "Community & Social Responsibility",
-    "communitySubtitle": "Rooted in the soil. Invested in our people."
+    "communitySubtitle": "Rooted in the soil. Invested in our people.",
+    "lifecycle": {
+      "eyebrow": "Manufacturing Lifecycle",
+      "title": "Engineered for purity from",
+      "titleItalic": "harvest to seal.",
+      "subtitle": "Explore how raw agricultural commodities and highland mountain water are transformed into refined, award-winning Ethiopian spirits through our 5-stage production ecosystem.",
+      "stageLabel": "Stage",
+      "standardsHeading": "Key Engineering Standards:",
+      "prevStage": "← Previous Stage",
+      "nextStage": "Next Stage →",
+      "ofLabel": "of",
+      "blueprintTitle": "Process Blueprint",
+      "blueprintDesc": "Every step in our facility is strictly documented via batch records, sensor logging, and automated instrumentation to preserve flavor integrity year after year.",
+      "validationLabel": "Validation Method",
+      "validationValue": "Physical & Chemical QA",
+      "atmosphereLabel": "Atmospheric State",
+      "atmosphereValue": "Controlled Environment",
+      "retentionLabel": "Batch Retention",
+      "retentionValue": "Sample Vault (5 Years)",
+      "viewBottles": "View resulting bottles in catalogue →",
+      "stages": [
+        {
+          "step": "01",
+          "title": "Highland Agronomy & Sourcing",
+          "category": "Raw Botanicals & Grain",
+          "summary": "Partnering directly with regional Ethiopian farmers across the Rift Valley and Oromia highlands.",
+          "description": "Every spirit begins with non-GMO Ethiopian grains and indigenous botanicals. Our master distillers personally source wild highland juniper berries, fragrant sun-dried kosoret, hand-harvested citrus peel, wild ginger (zingiber), and estate-grown Yirgacheffe coffee beans directly from agricultural cooperatives. Each incoming harvest undergoes rigorous moisture, starch, and aroma evaluation in our receiving bays.",
+          "specs": [
+            "Direct Farmer Partnerships",
+            "100% Non-GMO Ethiopian Grains",
+            "Lot-by-Lot Terpene Screening",
+            "Zero Synthetic Flavors"
+          ],
+          "tag": "AGRONOMY"
+        },
+        {
+          "step": "02",
+          "title": "Pure Aquifer Water & Maceration",
+          "category": "Mineral Extraction",
+          "summary": "Multi-stage reverse osmosis spring water preserving delicate mineral balance for authentic mouthfeel.",
+          "description": "Water is the invisible foundation of spirit character. Our manufacturing campus taps deep volcanic mountain aquifers, passing water through a custom 6-stage purification system: multimedia sediment beds, activated carbon adsorption, and double-pass reverse osmosis, followed by calibrated remineralization. Selected botanicals undergo cold-temperature slow maceration up to 72 hours to coax out aromatic essential oils without astringent bitter tannins.",
+          "specs": [
+            "Volcanic Aquifer Water",
+            "6-Stage RO & Remineralization",
+            "Cold Slow Maceration (14°C)",
+            "Gentle Terpene Preservation"
+          ],
+          "tag": "EXTRACTION"
+        },
+        {
+          "step": "03",
+          "title": "Dual-Mode Fractional Distillation",
+          "category": "Precision Fractionation",
+          "summary": "Combining modern continuous multi-column towers with handcrafted copper alembic pot finishing.",
+          "description": "Our distillation floor operates a hybrid engineering architecture: multi-column continuous stainless-steel rectification towers producing ultra-pure 96.2% neutral ethyl spirit, paired with custom-hammered Italian copper alembic pot stills. The copper catalytically strips sulfur compounds, creating an impeccably smooth base. During gin and herbal spirit runs, botanical vapor baskets suspend delicate aromatics in the vapor path, capturing bright top-notes.",
+          "specs": [
+            "Multi-Column Rectification (96.2% ABV)",
+            "Custom Copper Alembic Finisher",
+            "Vapor-Infusion Extraction Basket",
+            "Continuous Computerized Reflux"
+          ],
+          "tag": "DISTILLATION"
+        },
+        {
+          "step": "04",
+          "title": "Multi-Stage Charcoal Filtration & Resting",
+          "category": "Purity & Stabilization",
+          "summary": "Activated coconut-shell charcoal filtration and stainless vat resting for velvety integration.",
+          "description": "Following distillation, spirits rest in climate-controlled stainless-steel aging vats for a minimum of 21 days, allowing alcohol and water molecules to achieve molecular equilibrium. For our ultra-clean vodkas and aperitifs, the distillate undergoes slow gravity-fed filtration through triple-bed activated coconut-shell carbon filters at sub-zero temperatures, eliminating micro-congeners while retaining a rich, viscous mouthfeel.",
+          "specs": [
+            "Triple-Bed Coconut Carbon",
+            "Sub-Zero Chill Stabilization (-4°C)",
+            "21-Day Vat Integration Rest",
+            "Micro-Congener Removal"
+          ],
+          "tag": "REFINEMENT"
+        },
+        {
+          "step": "05",
+          "title": "Clean-Room Bottling & Serialization",
+          "category": "Automated Packaging",
+          "summary": "High-speed automated Italian bottling line with de-ionized air rinsing and laser serialization.",
+          "description": "The finished spirit moves to our Class-100 clean-room packaging wing. Bottles are inverted, rinsed with de-ionized nitrogen air, volumetrically gravity-filled, and sealed with tamper-evident caps. High-speed optical inspection systems verify liquid level down to the millimeter, followed by automated labeling and laser lot-coding ensuring complete farm-to-bottle traceability across our national distribution hubs.",
+          "specs": [
+            "De-Ionized Nitrogen Rinsing",
+            "Volumetric ±0.5ml Accuracy",
+            "Automated Optical QC Cameras",
+            "Unique Laser Lot Coding"
+          ],
+          "tag": "PACKAGING"
+        }
+      ]
+    },
+    "pillars": {
+      "eyebrow": "Our Guiding Principles",
+      "title": "From soil to bottle,",
+      "titleItalic": "built with clear purpose.",
+      "subtitle": "Discover the objective, vision, and purpose that guide every production decision and community partnership at Balezaf.",
+      "pillarsHeading": "Core Principles:",
+      "prevBtn": "← Previous",
+      "nextBtn": "Next →",
+      "ofLabel": "of",
+      "blueprintTitle": "Strategic Principle",
+      "blueprintDesc": "Every operational decision, supplier agreement, and product innovation is measured against these three foundational principles.",
+      "ctaText": "Explore our community work →",
+      "items": [
+        {
+          "key": "objective",
+          "step": "01",
+          "tabLabel": "Objective",
+          "category": "Craft Excellence & Quality",
+          "title": "Objective",
+          "summary": "Consistently deliver world-class Ethiopian spirits through modern technology and verified purity.",
+          "description": "Our objective is to produce pure ethyl alcohol, signature gin, vodka, and heritage spirits that meet ECAE and ISO 9001 quality standards in every batch. By pairing modern distillation with rigorous laboratory testing, we provide hotels and customers with dependable quality they can trust.",
+          "highlights": [
+            "100% laboratory quality testing (GC-MS)",
+            "Aligned with ECAE and ISO 9001 standards",
+            "No artificial additives or synthetic flavors",
+            "Fast, reliable local and export supply"
+          ],
+          "tag": "OBJECTIVE",
+          "metrics": [
+            {
+              "label": "Purity Grade",
+              "value": "96.2% pure alcohol"
+            },
+            {
+              "label": "Proofing Accuracy",
+              "value": "±0.1% ABV control"
+            },
+            {
+              "label": "Traceability",
+              "value": "100% batch recorded"
+            }
+          ]
+        },
+        {
+          "key": "vision",
+          "step": "02",
+          "tabLabel": "Vision",
+          "category": "Global Ambition",
+          "title": "Vision",
+          "summary": "Make Ethiopian distilling craftsmanship a leading benchmark across East Africa and global markets.",
+          "description": "Our vision is to bring Ethiopia’s indigenous botanicals, highland grains, and modern distillation craft to the world stage. Through water-efficient production, modern packaging, and unmistakably Ethiopian flavor, we aim to become East Africa’s leading premium spirits producer.",
+          "highlights": [
+            "Leading premium spirits producer in East Africa",
+            "Export-ready modern packaging",
+            "Sustainable operations with 65% water recirculation",
+            "Continuous research into local botanicals"
+          ],
+          "tag": "VISION",
+          "metrics": [
+            {
+              "label": "Partner Venues",
+              "value": "450+ hotels & lounges"
+            },
+            {
+              "label": "Water Savings",
+              "value": "65% recirculated"
+            },
+            {
+              "label": "Products",
+              "value": "10+ signature spirits"
+            }
+          ]
+        },
+        {
+          "key": "purpose",
+          "step": "03",
+          "tabLabel": "Purpose",
+          "category": "People & Planet",
+          "title": "Purpose",
+          "summary": "Honor Ethiopian hospitality culture while creating lasting opportunity for local farmers and youth.",
+          "description": "Balezaf works to create direct benefit for the communities that support our product while honoring Ethiopia’s culture of gathering and hospitality. From buying directly from over 120 smallholder farmers to funding youth vocational training and rural clean-water projects, our purpose reaches beyond the bottle.",
+          "highlights": [
+            "Direct trade with 120+ smallholder farmers",
+            "Paid technical training for young people",
+            "100% by-product converted to organic compost",
+            "Clean water and reforestation projects"
+          ],
+          "tag": "PURPOSE",
+          "metrics": [
+            {
+              "label": "Local Team",
+              "value": "80+ specialists"
+            },
+            {
+              "label": "Partner Farmers",
+              "value": "120+ families"
+            },
+            {
+              "label": "Trees Planted",
+              "value": "60,000+ seedlings"
+            }
+          ]
+        }
+      ]
+    },
+    "trajectory": {
+      "eyebrow": "Our Journey",
+      "title": "More than a decade",
+      "titleItalic": "of dedicated craft.",
+      "desc": "From our first manufacturing campus in Addis Ababa to national distribution and modern spirits innovation."
+    }
+  },
+  "community": {
+    "eyebrow": "Community & Social Responsibility",
+    "title": "Rooted in the soil.",
+    "titleItalic": "Invested in our people.",
+    "desc": "As an Ethiopian manufacturer, our responsibility extends far beyond the factory gates. We partner directly with farming communities, invest in watershed reforestation and rural clean water access, and create technical career pathways for Ethiopian youth.",
+    "ctaAbout": "Discover our factory ↗",
+    "ctaContact": "Work with us"
   }
 }
