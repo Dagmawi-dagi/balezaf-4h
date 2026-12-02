@@ -152,6 +152,7 @@ function stopAutoRotate() {
 onMounted(() => {
   updateScreenWidth()
   window.addEventListener('resize', updateScreenWidth, { passive: true })
+  // Temporarily disabled for LCP experiment
   startAutoRotate()
 })
 
@@ -211,9 +212,11 @@ onUnmounted(() => {
           <img
             :src="bottle.image"
             :alt="bottle.name"
+            width="120"
+            height="480"
             class="h-36 w-auto max-w-[90px] object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,0.5)] transition-all sm:h-48 sm:max-w-[115px] lg:h-54 lg:max-w-[130px]"
-            loading="eager"
-            fetchpriority="high"
+            :loading="index === 0 ? 'eager' : 'lazy'"
+            :fetchpriority="index === 0 ? 'high' : 'low'"
             decoding="async"
             draggable="false"
           />

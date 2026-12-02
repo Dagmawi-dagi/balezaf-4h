@@ -14,8 +14,21 @@ export default defineNuxtConfig({
     },
   },
   nitro: {
+    // Pre-compress public JS/CSS/images at build time so the Node server can
+    // serve the much smaller .br/.gz variants.
+    compressPublicAssets: true,
     experimental: {
       websocket: true,
+    },
+  },
+  routeRules: {
+    // Public files in /public are not hashed, but they rarely change. Give them
+    // a long cache lifetime instead of making every visit re-download the fonts.
+    '/fonts/**': {
+      headers: { 'cache-control': 'public, max-age=31536000, immutable' },
+    },
+    '/images/**': {
+      headers: { 'cache-control': 'public, max-age=31536000, immutable' },
     },
   },
   css: ['~/assets/css/main.css', '@vueform/vueform/dist/vueform.css'],
@@ -30,6 +43,11 @@ export default defineNuxtConfig({
     head: {
       htmlAttrs: { lang: 'en' },
       title: 'Balezaf Alcohol & Liquors Factory PLC',
+      link: [
+        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/dm-sans-latin.woff2', crossorigin: 'anonymous' },
+        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/playfair-latin.woff2', crossorigin: 'anonymous' },
+        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/playfair-italic-latin.woff2', crossorigin: 'anonymous' },
+      ],
       meta: [
         {
           name: 'description',

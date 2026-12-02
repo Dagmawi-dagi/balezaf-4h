@@ -3,12 +3,23 @@ import { computed, reactive, ref } from 'vue'
 import HeroBottleArc from '~/components/HeroBottleArc.vue'
 import ProductDetailModal, { type ProductDetail } from '~/components/ProductDetailModal.vue'
 import { useLanguage } from '~/composables/useLanguage'
-import { useProducts } from '~/composables/useProducts'
+import { useProducts, resolveBottleImage } from '~/composables/useProducts'
 import { useTestimonials } from '~/composables/useTestimonials'
 
 const { t, isAmharic } = useLanguage()
 const { topProducts } = useProducts()
 const { customerTestimonials: rawTestimonials } = useTestimonials()
+
+useHead({
+  link: [
+    {
+      rel: 'preload',
+      as: 'image',
+      href: resolveBottleImage('gin'),
+      fetchpriority: 'high',
+    } as any,
+  ],
+})
 
 usePageSeo({
   title: 'Balezaf Alcohol & Liquors Factory PLC | Ethiopian Craft Spirits',
@@ -95,25 +106,31 @@ const partnerMetrics = computed(() => [
 ])
 
 const inquirySent = ref(false)
+const inquirySending = ref(false)
+const inquiry = reactive({ name: '', email: '', message: '' })
 
-const submitInquiry = async (FormD: any, form$: any) => {
-  const data = form$.data
+const submitInquiry = async () => {
+  if (inquirySending.value) return
+  inquirySending.value = true
   try {
     await $fetch('/api/inquiries', {
       method: 'POST',
       body: {
-        name: data.name,
-        email: data.email,
-        message: data.message,
+        name: inquiry.name,
+        email: inquiry.email,
+        message: inquiry.message,
         source: 'HOME',
       },
     })
     inquirySent.value = true
     frontEndErrorFeedback().success(t.value.contact.successMsg)
-    form$.reset()
+    inquiry.name = ''
+    inquiry.email = ''
+    inquiry.message = ''
   } catch (error) {
     frontEndErrorFeedback().err(error)
-    throw error
+  } finally {
+    inquirySending.value = false
   }
 }
 </script>
@@ -501,37 +518,51 @@ const submitInquiry = async (FormD: any, form$: any) => {
             Thanks — your inquiry has been received. We&apos;ll be in touch shortly.
           </div>
 
-          <ClientOnly>
-            <Vueform :endpoint="submitInquiry">
-              <TextElement
-                name="name"
-                label="Name"
-                placeholder="Your name"
-                :columns="{ container: 6 }"
-                :rules="['required']"
-              />
-              <TextElement
-                name="email"
-                input-type="email"
-                label="Email"
-                placeholder="you@company.com"
-                :columns="{ container: 6 }"
-                :rules="['required', 'email']"
-              />
-              <TextareaElement
+          <form class="space-y-4" @submit.prevent="submitInquiry">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <label class="block">
+                <span class="mb-1.5 block text-sm font-medium text-[#355944]">Name</span>
+                <input
+                  v-model.trim="inquiry.name"
+                  name="name"
+                  autocomplete="name"
+                  required
+                  placeholder="Your name"
+                  class="w-full rounded-xl border border-[#cddfc9] bg-white px-4 py-2.5 text-sm text-[#173b2b] outline-none transition focus:border-[#65975d] focus:ring-2 focus:ring-[#65975d]/20"
+                />
+              </label>
+              <label class="block">
+                <span class="mb-1.5 block text-sm font-medium text-[#355944]">Email</span>
+                <input
+                  v-model.trim="inquiry.email"
+                  type="email"
+                  name="email"
+                  autocomplete="email"
+                  required
+                  placeholder="you@company.com"
+                  class="w-full rounded-xl border border-[#cddfc9] bg-white px-4 py-2.5 text-sm text-[#173b2b] outline-none transition focus:border-[#65975d] focus:ring-2 focus:ring-[#65975d]/20"
+                />
+              </label>
+            </div>
+            <label class="block">
+              <span class="mb-1.5 block text-sm font-medium text-[#355944]">How can we help?</span>
+              <textarea
+                v-model.trim="inquiry.message"
                 name="message"
-                label="How can we help?"
+                required
+                rows="4"
                 placeholder="Tell us about your order or partnership"
-                :rows="4"
-                :rules="['required']"
-              />
-              <ButtonElement
-                name="submit"
-                button-label="Send inquiry ↗"
-                :submits="true"
-              />
-            </Vueform>
-          </ClientOnly>
+                class="w-full resize-y rounded-xl border border-[#cddfc9] bg-white px-4 py-2.5 text-sm text-[#173b2b] outline-none transition focus:border-[#65975d] focus:ring-2 focus:ring-[#65975d]/20"
+              ></textarea>
+            </label>
+            <button
+              type="submit"
+              :disabled="inquirySending"
+              class="inline-flex items-center justify-center rounded-full bg-[#173b2b] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2a5a41] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {{ inquirySending ? 'Sending…' : 'Send inquiry ↗' }}
+            </button>
+          </form>
         </div>
       </section>
     </main>

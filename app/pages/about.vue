@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import ScrollBottleSpread from '~/components/ScrollBottleSpread.vue'
 import { useLanguage } from '~/composables/useLanguage'
 import { useTestimonials } from '~/composables/useTestimonials'
 
@@ -242,94 +241,7 @@ const sustainabilityMetrics = [
       </section>
 
       <!-- ============================================== -->
-      <!-- 2. FOUNDING STORY: Terroir, Culture, & Scale   -->
-      <!-- ============================================== -->
-      <section class="mx-auto max-w-7xl px-6 py-24 sm:py-32 lg:px-12">
-        <div class="grid gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-          <div>
-            <p class="text-xs font-bold uppercase tracking-[0.22em] text-[#65975d]">Our Heritage &amp; Purpose</p>
-            <h2 class="mt-4 font-serif text-4xl font-semibold leading-tight sm:text-5xl lg:text-6xl">
-              Elevating Ethiopian distillation to <em class="font-normal text-[#65975d]">global stature.</em>
-            </h2>
-
-            <div class="mt-8 space-y-6 text-base leading-relaxed text-[#355944] sm:text-lg">
-              <p>
-                Ethiopia has celebrated community drinks rituals for millennia—from the shared conviviality of traditional gathering halls to fragrant botanical decoctions brewed in highland homesteads. 
-                Yet for decades, high-precision commercial spirits across East Africa were dominated by generic imports.
-              </p>
-              <p>
-                In 2012, <strong>Balezaf Biherawi Alcohol &amp; Liquor Factory</strong> was founded in Addis Ababa to rewrite that narrative. We set out to build a modern, high-capacity distillery that honors the distinctiveness of Ethiopian botanicals while adopting the strict engineering, automated quality control, and fractional rectification demanded by premier international distilleries.
-              </p>
-              <p>
-                Today, our facility manufactures both our acclaimed craft spirits portfolio (headed by our flagship <strong>Balezaf Dry Gin</strong>, <strong>Balezaf Premium Vodka</strong>, and artisanal <strong>Balezaf Zebib</strong>) and pure technical and commercial ethyl spirits that power food, hospitality, and pharmaceutical supply chains throughout the country.
-              </p>
-            </div>
-
-            <!-- Authentic Pillars List -->
-            <div class="mt-10 grid gap-4 sm:grid-cols-2">
-              <div class="rounded-2xl border border-[#dce8d7] bg-[#f8faf6] p-5">
-                <span class="text-lg text-[#52965b]">❖</span>
-                <h3 class="mt-2 text-sm font-bold text-[#173b2b]">Indigenous Botanical Terroir</h3>
-                <p class="mt-1 text-xs leading-relaxed text-[#55715a]">
-                  We extract essential oils from wild highland juniper, kosoret, gesho, and citrus grown in mineral-rich volcanic soils.
-                </p>
-              </div>
-
-              <div class="rounded-2xl border border-[#dce8d7] bg-[#f8faf6] p-5">
-                <span class="text-lg text-[#52965b]">❖</span>
-                <h3 class="mt-2 text-sm font-bold text-[#173b2b]">Rigorous Process Engineering</h3>
-                <p class="mt-1 text-xs leading-relaxed text-[#55715a]">
-                  Continuous computerized reflux columns paired with Italian copper alembics for unmatched purity and zero congener harshness.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Editorial Plant Architecture Callout Card -->
-          <div class="relative overflow-hidden rounded-3xl border border-[#dce8d7] bg-[#173b2b] p-8 text-white shadow-xl sm:p-12">
-            <div class="absolute -right-12 -top-12 h-64 w-64 rounded-full bg-[#52965b]/20 blur-3xl"></div>
-
-            <span class="text-xs font-bold uppercase tracking-[0.25em] text-[#b8d7af]">Technical Facility Profile</span>
-            <h3 class="mt-4 font-serif text-3xl font-semibold sm:text-4xl">Addis Ababa Central Plant</h3>
-            <p class="mt-4 text-sm leading-relaxed text-[#d8e7d4]">
-              Our manufacturing infrastructure operates around the clock, integrating primary rectification columns, botanical vapor infusion pods, clean-room bottling lines, and on-site chemical testing labs.
-            </p>
-
-            <dl class="mt-8 space-y-4 border-t border-white/15 pt-6 text-xs">
-              <div class="flex items-center justify-between">
-                <dt class="text-[#9fc495]">Location</dt>
-                <dd class="font-semibold text-white">Addis Ababa, Ethiopia</dd>
-              </div>
-              <div class="flex items-center justify-between">
-                <dt class="text-[#9fc495]">Operating Capacity</dt>
-                <dd class="font-semibold text-white">High-Speed Automated Bottling</dd>
-              </div>
-              <div class="flex items-center justify-between">
-                <dt class="text-[#9fc495]">Distillation Architecture</dt>
-                <dd class="font-semibold text-white">Continuous Column + Alembic Pot</dd>
-              </div>
-              <div class="flex items-center justify-between">
-                <dt class="text-[#9fc495]">Storage &amp; Logistics</dt>
-                <dd class="font-semibold text-white">2 Regional Hubs (Climate-Controlled)</dd>
-              </div>
-              <div class="flex items-center justify-between">
-                <dt class="text-[#9fc495]">Quality Standards</dt>
-                <dd class="font-semibold text-white">ECAE Certified · ISO Aligned</dd>
-              </div>
-            </dl>
-
-            <div class="mt-8 rounded-xl bg-white/10 p-4 backdrop-blur-xs">
-              <p class="text-[11px] leading-relaxed text-[#c6dfbc]">
-                “True manufacturing excellence is not merely about output; it is about guaranteeing that every sip poured from any Balezaf bottle delivers consistent aroma, pristine clarity, and pure character.”
-              </p>
-              <span class="mt-2 block text-[10px] font-bold uppercase tracking-wider text-white/70">— Plant Engineering Directorate</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============================================== -->
-      <!-- 3. INTERACTIVE MANUFACTURING PROCESS: 5 Stages -->
+      <!-- 2. INTERACTIVE MANUFACTURING PROCESS: 5 Stages -->
       <!-- ============================================== -->
       <section class="bg-[#f2f7ef] px-6 py-24 sm:py-32 lg:px-12">
         <div class="mx-auto max-w-7xl">
@@ -470,85 +382,7 @@ const sustainabilityMetrics = [
       </section>
 
       <!-- ============================================== -->
-      <!-- SCROLL-DRIVEN GSAP BOTTLE SPREAD SHOWCASE     -->
-      <!-- ============================================== -->
-      <ClientOnly>
-        <ScrollBottleSpread />
-      </ClientOnly>
-
-      <!-- ============================================== -->
-      <!-- 4. QUALITY ASSURANCE & LABORATORY TESTING      -->
-      <!-- ============================================== -->
-      <section class="mx-auto max-w-7xl px-6 py-24 sm:py-32 lg:px-12">
-        <div class="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <div>
-            <p class="text-xs font-bold uppercase tracking-[0.22em] text-[#65975d]">Analytical Precision</p>
-            <h2 class="mt-4 font-serif text-4xl font-semibold leading-tight sm:text-5xl lg:text-6xl text-[#173b2b]">
-              The science of <em class="font-normal text-[#65975d]">uncompromising quality.</em>
-            </h2>
-            <p class="mt-6 text-base leading-relaxed text-[#43654e]">
-              Consistency is not achieved by chance; it is tested, measured, and verified. Our on-site laboratory acts as the frontline of our manufacturing integrity, enforcing analytical testing across every step of distillation, maturation, and packaging.
-            </p>
-
-            <div class="mt-8 rounded-2xl border border-[#dce8d7] bg-[#f8faf6] p-6 space-y-3">
-              <div class="flex items-center gap-2">
-                <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span class="text-xs font-bold uppercase tracking-wider text-[#173b2b]">Live Quality Protocol</span>
-              </div>
-              <p class="text-xs text-[#527359] leading-relaxed">
-                Before any liquid enters our bottling line, three independent laboratory checks must be signed off: chromatographic congener screening, electronic ABV verification, and sensory committee unanimous clearance.
-              </p>
-            </div>
-          </div>
-
-          <!-- Quality Cards Grid -->
-          <div class="grid gap-4 sm:grid-cols-2">
-            <div
-              v-for="std in qualityStandards"
-              :key="std.title"
-              class="rounded-3xl border border-[#dfe9da] bg-white p-7 shadow-2xs hover:shadow-md transition"
-            >
-              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#edf5e9] text-base text-[#285736] font-bold">
-                ✓
-              </div>
-              <h3 class="mt-4 font-serif text-xl font-semibold text-[#173b2b]">{{ std.title }}</h3>
-              <p class="mt-2 text-xs leading-relaxed text-[#55715a]">{{ std.detail }}</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============================================== -->
-      <!-- 5. SUSTAINABLE MANUFACTURING: Circular Blueprint-->
-      <!-- ============================================== -->
-      <section class="bg-[#173b2b] px-6 py-24 text-white sm:py-32 lg:px-12">
-        <div class="mx-auto max-w-7xl">
-          <div class="max-w-3xl">
-            <p class="text-xs font-bold uppercase tracking-[0.25em] text-[#b8d7af]">Environmental Stewardship</p>
-            <h2 class="mt-4 font-serif text-4xl font-semibold leading-tight sm:text-5xl lg:text-6xl">
-              Sustainable craft for the <em class="font-normal text-[#b8d7af]">generations ahead.</em>
-            </h2>
-            <p class="mt-6 text-base leading-relaxed text-[#d8e7d4] sm:text-lg">
-              We operate with profound respect for the soil, water, and communities that nurture our ingredients. Our engineering initiatives are designed to minimize resource consumption and eliminate landfill waste.
-            </p>
-          </div>
-
-          <div class="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <div
-              v-for="metric in sustainabilityMetrics"
-              :key="metric.label"
-              class="rounded-3xl border border-white/15 bg-white/5 p-7 backdrop-blur-xs hover:bg-white/10 transition"
-            >
-              <strong class="font-serif text-4xl font-bold text-[#b8d7af] sm:text-5xl">{{ metric.stat }}</strong>
-              <h3 class="mt-3 text-sm font-bold uppercase tracking-wider text-white">{{ metric.label }}</h3>
-              <p class="mt-2 text-xs leading-relaxed text-[#c6dfbc]">{{ metric.desc }}</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============================================== -->
-      <!-- 6. COMMUNITY WORK & SOCIAL RESPONSIBILITY     -->
+      <!-- 3. COMMUNITY WORK & SOCIAL RESPONSIBILITY     -->
       <!-- ============================================== -->
       <section class="bg-[#f8faf5] px-6 py-24 sm:py-32 lg:px-12 border-y border-[#dce8d7]">
         <div class="mx-auto max-w-7xl">
@@ -568,7 +402,7 @@ const sustainabilityMetrics = [
             <div class="group flex flex-col overflow-hidden rounded-3xl border border-[#dce8d7] bg-white shadow-sm transition hover:shadow-xl hover:border-[#65975d]/40">
               <div class="relative h-72 sm:h-84 w-full overflow-hidden bg-[#173b2b]">
                 <img
-                  src="/images/reforestation.jpg"
+                  src="/images/reforestation.webp"
                   alt="Ethiopian community members planting trees in highland reforestation initiative"
                   class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   loading="lazy"
@@ -614,7 +448,7 @@ const sustainabilityMetrics = [
             <div class="group flex flex-col overflow-hidden rounded-3xl border border-[#dce8d7] bg-white shadow-sm transition hover:shadow-xl hover:border-[#65975d]/40">
               <div class="relative h-72 sm:h-84 w-full overflow-hidden bg-[#173b2b]">
                 <img
-                  src="/images/clean-water.jpg"
+                  src="/images/clean-water.webp"
                   alt="Ethiopian rural community collecting potable water from modern tap stations"
                   class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   loading="lazy"
@@ -693,7 +527,7 @@ const sustainabilityMetrics = [
       </section>
 
       <!-- ============================================== -->
-      <!-- 7. STAFF TESTIMONIALS & MASTER CRAFTSPEOPLE    -->
+      <!-- 4. STAFF TESTIMONIALS & MASTER CRAFTSPEOPLE    -->
       <!-- ============================================== -->
       <section class="bg-white px-6 py-24 sm:py-32 lg:px-12 border-b border-[#dce8d7]">
         <div class="mx-auto max-w-7xl">
@@ -770,33 +604,11 @@ const sustainabilityMetrics = [
             </div>
           </div>
 
-          <!-- Workplace Culture Callout -->
-          <div class="mt-14 rounded-3xl border border-[#dce8d7] bg-[#f8faf5] p-8 sm:p-10 lg:p-12">
-            <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-              <div class="max-w-2xl">
-                <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#65975d]">Workplace Excellence</span>
-                <h4 class="mt-2 font-serif text-2xl font-bold text-[#173b2b] sm:text-3xl">
-                  A culture of safety, continuous growth &amp; equal opportunity.
-                </h4>
-                <p class="mt-3 text-sm leading-relaxed text-[#55715a]">
-                  We believe industrial manufacturing should uplift the local workforce. We provide 100% employer-sponsored health coverage, comprehensive safety training, retirement benefits, and leadership development programs across every operational department.
-                </p>
-              </div>
-              <div class="flex flex-col gap-3 shrink-0 sm:flex-row">
-                <NuxtLink
-                  to="/#contact"
-                  class="inline-flex items-center justify-center rounded-full bg-[#173b2b] px-6 py-3 text-xs font-semibold text-white shadow-xs transition hover:bg-[#285736]"
-                >
-                  Join Our Team ↗
-                </NuxtLink>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
       <!-- ============================================== -->
-      <!-- 8. MILESTONES: Timeline of Growth (2012–Now)   -->
+      <!-- 5. MILESTONES: Timeline of Growth (2012–Now)   -->
       <!-- ============================================== -->
       <section class="mx-auto max-w-7xl px-6 py-24 sm:py-32 lg:px-12">
         <div class="text-center max-w-2xl mx-auto">
@@ -830,42 +642,6 @@ const sustainabilityMetrics = [
         </div>
       </section>
 
-      <!-- ============================================== -->
-      <!-- 7. CAMPUS VISIT & COMMERCIAL PARTNERSHIP CTA   -->
-      <!-- ============================================== -->
-      <section class="mx-auto max-w-7xl px-6 py-20 lg:px-12 lg:py-28">
-        <div class="relative overflow-hidden rounded-3xl bg-[#173b2b] p-8 text-white sm:p-14 lg:p-16">
-          <div class="pointer-events-none absolute right-0 top-0 h-96 w-96 rounded-full bg-[#52965b]/25 blur-3xl"></div>
-
-          <div class="relative z-10 flex flex-col justify-between gap-10 lg:flex-row lg:items-end">
-            <div class="max-w-2xl">
-              <p class="text-xs font-bold uppercase tracking-[0.25em] text-[#b8d7af]">Trade &amp; Hospitality Partnerships</p>
-              <h2 class="mt-4 font-serif text-4xl font-semibold leading-tight sm:text-5xl lg:text-6xl">
-                Experience our facility.<br />
-                <em class="font-normal text-[#b8d7af]">Create something lasting.</em>
-              </h2>
-              <p class="mt-6 text-sm leading-relaxed text-[#d8e7d4] sm:text-base">
-                Whether you are a hospitality group, hotel beverage director, distributor, or cocktail visionary, we invite you to tour our Addis Ababa campus, sample barrel releases, and discuss contract distillation or wholesale allocation.
-              </p>
-            </div>
-
-            <div class="flex flex-col gap-3 shrink-0 sm:flex-row">
-              <NuxtLink
-                to="/order"
-                class="inline-flex items-center justify-center rounded-full bg-[#c6dfbc] px-7 py-3.5 text-xs font-semibold text-[#173b2b] shadow-sm transition hover:bg-white"
-              >
-                Wholesale Order Request ↗
-              </NuxtLink>
-              <NuxtLink
-                to="/#contact"
-                class="inline-flex items-center justify-center rounded-full border border-white/25 px-7 py-3.5 text-xs font-semibold text-white backdrop-blur-xs transition hover:bg-white/10"
-              >
-                Contact Factory Management
-              </NuxtLink>
-            </div>
-          </div>
-        </div>
-      </section>
     </main>
 
     <SiteFooter />

@@ -610,7 +610,7 @@ async function saveTestimonialVueform(FD: any, form$: any) {
         quote: d.quote || '',
         quoteAm: d.quoteAm || '',
         highlights,
-        image: testimonialForm.image || '/images/staff-distiller.jpg',
+        image: testimonialForm.image || '/images/staff-distiller.webp',
       }
 
       if (isNewTestimonial.value) {

@@ -55,8 +55,10 @@ const socialLinks = [
             aria-label="Balezaf Alcohol Liquors Factory PLC home"
           >
             <img
-              src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/balezaf%20alcohol%20liquors%20factory%20plc%20LOGO-qsQOjEqqCnEubCgRx3GHDzu11GaPo2.png"
+              src="/images/logo.webp"
               alt="Balezaf Alcohol Liquors Factory PLC logo"
+              width="48"
+              height="48"
               class="h-12 w-12 rounded-full object-cover ring-2 ring-white/10 transition group-hover:ring-[#81ab71]"
               loading="lazy"
               decoding="async"
