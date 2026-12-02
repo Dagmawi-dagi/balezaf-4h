@@ -1,5 +1,6 @@
 import { defineEventHandler, getRouterParam, readMultipartFormData, readBody, createError } from 'h3'
 import { prisma } from '../../../utils/prisma'
+import { broadcastNewApplication } from '../../../utils/inquiry-broadcast'
 import {
   MAX_FILES_PER_APPLICATION,
   MAX_TOTAL_UPLOAD_BYTES,
@@ -190,6 +191,8 @@ export default defineEventHandler(async (event) => {
         files: true,
       },
     })
+
+    broadcastNewApplication(application as unknown as Record<string, unknown>)
 
     return {
       success: true,

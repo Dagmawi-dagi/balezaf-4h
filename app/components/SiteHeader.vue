@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import AmbientPattern from '~/components/AmbientPattern.vue'
 import LanguageSwitcher from '~/components/LanguageSwitcher.vue'
 import { useLanguage } from '~/composables/useLanguage'
+import { formatTelHref, useSiteSettings } from '~/composables/useSiteSettings'
 
-const { t, initLanguage } = useLanguage()
+const { t, isAmharic, initLanguage } = useLanguage()
+const { contactSettings } = useSiteSettings()
 
 const mobileOpen = ref(false)
 const isScrolled = ref(false)
@@ -22,12 +25,18 @@ onBeforeUnmount(() => {
   window.removeEventListener('scroll', handleScroll)
 })
 
+const displayAddress = computed(() =>
+  isAmharic.value
+    ? contactSettings.value.addressAm || t.value.topBar.location
+    : contactSettings.value.address || t.value.topBar.location
+)
+
 const links = computed(() => [
   { label: t.value.nav.home, to: '/' },
   { label: t.value.nav.about, to: '/about' },
+  { label: t.value.nav.community, to: '/community' },
   { label: t.value.nav.products, to: '/products' },
-  { label: t.value.nav.blog, to: '/blog' },
-  { label: t.value.nav.events, to: '/events' },
+  { label: t.value.nav.news, to: '/news' },
   { label: t.value.nav.order, to: '/order' },
   { label: t.value.nav.careers, to: '/careers' },
 ])
@@ -35,12 +44,13 @@ const links = computed(() => [
 
 <template>
   <header :class="['sticky top-0 z-50 border-b border-[#dfe9da] bg-white text-[#173b2b] transition-shadow duration-300', isScrolled ? 'shadow-[0_8px_24px_rgba(23,59,43,0.08)]' : '']">
-    <div class="bg-[#173b2b] text-xs text-white">
-      <div class="mx-auto flex max-w-7xl min-w-0 items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-10">
+    <div class="relative overflow-hidden bg-[#173b2b] text-xs text-white">
+      <AmbientPattern />
+      <div class="relative mx-auto flex max-w-7xl min-w-0 items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-10">
         <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
-          <a href="tel:+251914300007" class="whitespace-nowrap transition hover:text-[#b8d7af]">+251 914 300 007</a>
-          <a href="tel:+251914705089" class="hidden whitespace-nowrap transition hover:text-[#b8d7af] sm:inline">+251 914 705 089</a>
-          <a href="mailto:balezafalcohol@gmail.com" class="hidden truncate transition hover:text-[#b8d7af] sm:inline">balezafalcohol@gmail.com</a>
+          <a :href="formatTelHref(contactSettings.primaryPhone)" class="whitespace-nowrap transition hover:text-[#b8d7af]">{{ contactSettings.primaryPhone }}</a>
+          <a v-if="contactSettings.secondaryPhone" :href="formatTelHref(contactSettings.secondaryPhone)" class="hidden whitespace-nowrap transition hover:text-[#b8d7af] sm:inline">{{ contactSettings.secondaryPhone }}</a>
+          <a :href="`mailto:${contactSettings.email}`" class="hidden truncate transition hover:text-[#b8d7af] sm:inline">{{ contactSettings.email }}</a>
         </div>
         <div class="flex items-center gap-3 sm:gap-4">
           <span class="hidden items-center gap-2 whitespace-nowrap text-[#b8d7af] md:inline-flex">
@@ -48,7 +58,7 @@ const links = computed(() => [
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/>
               <circle cx="12" cy="9" r="2.2"/>
             </svg>
-            <span>{{ t.topBar.location }}</span>
+            <span>{{ displayAddress }}</span>
           </span>
           <div class="flex items-center gap-3 border-l border-white/20 pl-3 sm:pl-4" aria-label="Social media links">
             <a href="#" aria-label="TikTok" class="transition hover:text-[#b8d7af]">
@@ -79,7 +89,7 @@ const links = computed(() => [
           <span class="mt-1 block truncate text-[8px] uppercase tracking-[0.14em] text-[#65975d] sm:text-[9px] sm:tracking-[0.22em]">Alcohol &amp; Liquor Factory</span>
         </div>
       </NuxtLink>
-      
+
       <div class="flex items-center gap-4">
         <nav class="hidden items-center gap-6 text-sm font-medium xl:flex" aria-label="Main navigation">
           <NuxtLink v-for="link in links" :key="link.to" :to="link.to" class="transition hover:text-[#65975d]">{{ link.label }}</NuxtLink>
@@ -98,8 +108,9 @@ const links = computed(() => [
     </div>
 
     <!-- Mobile Navigation Drawer -->
-    <nav v-if="mobileOpen" class="mx-6 mb-5 rounded-2xl bg-[#173b2b] p-5 text-white xl:hidden" aria-label="Mobile navigation">
-      <div class="flex flex-col gap-4">
+    <nav v-if="mobileOpen" class="relative mx-6 mb-5 overflow-hidden rounded-2xl bg-[#173b2b] p-5 text-white xl:hidden" aria-label="Mobile navigation">
+      <AmbientPattern />
+      <div class="relative flex flex-col gap-4">
         <NuxtLink v-for="link in links" :key="link.to" :to="link.to" @click="mobileOpen = false">{{ link.label }}</NuxtLink>
         <NuxtLink to="/contact" @click="mobileOpen = false">{{ t.nav.contact }} ↗</NuxtLink>
       </div>

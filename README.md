@@ -172,8 +172,9 @@ Published events are managed in the admin **Events** tab and appear on the publi
 
 Set `NUXT_PUBLIC_SITE_URL` so all generated URLs point at the production domain.
 
-## Current known gaps
+## feature to update/add
 
-- Applicant uploads use local disk storage by default; serverless deployments should configure S3-compatible storage.
-- There is no automated test suite or CI workflow yet.
-- Real-time inquiry events are single-instance only; multi-instance deployments need Redis or another pub/sub adapter.
+1. i need the comunity page to have db and controlled by the admin page
+
+2. i need the Manufacturing Lifecycle please add for section with tabs  &  "objective, vission, Purpose" to be contrllde by the admin 
+so that admin can add/edit tab and content  

@@ -1,7 +1,18 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useLanguage } from '~/composables/useLanguage'
+import { formatTelHref, useSiteSettings } from '~/composables/useSiteSettings'
 
+const { isAmharic } = useLanguage()
+const { contactSettings } = useSiteSettings()
 const inquirySent = ref(false)
+
+const displayAddress = computed(() =>
+  isAmharic.value ? contactSettings.value.addressAm : contactSettings.value.address
+)
+const displayHours = computed(() =>
+  isAmharic.value ? contactSettings.value.businessHoursAm : contactSettings.value.businessHours
+)
 
 usePageSeo({
   title: 'Contact Balezaf | Wholesale, Distribution & Partnerships',
@@ -46,13 +57,23 @@ const submitInquiry = async (FormD: any, form$: any) => {
             <h2 class="mt-4 text-3xl font-semibold tracking-[-0.04em] text-[#183b2a]">Let's talk</h2>
             <p class="mt-4 max-w-md leading-7 text-[#587361]">Bring a little more spirit to the table. For wholesale orders, partnerships, or product questions, our team would love to hear from you.</p>
             <div class="mt-8 space-y-4 text-sm text-[#587361]">
-              <p><span class="mr-2 text-[#6d9b6b]">✦</span>Addis Ababa, Ethiopia</p>
-              <p><span class="mr-2 text-[#6d9b6b]">✦</span>+251 914 300 007</p>
-              <p><span class="mr-2 text-[#6d9b6b]">✦</span>balezafalcohol@gmail.com</p>
+              <p><span class="mr-2 text-[#6d9b6b]">✦</span>{{ displayAddress }}</p>
+              <p>
+                <span class="mr-2 text-[#6d9b6b]">✦</span>
+                <a :href="formatTelHref(contactSettings.primaryPhone)" class="hover:underline">{{ contactSettings.primaryPhone }}</a>
+                <template v-if="contactSettings.secondaryPhone">
+                  <span class="mx-1.5 text-[#9bb89d]">·</span>
+                  <a :href="formatTelHref(contactSettings.secondaryPhone)" class="hover:underline">{{ contactSettings.secondaryPhone }}</a>
+                </template>
+              </p>
+              <p>
+                <span class="mr-2 text-[#6d9b6b]">✦</span>
+                <a :href="`mailto:${contactSettings.email}`" class="hover:underline">{{ contactSettings.email }}</a>
+              </p>
             </div>
             <div class="mt-8 border-t border-[#d9e6d5] pt-6">
               <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#6d9b6b]">Hours</p>
-              <p class="mt-3 text-sm text-[#587361]">Monday–Friday, 8:30–17:30</p>
+              <p class="mt-3 text-sm text-[#587361]">{{ displayHours }}</p>
             </div>
           </div>
 

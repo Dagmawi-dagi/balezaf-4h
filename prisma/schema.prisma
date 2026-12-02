@@ -222,3 +222,11 @@ model Inquiry {
   @@index([assignedTo])
   @@map("inquiries")
 }
+
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+
+  @@map("site_settings")
+}

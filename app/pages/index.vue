@@ -1,14 +1,23 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
+import AmbientPattern from '~/components/AmbientPattern.vue'
 import HeroBottleArc from '~/components/HeroBottleArc.vue'
 import ProductDetailModal, { type ProductDetail } from '~/components/ProductDetailModal.vue'
 import { useLanguage } from '~/composables/useLanguage'
 import { useProducts, resolveBottleImage } from '~/composables/useProducts'
+import { formatTelHref, useSiteSettings } from '~/composables/useSiteSettings'
 import { useTestimonials } from '~/composables/useTestimonials'
 
 const { t, isAmharic } = useLanguage()
 const { topProducts } = useProducts()
 const { customerTestimonials: rawTestimonials } = useTestimonials()
+const { contactSettings } = useSiteSettings()
+
+const displayLocation = computed(() =>
+  isAmharic.value
+    ? contactSettings.value.addressAm || t.value.contact.location
+    : contactSettings.value.address || t.value.contact.location
+)
 
 useHead({
   link: [
@@ -141,10 +150,11 @@ const submitInquiry = async () => {
 
     <main id="top">
       <!-- Hero Section with Compact Viewport Fit -->
-      <section class="relative overflow-hidden bg-[#123927] text-white">
+      <section class="relative overflow-hidden bg-[#173b2b] text-white">
         <div
-          class="absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,rgba(129,171,113,.35),transparent_35%),linear-gradient(115deg,#123927_0%,#1d5539_56%,#467b55_100%)]"
+          class="absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,rgba(129,171,113,.35),transparent_35%),linear-gradient(115deg,#123927_0%,#173b2b_56%,#467b55_100%)]"
         ></div>
+        <AmbientPattern />
 
         <div
           class="relative mx-auto grid max-w-7xl items-center gap-8 px-6 py-8 sm:py-10 lg:grid-cols-[1fr_1fr] lg:gap-10 lg:px-10 lg:py-12"
@@ -323,8 +333,9 @@ const submitInquiry = async () => {
       </section>
 
       <!-- Products Collection Section: Top 3 Most Popular Flagships -->
-      <section id="products" class="bg-[#173b2b] px-6 py-20 text-white lg:px-10 lg:py-24">
-        <div class="mx-auto max-w-7xl">
+      <section id="products" class="relative overflow-hidden bg-[#173b2b] px-6 py-20 text-white lg:px-10 lg:py-24">
+        <AmbientPattern />
+        <div class="relative mx-auto max-w-7xl">
           <div class="flex flex-wrap items-end justify-between gap-6">
             <div>
               <p class="eyebrow text-[#b8d7af]">{{ t.productsSec.eyebrow }}</p>
@@ -499,13 +510,19 @@ const submitInquiry = async () => {
 
           <div class="mt-8 space-y-3 text-sm text-[#355944]">
             <p class="flex items-center gap-3">
-              <span class="text-[#65975d]">✦</span> {{ t.contact.location }}
+              <span class="text-[#65975d]">✦</span> {{ displayLocation }}
             </p>
             <p class="flex items-center gap-3">
-              <span class="text-[#65975d]">✦</span> +251 914 300 007
+              <span class="text-[#65975d]">✦</span>
+              <a :href="formatTelHref(contactSettings.primaryPhone)" class="transition hover:text-[#173b2b] hover:underline">{{ contactSettings.primaryPhone }}</a>
+              <template v-if="contactSettings.secondaryPhone">
+                <span class="text-[#9bb89d]">/</span>
+                <a :href="formatTelHref(contactSettings.secondaryPhone)" class="transition hover:text-[#173b2b] hover:underline">{{ contactSettings.secondaryPhone }}</a>
+              </template>
             </p>
             <p class="flex items-center gap-3">
-              <span class="text-[#65975d]">✦</span> balezafalcohol@gmail.com
+              <span class="text-[#65975d]">✦</span>
+              <a :href="`mailto:${contactSettings.email}`" class="transition hover:text-[#173b2b] hover:underline">{{ contactSettings.email }}</a>
             </p>
           </div>
         </div>

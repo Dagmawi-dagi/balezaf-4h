@@ -14,10 +14,10 @@ export function removeInquiryPeer(peer: Peer) {
   peers.delete(peer)
 }
 
-export function broadcastNewInquiry(inquiry: Record<string, unknown>) {
+function broadcastEvent(type: string, data: Record<string, unknown>) {
   const payload = JSON.stringify({
-    type: 'inquiry:new',
-    data: inquiry,
+    type,
+    data,
     sentAt: new Date().toISOString(),
   })
 
@@ -28,4 +28,12 @@ export function broadcastNewInquiry(inquiry: Record<string, unknown>) {
       peers.delete(peer)
     }
   }
+}
+
+export function broadcastNewInquiry(inquiry: Record<string, unknown>) {
+  broadcastEvent('inquiry:new', inquiry)
+}
+
+export function broadcastNewApplication(application: Record<string, unknown>) {
+  broadcastEvent('application:new', application)
 }

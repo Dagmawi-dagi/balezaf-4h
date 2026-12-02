@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { formatTelHref, useSiteSettings } from '~/composables/useSiteSettings'
 
+const { contactSettings } = useSiteSettings()
 const orderSent = ref(false)
 
 usePageSeo({
@@ -66,8 +68,9 @@ const submitOrder = async (FormD: any, form$: any) => {
             </p>
             <div class="mt-8 border-t border-[#d7e1d2] pt-6 text-sm leading-7 text-[#315a43]">
               <p>Orders & partnerships</p>
-              <a class="block font-semibold text-[#17633a] hover:underline" href="mailto:balezafalcohol@gmail.com">balezafalcohol@gmail.com</a>
-              <a class="block hover:text-[#17633a]" href="tel:+251914300007">+251 914 300 007</a>
+              <a class="block font-semibold text-[#17633a] hover:underline" :href="`mailto:${contactSettings.email}`">{{ contactSettings.email }}</a>
+              <a class="block hover:text-[#17633a]" :href="formatTelHref(contactSettings.primaryPhone)">{{ contactSettings.primaryPhone }}</a>
+              <a v-if="contactSettings.secondaryPhone" class="block hover:text-[#17633a]" :href="formatTelHref(contactSettings.secondaryPhone)">{{ contactSettings.secondaryPhone }}</a>
             </div>
           </div>
 

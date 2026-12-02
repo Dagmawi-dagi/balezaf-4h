@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import AdminLocaleEditor from '~/components/AdminLocaleEditor.vue'
+import AmbientPattern from '~/components/AmbientPattern.vue'
 import { type ProductItem, useProducts } from '~/composables/useProducts'
 import { useAuth } from '~/composables/useAuth'
 import { useEvents, type EventItem } from '~/composables/useEvents'
+import { useSiteSettings } from '~/composables/useSiteSettings'
 import { useTestimonials, type CustomerTestimonial, type EmployeeTestimonial, type TestimonialItem } from '~/composables/useTestimonials'
 
 const {
@@ -36,6 +39,34 @@ const {
 } = useTestimonials()
 
 const { user, loading: authLoading, initialized: authInitialized, fetchUser, login, logout } = useAuth()
+const { contactSettings, refreshSiteSettings, saveContactSettings } = useSiteSettings()
+
+const siteSettingsForm = reactive({
+  primaryPhone: '',
+  secondaryPhone: '',
+  email: '',
+  address: '',
+  addressAm: '',
+  businessHours: '',
+  businessHoursAm: '',
+})
+const savingSiteSettings = ref(false)
+
+function syncSiteSettingsForm() {
+  Object.assign(siteSettingsForm, contactSettings.value)
+}
+
+async function handleSaveSiteSettings() {
+  savingSiteSettings.value = true
+  try {
+    await saveContactSettings({ ...siteSettingsForm })
+    notify('Saved contact phone numbers, email, and site settings!')
+  } catch (err) {
+    frontEndErrorFeedback().err(err)
+  } finally {
+    savingSiteSettings.value = false
+  }
+}
 
 const loginForm = reactive({
   email: '',
@@ -80,7 +111,19 @@ async function handleAdminLogout() {
 }
 
 const activeTab = ref('Products')
-const tabs = ['Products', 'Testimonials', 'Overview', 'Events', 'Blog posts', 'Job vacancies', 'Applications', 'Inquiries']
+const tabs = [
+  'Products',
+  'Testimonials',
+  'Overview',
+  'Events',
+  'Blog posts',
+  'Job vacancies',
+  'Applications',
+  'Orders',
+  'Contacts',
+  'Site Settings',
+  'Languages (JSON)',
+]
 const viewMode = ref<'table' | 'grid'>('table')
 const searchQuery = ref('')
 
@@ -246,6 +289,7 @@ const productFormValues = computed(() => ({
   abv: productForm.abv || '40% Vol.',
   volume: productForm.volume || '750ml',
   imageKey: productForm.imageKey || 'gin',
+  tagline: productForm.tagline || '',
   note: productForm.note || '',
   aroma: productForm.aroma || '',
   palate: productForm.palate || '',
@@ -263,6 +307,7 @@ async function saveProductChangesVueform(FD: any, form$: any) {
     abv: d.abv,
     volume: d.volume,
     imageKey: d.imageKey,
+    tagline: d.tagline || productForm.tagline || '',
     note: d.note,
     aroma: d.aroma,
     palate: d.palate,
@@ -403,7 +448,9 @@ const eventFormValues = computed(() => ({
   title: eventForm.title || '',
   date: eventForm.date || '',
   status: eventForm.status || 'Published',
+  category: eventForm.category || 'UPCOMING EVENT',
   place: eventForm.place || '',
+  text: eventForm.text || '',
 }))
 
 async function saveEventChangesVueform(FD: any, form$: any) {
@@ -413,7 +460,9 @@ async function saveEventChangesVueform(FD: any, form$: any) {
     title: d.title,
     date: d.date,
     status: d.status,
+    category: d.category || 'UPCOMING EVENT',
     place: d.place,
+    text: d.text,
   }
 
   try {
@@ -533,6 +582,11 @@ function openTestimonialEditModal(item: TestimonialItem) {
     testimonialForm.rating = item.rating || 5
     testimonialForm.badge = item.badge || 'Luxury Hospitality Partner'
     testimonialForm.image = item.avatar || ''
+    testimonialForm.name = ''
+    testimonialForm.role = ''
+    testimonialForm.tenure = ''
+    testimonialForm.specialty = ''
+    testimonialForm.highlightsText = ''
   } else {
     testimonialForm.name = item.name || ''
     testimonialForm.role = item.role || ''
@@ -540,6 +594,13 @@ function openTestimonialEditModal(item: TestimonialItem) {
     testimonialForm.specialty = item.specialty || ''
     testimonialForm.highlightsText = Array.isArray(item.highlights) ? item.highlights.join('\n') : (item.highlights || '')
     testimonialForm.image = item.image || ''
+    testimonialForm.author = ''
+    testimonialForm.title = ''
+    testimonialForm.titleAm = ''
+    testimonialForm.establishment = ''
+    testimonialForm.establishmentAm = ''
+    testimonialForm.rating = 5
+    testimonialForm.badge = 'Staff Voice'
   }
 
   isTestimonialModalOpen.value = true
@@ -749,6 +810,26 @@ function openBlogEditModal(post: BlogPostItem) {
   isBlogModalOpen.value = true
 }
 
+const blogFormValues = computed(() => ({
+  title: blogForm.title || '',
+  category: blogForm.category || 'MAKING BALEZAF',
+  author: blogForm.author || 'Distillery Team',
+  date: blogForm.date || '',
+  status: blogForm.status || 'Published',
+  text: blogForm.text || '',
+}))
+
+async function saveBlogChangesVueform(FD: any, form$: any) {
+  const d = form$.data
+  blogForm.title = d.title || ''
+  blogForm.category = d.category || 'MAKING BALEZAF'
+  blogForm.author = d.author || 'Distillery Team'
+  blogForm.date = d.date || blogForm.date
+  blogForm.status = d.status || 'Published'
+  blogForm.text = d.text || ''
+  await saveBlogChanges()
+}
+
 async function handleBlogImageUpload(event: Event) {
   const file = (event.target as HTMLInputElement).files?.[0]
   if (!file) return
@@ -930,6 +1011,7 @@ const vacancyFormValues = computed(() => {
       description: '',
       requirements: '<p>Proven experience and dedicated work ethic.</p>',
       deadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      status: 'OPEN',
     }
   }
   const job = jobVacancies.value.find((j) => j.id === editingJobId.value) || jobForm
@@ -947,6 +1029,7 @@ const vacancyFormValues = computed(() => {
     description: job.description || '',
     requirements: job.requirements || '',
     deadline: job.deadline ? new Date(job.deadline).toISOString().split('T')[0] : '',
+    status: job.status === 'Closed' ? 'CLOSED' : 'OPEN',
   }
 })
 
@@ -1141,7 +1224,7 @@ async function removeApplication(id: string, name: string) {
 }
 
 // ----------------------------------------------------
-// INQUIRIES
+// CONTACTS, ORDERS & REAL-TIME ALERTS (WebSocket)
 // ----------------------------------------------------
 interface InquiryItem {
   id: string
@@ -1164,8 +1247,24 @@ interface InquiryItem {
 
 const inquiries = ref<InquiryItem[]>([])
 const selectedInquiry = ref<InquiryItem | null>(null)
-const inquiryFilterStatus = ref('ALL')
-const inquiryFilterSource = ref('ALL')
+const contactFilterStatus = ref('ALL')
+const contactFilterSource = ref('ALL')
+const orderFilterStatus = ref('ALL')
+const orderSearch = ref('')
+
+// Real-time unread counters & urgent banners
+const unreadOrdersCount = ref(0)
+const unreadApplicationsCount = ref(0)
+const unreadContactsCount = ref(0)
+const latestOrderAlert = ref<InquiryItem | null>(null)
+const latestApplicationAlert = ref<ApplicationItem | null>(null)
+
+watch(activeTab, (tab) => {
+  if (tab === 'Orders') unreadOrdersCount.value = 0
+  if (tab === 'Applications') unreadApplicationsCount.value = 0
+  if (tab === 'Contacts') unreadContactsCount.value = 0
+  if (tab === 'Site Settings') syncSiteSettingsForm()
+})
 
 const inquirySocket = ref<WebSocket | null>(null)
 const socketStatus = ref<'connecting' | 'connected' | 'disconnected'>('disconnected')
@@ -1219,7 +1318,7 @@ async function enableInquiryAlerts() {
 
   if (permission === 'granted') {
     ensureAlertAudio()
-    notify('Desktop inquiry alerts enabled.')
+    notify('Desktop alerts enabled for Orders, Contacts, and Applications.')
   } else {
     notify('Notification permission was not granted.')
   }
@@ -1241,7 +1340,7 @@ function ensureAlertAudio() {
   }
 }
 
-function playInquiryTone() {
+function playAlertTone(kind: 'contact' | 'order' | 'application' = 'contact') {
   if (!inquirySoundEnabled.value) return
   ensureAlertAudio()
   if (!alertAudioContext) return
@@ -1252,18 +1351,25 @@ function playInquiryTone() {
     }
 
     const start = alertAudioContext.currentTime
-    ;[880, 1174.66].forEach((frequency, index) => {
+    const notes =
+      kind === 'order'
+        ? [783.99, 987.77, 1318.51] // G5 -> B5 -> E6 for new Orders
+        : kind === 'application'
+          ? [659.25, 880, 1046.5] // E5 -> A5 -> C6 for new Applications
+          : [880, 1174.66] // A5 -> D6 for new Contacts
+
+    notes.forEach((frequency, index) => {
       const oscillator = alertAudioContext!.createOscillator()
       const gain = alertAudioContext!.createGain()
       oscillator.type = 'sine'
       oscillator.frequency.value = frequency
-      gain.gain.setValueAtTime(0.0001, start + index * 0.14)
-      gain.gain.exponentialRampToValueAtTime(0.12, start + index * 0.14 + 0.02)
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + index * 0.14 + 0.13)
+      gain.gain.setValueAtTime(0.0001, start + index * 0.13)
+      gain.gain.exponentialRampToValueAtTime(0.13, start + index * 0.13 + 0.02)
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + index * 0.13 + 0.12)
       oscillator.connect(gain)
       gain.connect(alertAudioContext!.destination)
-      oscillator.start(start + index * 0.14)
-      oscillator.stop(start + index * 0.14 + 0.14)
+      oscillator.start(start + index * 0.13)
+      oscillator.stop(start + index * 0.13 + 0.13)
     })
   } catch {
     // Audio feedback is a progressive enhancement
@@ -1273,17 +1379,43 @@ function playInquiryTone() {
 function showInquiryBrowserNotification(inquiry: InquiryItem) {
   if (!inquiryAlertsEnabled.value || notificationPermission.value !== 'granted') return
   try {
-    const notification = new Notification(
-      `New ${inquirySourceLabel(inquiry.source).toLowerCase()} inquiry`,
-      {
-        body: `${inquiry.name} — ${inquiry.message.slice(0, 120)}${inquiry.message.length > 120 ? '…' : ''}`,
-        tag: inquiry.id,
-        icon: '/favicon.ico',
-      }
-    )
+    const isOrder = inquiry.source === 'ORDER'
+    const title = isOrder
+      ? `New Order: ${inquiry.product || 'Wholesale Order'}`
+      : `New ${inquirySourceLabel(inquiry.source).toLowerCase()} message`
+    const body = isOrder
+      ? `${inquiry.name}${inquiry.company ? ` (${inquiry.company})` : ''} · ${inquiry.quantity || 'Qty pending'} — ${inquiry.message.slice(0, 90)}`
+      : `${inquiry.name} — ${inquiry.message.slice(0, 120)}${inquiry.message.length > 120 ? '…' : ''}`
+
+    const notification = new Notification(title, {
+      body,
+      tag: inquiry.id,
+      icon: '/favicon.ico',
+    })
     notification.onclick = () => {
       window.focus()
+      activeTab.value = isOrder ? 'Orders' : 'Contacts'
       selectedInquiry.value = inquiry
+      notification.close()
+    }
+  } catch {
+    // Ignore notification failures
+  }
+}
+
+function showApplicationBrowserNotification(app: ApplicationItem) {
+  if (!inquiryAlertsEnabled.value || notificationPermission.value !== 'granted') return
+  try {
+    const role = app.vacancy?.title || 'Job Vacancy'
+    const notification = new Notification(`New Application: ${role}`, {
+      body: `${app.fullName} applied for ${role}${app.phoneNumber || app.phone ? ` · ${app.phoneNumber || app.phone}` : ''}`,
+      tag: app.id,
+      icon: '/favicon.ico',
+    })
+    notification.onclick = () => {
+      window.focus()
+      activeTab.value = 'Applications'
+      selectedApp.value = app
       notification.close()
     }
   } catch {
@@ -1306,17 +1438,40 @@ function connectInquirySocket() {
   socket.addEventListener('message', (event) => {
     try {
       const message = JSON.parse(event.data)
-      if (message?.type !== 'inquiry:new' || !message.data) return
 
-      const inquiry = message.data as InquiryItem
-      if (!inquiries.value.some((item) => item.id === inquiry.id)) {
-        inquiries.value = [inquiry, ...inquiries.value]
+      if (message?.type === 'inquiry:new' && message.data) {
+        const inquiry = message.data as InquiryItem
+        if (!inquiries.value.some((item) => item.id === inquiry.id)) {
+          inquiries.value = [inquiry, ...inquiries.value]
+        }
+
+        if (inquiry.source === 'ORDER') {
+          latestOrderAlert.value = inquiry
+          if (activeTab.value !== 'Orders') unreadOrdersCount.value += 1
+          notify(`New order from ${inquiry.name} (${inquiry.product || 'Order'})`)
+          playAlertTone('order')
+        } else {
+          if (activeTab.value !== 'Contacts') unreadContactsCount.value += 1
+          notify(`New ${inquirySourceLabel(inquiry.source).toLowerCase()} message from ${inquiry.name}`)
+          playAlertTone('contact')
+        }
+        showInquiryBrowserNotification(inquiry)
+        return
       }
-      notify(`New ${inquirySourceLabel(inquiry.source).toLowerCase()} inquiry from ${inquiry.name}`)
-      playInquiryTone()
-      showInquiryBrowserNotification(inquiry)
+
+      if (message?.type === 'application:new' && message.data) {
+        const app = message.data as ApplicationItem
+        if (!applications.value.some((item) => item.id === app.id)) {
+          applications.value = [app, ...applications.value]
+        }
+        latestApplicationAlert.value = app
+        if (activeTab.value !== 'Applications') unreadApplicationsCount.value += 1
+        notify(`New application from ${app.fullName} for ${app.vacancy?.title || 'vacancy'}`)
+        playAlertTone('application')
+        showApplicationBrowserNotification(app)
+      }
     } catch (error) {
-      console.warn('Could not read real-time inquiry notification:', error)
+      console.warn('Could not read real-time notification:', error)
     }
   })
 
@@ -1349,22 +1504,50 @@ function stopInquirySocket() {
   socketStatus.value = 'disconnected'
 }
 
-const filteredInquiries = computed(() => {
-  return inquiries.value.filter((inquiry) => {
+// Orders (source === 'ORDER')
+const orders = computed(() => inquiries.value.filter((i) => i.source === 'ORDER'))
+
+const filteredOrders = computed(() => {
+  const q = orderSearch.value.trim().toLowerCase()
+  return orders.value.filter((order) => {
+    const matchesStatus = orderFilterStatus.value === 'ALL' || order.status === orderFilterStatus.value
+    if (!matchesStatus) return false
+    if (!q) return true
+    return (
+      order.name.toLowerCase().includes(q) ||
+      (order.company && order.company.toLowerCase().includes(q)) ||
+      (order.product && order.product.toLowerCase().includes(q)) ||
+      (order.orderArea && order.orderArea.toLowerCase().includes(q)) ||
+      order.email.toLowerCase().includes(q)
+    )
+  })
+})
+
+const newOrderCount = computed(() => orders.value.filter((o) => o.status === 'NEW').length)
+
+// Contacts (source === 'HOME' | 'CONTACT')
+const contactMessages = computed(() => inquiries.value.filter((i) => i.source !== 'ORDER'))
+
+const filteredContacts = computed(() => {
+  return contactMessages.value.filter((item) => {
     const matchesStatus =
-      inquiryFilterStatus.value === 'ALL' || inquiry.status === inquiryFilterStatus.value
+      contactFilterStatus.value === 'ALL' || item.status === contactFilterStatus.value
     const matchesSource =
-      inquiryFilterSource.value === 'ALL' || inquiry.source === inquiryFilterSource.value
+      contactFilterSource.value === 'ALL' || item.source === contactFilterSource.value
     return matchesStatus && matchesSource
   })
 })
 
-const openInquiryCount = computed(() =>
-  inquiries.value.filter((i) => i.status === 'NEW').length
+const openContactCount = computed(() =>
+  contactMessages.value.filter((i) => i.status === 'NEW').length
 )
 
-const unassignedInquiryCount = computed(() =>
-  inquiries.value.filter((i) => i.status !== 'CLOSED' && !i.assignedTo).length
+const unassignedContactCount = computed(() =>
+  contactMessages.value.filter((i) => i.status !== 'CLOSED' && !i.assignedTo).length
+)
+
+const pendingApplicationCount = computed(() =>
+  applications.value.filter((a) => a.status === 'PENDING').length
 )
 
 function inquirySourceLabel(source: string): string {
@@ -1418,13 +1601,13 @@ async function saveInquiry(
     }
     return false
   } catch (err: any) {
-    alert(err?.data?.statusMessage || 'Failed to update inquiry.')
+    alert(err?.data?.statusMessage || 'Failed to update record.')
     return false
   }
 }
 
 function updateInquiryStatus(id: string, newStatus: string) {
-  return saveInquiry(id, { status: newStatus }, `Inquiry marked ${newStatus.replace('_', ' ').toLowerCase()}.`)
+  return saveInquiry(id, { status: newStatus }, `Marked ${newStatus.replace('_', ' ').toLowerCase()}.`)
 }
 
 async function saveInquiryWorkflow(inquiry: InquiryItem) {
@@ -1434,7 +1617,7 @@ async function saveInquiryWorkflow(inquiry: InquiryItem) {
       assignedTo: inquiry.assignedTo || null,
       notes: inquiry.notes || null,
     },
-    'Inquiry workflow saved.'
+    'Workflow saved.'
   )
   if (saved) await fetchInquiries()
 }
@@ -1443,19 +1626,19 @@ function markInquiryReplied(inquiry: InquiryItem) {
   return saveInquiry(
     inquiry.id,
     { status: 'RESPONDED', repliedAt: inquiry.repliedAt || new Date().toISOString() },
-    'Inquiry marked as responded.'
+    'Marked as responded.'
   )
 }
 
 async function removeInquiry(id: string, name: string) {
-  if (confirm(`Delete the inquiry from "${name}"?`)) {
+  if (confirm(`Delete the record from "${name}"?`)) {
     try {
       await $fetch(`/api/inquiries/${id}`, { method: 'DELETE' })
       inquiries.value = inquiries.value.filter((i) => i.id !== id)
       if (selectedInquiry.value?.id === id) selectedInquiry.value = null
-      notify(`Deleted inquiry from ${name}.`)
+      notify(`Deleted record from ${name}.`)
     } catch (err: any) {
-      alert(err?.data?.statusMessage || 'Failed to delete inquiry.')
+      alert(err?.data?.statusMessage || 'Failed to delete record.')
     }
   }
 }
@@ -1475,53 +1658,68 @@ function csvCell(value: unknown): string {
   return `"${raw.replace(/"/g, '""')}"`
 }
 
-function exportInquiriesCsv() {
-  const rows = [
-    [
-      'Received',
-      'Name',
-      'Email',
-      'Phone',
-      'Company',
-      'Source',
-      'Order area',
-      'Product',
-      'Quantity',
-      'Status',
-      'Assigned to',
-      'Replied at',
-      'Message',
-      'Notes',
-    ],
-    ...filteredInquiries.value.map((inquiry) => [
-      formatDateTime(inquiry.createdAt),
-      inquiry.name,
-      inquiry.email,
-      inquiry.phone || '',
-      inquiry.company || '',
-      inquirySourceLabel(inquiry.source),
-      inquiry.orderArea || '',
-      inquiry.product || '',
-      inquiry.quantity || '',
-      inquiry.status,
-      inquiry.assignedTo || '',
-      inquiry.repliedAt ? formatDateTime(inquiry.repliedAt) : '',
-      inquiry.message,
-      inquiry.notes || '',
-    ]),
-  ]
-
+function downloadCsv(rows: string[][], filename: string, notifyLabel: string) {
   const csv = rows.map((row) => row.map(csvCell).join(',')).join('\r\n')
   const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = `balezaf-inquiries-${new Date().toISOString().slice(0, 10)}.csv`
+  link.download = filename
   document.body.appendChild(link)
   link.click()
   document.body.removeChild(link)
   URL.revokeObjectURL(url)
-  notify(`Exported ${filteredInquiries.value.length} inquiries to CSV.`)
+  notify(notifyLabel)
+}
+
+function exportContactsCsv() {
+  const rows = [
+    ['Received', 'Name', 'Email', 'Phone', 'Company', 'Source', 'Status', 'Assigned to', 'Replied at', 'Message', 'Notes'],
+    ...filteredContacts.value.map((item) => [
+      formatDateTime(item.createdAt),
+      item.name,
+      item.email,
+      item.phone || '',
+      item.company || '',
+      inquirySourceLabel(item.source),
+      item.status,
+      item.assignedTo || '',
+      item.repliedAt ? formatDateTime(item.repliedAt) : '',
+      item.message,
+      item.notes || '',
+    ]),
+  ]
+  downloadCsv(
+    rows,
+    `balezaf-contacts-${new Date().toISOString().slice(0, 10)}.csv`,
+    `Exported ${filteredContacts.value.length} contacts to CSV.`
+  )
+}
+
+function exportOrdersCsv() {
+  const rows = [
+    ['Received', 'Customer', 'Email', 'Phone', 'Company', 'Order area', 'Product', 'Quantity', 'Status', 'Assigned to', 'Replied at', 'Order details', 'Notes'],
+    ...filteredOrders.value.map((order) => [
+      formatDateTime(order.createdAt),
+      order.name,
+      order.email,
+      order.phone || '',
+      order.company || '',
+      order.orderArea || '',
+      order.product || '',
+      order.quantity || '',
+      order.status,
+      order.assignedTo || '',
+      order.repliedAt ? formatDateTime(order.repliedAt) : '',
+      order.message,
+      order.notes || '',
+    ]),
+  ]
+  downloadCsv(
+    rows,
+    `balezaf-orders-${new Date().toISOString().slice(0, 10)}.csv`,
+    `Exported ${filteredOrders.value.length} orders to CSV.`
+  )
 }
 
 async function fetchInquiries() {
@@ -1535,7 +1733,7 @@ async function fetchInquiries() {
       }
     }
   } catch (err) {
-    console.warn('Could not refresh inquiries:', err)
+    console.warn('Could not refresh contacts & orders:', err)
   }
 }
 
@@ -1583,12 +1781,14 @@ async function fetchBackendData() {
       applications.value = appRes.data
     }
 
-    // 4. Fetch contact, home-page, and order inquiries
+    // 4. Fetch contacts and orders
     await fetchInquiries()
 
-    // 5. Fetch testimonials and events (including drafts) after authentication
+    // 5. Fetch testimonials, events, and site settings
     await fetchServerTestimonials()
     await refreshEvents()
+    await refreshSiteSettings()
+    syncSiteSettingsForm()
   } catch (err) {
     console.warn('Could not sync with backend API, using cached:', err)
   }
@@ -1684,8 +1884,9 @@ usePageSeo({
     </div>
 
     <!-- 2. Authentication Login Screen -->
-    <div v-else-if="!user" class="flex min-h-screen items-center justify-center bg-[#173b2b] p-4">
-      <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl">
+    <div v-else-if="!user" class="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#173b2b] p-4">
+      <AmbientPattern />
+      <div class="relative z-10 w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl">
         <div class="text-center">
           <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#c6dfbc] font-serif text-xl font-bold text-[#173b2b]">
             B
@@ -1734,8 +1935,9 @@ usePageSeo({
     <!-- 3. Authenticated Admin Workspace -->
     <div v-else class="flex min-h-screen">
       <!-- Admin Compact Sidebar -->
-      <aside class="hidden w-56 shrink-0 flex-col justify-between border-r border-[#1e4835] bg-[#173b2b] p-4 text-white md:flex">
-        <div>
+      <aside class="relative hidden w-56 shrink-0 flex-col justify-between overflow-hidden border-r border-[#1e4835] bg-[#173b2b] p-4 text-white md:flex">
+        <AmbientPattern />
+        <div class="relative">
           <!-- Brand Logo -->
           <NuxtLink to="/" class="flex items-center gap-2.5 px-2 py-1.5">
             <div class="flex h-7 w-7 items-center justify-center rounded-md bg-[#c6dfbc] font-serif font-bold text-xs text-[#173b2b]">
@@ -1784,21 +1986,32 @@ usePageSeo({
               </span>
               <span
                 v-else-if="tab === 'Applications'"
-                class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold"
+                class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold"
+                :class="unreadApplicationsCount > 0 ? 'bg-amber-400 text-[#173b2b]' : 'bg-white/20'"
               >
-                {{ applications.length }}
+                <span v-if="unreadApplicationsCount > 0" class="h-1.5 w-1.5 rounded-full bg-[#173b2b] animate-ping"></span>
+                {{ unreadApplicationsCount > 0 ? `${unreadApplicationsCount} new` : applications.length }}
               </span>
               <span
-                v-else-if="tab === 'Inquiries'"
-                class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold"
+                v-else-if="tab === 'Orders'"
+                class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold"
+                :class="unreadOrdersCount > 0 || newOrderCount > 0 ? 'bg-emerald-300 text-[#173b2b]' : 'bg-white/20'"
               >
-                {{ openInquiryCount }}
+                <span v-if="unreadOrdersCount > 0" class="h-1.5 w-1.5 rounded-full bg-[#173b2b] animate-ping"></span>
+                {{ unreadOrdersCount > 0 ? `${unreadOrdersCount} new` : newOrderCount }}
+              </span>
+              <span
+                v-else-if="tab === 'Contacts'"
+                class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold"
+                :class="unreadContactsCount > 0 ? 'bg-amber-400 text-[#173b2b]' : 'bg-white/20'"
+              >
+                {{ unreadContactsCount > 0 ? `${unreadContactsCount} new` : openContactCount }}
               </span>
             </button>
           </nav>
         </div>
 
-        <div class="border-t border-white/10 pt-3">
+        <div class="relative border-t border-white/10 pt-3">
           <NuxtLink
             to="/"
             class="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-[#9fc495] transition hover:bg-white/10 hover:text-white"
@@ -1851,6 +2064,70 @@ usePageSeo({
 
         <!-- Tab Content Body (Standard Padding & Scale) -->
         <div class="flex-1 p-4 sm:p-5 lg:p-6 max-w-7xl w-full mx-auto">
+          <!-- Urgent Live Alert Banners (Orders & Applications) -->
+          <div
+            v-if="latestOrderAlert"
+            class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs text-emerald-950 shadow-xs"
+          >
+            <div class="flex items-center gap-2.5">
+              <span class="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-white font-bold">!</span>
+              <div>
+                <p class="font-bold">New Order Received: {{ latestOrderAlert.product || 'Wholesale Order' }}</p>
+                <p class="text-[11px] text-emerald-800">
+                  From {{ latestOrderAlert.name }}<span v-if="latestOrderAlert.company"> ({{ latestOrderAlert.company }})</span>
+                  <span v-if="latestOrderAlert.quantity"> · {{ latestOrderAlert.quantity }}</span>
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                class="rounded-md bg-[#173b2b] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#2b593a]"
+                @click="activeTab = 'Orders'; selectedInquiry = latestOrderAlert; latestOrderAlert = null"
+              >
+                View Order →
+              </button>
+              <button
+                type="button"
+                class="rounded-md px-2 py-1 text-emerald-700 hover:bg-emerald-100"
+                @click="latestOrderAlert = null"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+
+          <div
+            v-if="latestApplicationAlert"
+            class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 shadow-xs"
+          >
+            <div class="flex items-center gap-2.5">
+              <span class="flex h-7 w-7 items-center justify-center rounded-full bg-amber-500 text-white font-bold">!</span>
+              <div>
+                <p class="font-bold">New Job Application: {{ latestApplicationAlert.fullName }}</p>
+                <p class="text-[11px] text-amber-800">
+                  Applied for {{ latestApplicationAlert.vacancy?.title || 'Open Vacancy' }}
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                class="rounded-md bg-[#173b2b] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#2b593a]"
+                @click="activeTab = 'Applications'; selectedApp = latestApplicationAlert; latestApplicationAlert = null"
+              >
+                Review Application →
+              </button>
+              <button
+                type="button"
+                class="rounded-md px-2 py-1 text-amber-800 hover:bg-amber-100"
+                @click="latestApplicationAlert = null"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+
           <!-- ============================================== -->
           <!-- 1. PRODUCTS TAB (Standard Table / Dense Grid)  -->
           <!-- ============================================== -->
@@ -2326,10 +2603,30 @@ usePageSeo({
               </div>
 
               <div class="rounded-xl border border-[#dce8d7] bg-white p-4 shadow-2xs">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#6e8a72]">New Inquiries</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#6e8a72]">New Orders</span>
                 <div class="mt-1 flex items-baseline justify-between">
-                  <strong class="font-serif text-2xl font-bold text-[#173b2b]">{{ openInquiryCount }}</strong>
-                  <button class="text-[11px] font-semibold text-[#35653c] hover:underline" @click="activeTab = 'Inquiries'">
+                  <strong class="font-serif text-2xl font-bold text-[#173b2b]">{{ newOrderCount }}</strong>
+                  <button class="text-[11px] font-semibold text-[#35653c] hover:underline" @click="activeTab = 'Orders'">
+                    View →
+                  </button>
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-[#dce8d7] bg-white p-4 shadow-2xs">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#6e8a72]">New Contacts</span>
+                <div class="mt-1 flex items-baseline justify-between">
+                  <strong class="font-serif text-2xl font-bold text-[#173b2b]">{{ openContactCount }}</strong>
+                  <button class="text-[11px] font-semibold text-[#35653c] hover:underline" @click="activeTab = 'Contacts'">
+                    View →
+                  </button>
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-[#dce8d7] bg-white p-4 shadow-2xs">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#6e8a72]">Pending Applications</span>
+                <div class="mt-1 flex items-baseline justify-between">
+                  <strong class="font-serif text-2xl font-bold text-[#173b2b]">{{ pendingApplicationCount }}</strong>
+                  <button class="text-[11px] font-semibold text-[#35653c] hover:underline" @click="activeTab = 'Applications'">
                     View →
                   </button>
                 </div>
@@ -2612,12 +2909,24 @@ usePageSeo({
           <div v-else-if="activeTab === 'Applications'" class="space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dce8d7] bg-white p-3.5 shadow-2xs">
               <div>
-                <h2 class="text-xs font-bold uppercase tracking-wider text-[#547959]">Candidate Applications</h2>
-                <p class="text-[11px] text-[#6e8a72]">Review resumes and progress candidates through hiring stages.</p>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-xs font-bold uppercase tracking-wider text-[#547959]">Candidate Applications</h2>
+                  <span
+                    class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase"
+                    :class="socketStatus === 'connected' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'"
+                  >
+                    <span
+                      class="h-1.5 w-1.5 rounded-full"
+                      :class="socketStatus === 'connected' ? 'bg-emerald-500' : 'bg-amber-500'"
+                    ></span>
+                    {{ socketStatus === 'connected' ? 'Live Alerts' : socketStatus === 'connecting' ? 'Connecting' : 'Reconnecting' }}
+                  </span>
+                </div>
+                <p class="text-[11px] text-[#6e8a72]">Review resumes and receive instant alerts when new candidates apply.</p>
               </div>
 
-              <!-- Filter by status -->
-              <div class="flex items-center gap-2">
+              <!-- Filter & Alert Controls -->
+              <div class="flex flex-wrap items-center gap-2">
                 <span class="text-[11px] font-semibold text-[#547959]">Status:</span>
                 <select v-model="appFilterStatus" class="admin-input !py-1 text-xs">
                   <option value="ALL">All Applications ({{ applications.length }})</option>
@@ -2627,6 +2936,22 @@ usePageSeo({
                   <option value="ACCEPTED">Accepted</option>
                   <option value="REJECTED">Rejected</option>
                 </select>
+                <button
+                  type="button"
+                  class="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
+                  :class="inquiryAlertsEnabled ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-[#cddfc9] bg-white text-[#35653c] hover:bg-[#edf5e9]'"
+                  @click="enableInquiryAlerts()"
+                >
+                  {{ inquiryAlertsEnabled ? 'Alerts on' : 'Enable alerts' }}
+                </button>
+                <button
+                  type="button"
+                  class="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
+                  :class="inquirySoundEnabled ? 'border-[#cddfc9] bg-white text-[#35653c] hover:bg-[#edf5e9]' : 'border-gray-200 bg-gray-50 text-gray-400'"
+                  @click="toggleInquirySound()"
+                >
+                  {{ inquirySoundEnabled ? 'Sound on' : 'Sound off' }}
+                </button>
               </div>
             </div>
 
@@ -2703,13 +3028,179 @@ usePageSeo({
           </div>
 
           <!-- ============================================== -->
-          <!-- 8. INQUIRIES TAB                               -->
+          <!-- 7. ORDERS TAB (Wholesale & Export Orders)      -->
           <!-- ============================================== -->
-          <div v-else-if="activeTab === 'Inquiries'" class="space-y-3.5">
+          <div v-else-if="activeTab === 'Orders'" class="space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dce8d7] bg-white p-3.5 shadow-2xs">
               <div>
                 <div class="flex items-center gap-2">
-                  <h2 class="text-xs font-bold uppercase tracking-wider text-[#547959]">Customer Inquiries</h2>
+                  <h2 class="text-xs font-bold uppercase tracking-wider text-[#547959]">Orders Management</h2>
+                  <span
+                    class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase"
+                    :class="socketStatus === 'connected' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'"
+                  >
+                    <span
+                      class="h-1.5 w-1.5 rounded-full"
+                      :class="socketStatus === 'connected' ? 'bg-emerald-500' : 'bg-amber-500'"
+                    ></span>
+                    {{ socketStatus === 'connected' ? 'Live Order Alerts' : socketStatus === 'connecting' ? 'Connecting' : 'Reconnecting' }}
+                  </span>
+                </div>
+                <p class="text-[11px] text-[#6e8a72]">Wholesale and export orders submitted from the Order page, with instant new-order alerts.</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <input
+                  v-model="orderSearch"
+                  type="text"
+                  placeholder="Search customer, product, area..."
+                  class="admin-input !py-1 !w-48 text-xs"
+                />
+                <select v-model="orderFilterStatus" class="admin-input !py-1 text-xs">
+                  <option value="ALL">All Orders ({{ orders.length }})</option>
+                  <option value="NEW">New ({{ newOrderCount }})</option>
+                  <option value="IN_PROGRESS">In progress</option>
+                  <option value="RESPONDED">Responded</option>
+                  <option value="CLOSED">Closed</option>
+                </select>
+                <button
+                  type="button"
+                  class="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
+                  :class="inquiryAlertsEnabled ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-[#cddfc9] bg-white text-[#35653c] hover:bg-[#edf5e9]'"
+                  @click="enableInquiryAlerts()"
+                >
+                  {{ inquiryAlertsEnabled ? 'Alerts on' : 'Enable alerts' }}
+                </button>
+                <button
+                  type="button"
+                  class="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
+                  :class="inquirySoundEnabled ? 'border-[#cddfc9] bg-white text-[#35653c] hover:bg-[#edf5e9]' : 'border-gray-200 bg-gray-50 text-gray-400'"
+                  @click="toggleInquirySound()"
+                >
+                  {{ inquirySoundEnabled ? 'Sound on' : 'Sound off' }}
+                </button>
+                <button
+                  type="button"
+                  class="rounded-md border border-[#cddfc9] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#173b2b] transition hover:bg-[#edf5e9]"
+                  @click="exportOrdersCsv()"
+                >
+                  Export CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 rounded-lg border border-[#e6efe3] bg-[#f9fbf8] px-3.5 py-2 text-[11px] text-[#55775b]">
+              <span><strong class="text-[#173b2b]">{{ newOrderCount }}</strong> new orders</span>
+              <span class="text-[#c8d8c3]">·</span>
+              <span><strong class="text-[#173b2b]">{{ orders.length }}</strong> total orders</span>
+              <span class="text-[#c8d8c3]">·</span>
+              <span><strong class="text-[#173b2b]">{{ filteredOrders.length }}</strong> shown</span>
+              <span class="text-[#c8d8c3]">·</span>
+              <span>{{ notificationPermission === 'granted' ? 'Browser alerts ready' : 'Browser alerts need permission' }}</span>
+            </div>
+
+            <div v-if="filteredOrders.length === 0" class="rounded-xl border border-[#dce8d7] bg-white p-12 text-center text-gray-500">
+              <p class="font-medium">No orders found.</p>
+              <p class="mt-1 text-xs text-gray-400">New wholesale &amp; export orders placed on /order will appear here immediately.</p>
+            </div>
+
+            <div v-else class="overflow-hidden rounded-xl border border-[#dce8d7] bg-white shadow-2xs">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead class="border-b border-[#e6efe3] bg-[#f9fbf8] text-[10px] font-bold uppercase tracking-wider text-[#55775b]">
+                    <tr>
+                      <th class="py-3 px-4">Date</th>
+                      <th class="py-3 px-4">Customer / Company</th>
+                      <th class="py-3 px-4">Area</th>
+                      <th class="py-3 px-4">Product &amp; Qty</th>
+                      <th class="py-3 px-4">Status</th>
+                      <th class="py-3 px-4">Workflow</th>
+                      <th class="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[#edf3eb]">
+                    <tr v-for="order in filteredOrders" :key="order.id" class="hover:bg-[#fbfcfb]">
+                      <td class="py-3 px-4 text-gray-500 text-[11px] whitespace-nowrap">
+                        {{ new Date(order.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) }}
+                      </td>
+                      <td class="py-3 px-4">
+                        <div class="flex items-center gap-1.5">
+                          <span v-if="order.status === 'NEW'" class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                          <span class="font-semibold text-[#173b2b]">{{ order.name }}</span>
+                        </div>
+                        <div class="text-[11px] text-[#35653c]">{{ order.company || order.email }}</div>
+                        <div v-if="order.phone" class="text-[11px] text-gray-500">{{ order.phone }}</div>
+                      </td>
+                      <td class="py-3 px-4">
+                        <span class="rounded-full bg-[#f1f6ed] px-2 py-0.5 text-[10px] font-bold uppercase text-[#35653c]">
+                          {{ order.orderArea || 'Local' }}
+                        </span>
+                      </td>
+                      <td class="py-3 px-4">
+                        <div class="font-semibold text-[#173b2b]">{{ order.product || 'Not specified' }}</div>
+                        <div class="text-[11px] text-[#587361]">{{ order.quantity || '—' }}</div>
+                      </td>
+                      <td class="py-3 px-4">
+                        <select
+                          :value="order.status"
+                          @change="updateInquiryStatus(order.id, ($event.target as HTMLSelectElement).value)"
+                          class="rounded-md border border-[#cddfc9] bg-white px-2 py-1 text-[11px] font-semibold"
+                          :class="{
+                            'text-amber-700 bg-amber-50': order.status === 'NEW',
+                            'text-blue-700 bg-blue-50': order.status === 'IN_PROGRESS',
+                            'text-emerald-700 bg-emerald-50': order.status === 'RESPONDED',
+                            'text-gray-600 bg-gray-50': order.status === 'CLOSED',
+                          }"
+                        >
+                          <option value="NEW">NEW</option>
+                          <option value="IN_PROGRESS">IN PROGRESS</option>
+                          <option value="RESPONDED">RESPONDED</option>
+                          <option value="CLOSED">CLOSED</option>
+                        </select>
+                      </td>
+                      <td class="py-3 px-4 text-[11px] whitespace-nowrap">
+                        <div
+                          class="font-semibold"
+                          :class="order.assignedTo ? 'text-[#35653c]' : 'text-gray-400'"
+                        >
+                          {{ order.assignedTo || 'Unassigned' }}
+                        </div>
+                        <div v-if="order.repliedAt" class="text-[10px] text-emerald-700">
+                          Replied {{ new Date(order.repliedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) }}
+                        </div>
+                        <div v-else-if="order.notes" class="text-[10px] text-gray-500">Notes added</div>
+                      </td>
+                      <td class="py-3 px-4 text-right space-x-2">
+                        <button
+                          type="button"
+                          class="rounded border border-[#cddfc9] px-2.5 py-1 text-[11px] font-semibold text-[#173b2b] hover:bg-[#edf5e9]"
+                          @click="selectedInquiry = order"
+                        >
+                          View
+                        </button>
+                        <button
+                          type="button"
+                          class="rounded px-2 py-1 text-[11px] text-red-600 hover:bg-red-50"
+                          @click="removeInquiry(order.id, order.name)"
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============================================== -->
+          <!-- 8. CONTACTS TAB (Renamed from Inquiries)       -->
+          <!-- ============================================== -->
+          <div v-else-if="activeTab === 'Contacts'" class="space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dce8d7] bg-white p-3.5 shadow-2xs">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-xs font-bold uppercase tracking-wider text-[#547959]">Customer Contacts</h2>
                   <span
                     class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase"
                     :class="socketStatus === 'connected' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'"
@@ -2721,29 +3212,28 @@ usePageSeo({
                     {{ socketStatus === 'connected' ? 'Live' : socketStatus === 'connecting' ? 'Connecting' : 'Reconnecting' }}
                   </span>
                 </div>
-                <p class="text-[11px] text-[#6e8a72]">Messages submitted from the contact, home, and order forms.</p>
+                <p class="text-[11px] text-[#6e8a72]">Messages submitted from the contact and home-page forms.</p>
               </div>
 
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-[11px] font-semibold text-[#547959]">Status:</span>
-                <select v-model="inquiryFilterStatus" class="admin-input !py-1 text-xs">
-                  <option value="ALL">All Inquiries ({{ inquiries.length }})</option>
-                  <option value="NEW">New ({{ openInquiryCount }})</option>
+                <select v-model="contactFilterStatus" class="admin-input !py-1 text-xs">
+                  <option value="ALL">All Contacts ({{ contactMessages.length }})</option>
+                  <option value="NEW">New ({{ openContactCount }})</option>
                   <option value="IN_PROGRESS">In progress</option>
                   <option value="RESPONDED">Responded</option>
                   <option value="CLOSED">Closed</option>
                 </select>
-                <select v-model="inquiryFilterSource" class="admin-input !py-1 text-xs">
+                <select v-model="contactFilterSource" class="admin-input !py-1 text-xs">
                   <option value="ALL">All sources</option>
                   <option value="CONTACT">Contact form</option>
                   <option value="HOME">Home page</option>
-                  <option value="ORDER">Order form</option>
                 </select>
                 <button
                   type="button"
                   class="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
                   :class="inquiryAlertsEnabled ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-[#cddfc9] bg-white text-[#35653c] hover:bg-[#edf5e9]'"
-                  :title="notificationPermission === 'unsupported' ? 'Desktop notifications are not supported in this browser' : 'Enable desktop alerts for new inquiries'"
+                  :title="notificationPermission === 'unsupported' ? 'Desktop notifications are not supported in this browser' : 'Enable desktop alerts for new contacts'"
                   @click="enableInquiryAlerts()"
                 >
                   {{ inquiryAlertsEnabled ? 'Alerts on' : 'Enable alerts' }}
@@ -2760,7 +3250,7 @@ usePageSeo({
                 <button
                   type="button"
                   class="rounded-md border border-[#cddfc9] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#173b2b] transition hover:bg-[#edf5e9]"
-                  @click="exportInquiriesCsv()"
+                  @click="exportContactsCsv()"
                 >
                   Export CSV
                 </button>
@@ -2768,17 +3258,17 @@ usePageSeo({
             </div>
 
             <div class="flex flex-wrap items-center gap-3 rounded-lg border border-[#e6efe3] bg-[#f9fbf8] px-3.5 py-2 text-[11px] text-[#55775b]">
-              <span><strong class="text-[#173b2b]">{{ openInquiryCount }}</strong> new</span>
+              <span><strong class="text-[#173b2b]">{{ openContactCount }}</strong> new</span>
               <span class="text-[#c8d8c3]">·</span>
-              <span><strong class="text-[#173b2b]">{{ unassignedInquiryCount }}</strong> unassigned open</span>
+              <span><strong class="text-[#173b2b]">{{ unassignedContactCount }}</strong> unassigned open</span>
               <span class="text-[#c8d8c3]">·</span>
-              <span><strong class="text-[#173b2b]">{{ filteredInquiries.length }}</strong> shown</span>
+              <span><strong class="text-[#173b2b]">{{ filteredContacts.length }}</strong> shown</span>
               <span class="text-[#c8d8c3]">·</span>
               <span>{{ notificationPermission === 'granted' ? 'Browser alerts ready' : 'Browser alerts need permission' }}</span>
             </div>
 
-            <div v-if="filteredInquiries.length === 0" class="rounded-xl border border-[#dce8d7] bg-white p-12 text-center text-gray-500">
-              <p class="font-medium">No inquiries found.</p>
+            <div v-if="filteredContacts.length === 0" class="rounded-xl border border-[#dce8d7] bg-white p-12 text-center text-gray-500">
+              <p class="font-medium">No contacts found.</p>
               <p class="mt-1 text-xs text-gray-400">New contact and home-page form messages will appear here.</p>
             </div>
 
@@ -2797,38 +3287,35 @@ usePageSeo({
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-[#edf3eb]">
-                    <tr v-for="inquiry in filteredInquiries" :key="inquiry.id" class="hover:bg-[#fbfcfb]">
+                    <tr v-for="contact in filteredContacts" :key="contact.id" class="hover:bg-[#fbfcfb]">
                       <td class="py-3 px-4 text-gray-500 text-[11px] whitespace-nowrap">
-                        {{ new Date(inquiry.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) }}
+                        {{ new Date(contact.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) }}
                       </td>
                       <td class="py-3 px-4">
-                        <div class="font-semibold text-[#173b2b]">{{ inquiry.name }}</div>
-                        <a :href="`mailto:${inquiry.email}`" class="text-[11px] text-[#35653c] hover:underline">{{ inquiry.email }}</a>
-                        <div v-if="inquiry.phone || inquiry.company" class="text-[11px] text-gray-500">
-                          {{ [inquiry.phone, inquiry.company].filter(Boolean).join(' · ') }}
+                        <div class="font-semibold text-[#173b2b]">{{ contact.name }}</div>
+                        <a :href="`mailto:${contact.email}`" class="text-[11px] text-[#35653c] hover:underline">{{ contact.email }}</a>
+                        <div v-if="contact.phone || contact.company" class="text-[11px] text-gray-500">
+                          {{ [contact.phone, contact.company].filter(Boolean).join(' · ') }}
                         </div>
                       </td>
                       <td class="py-3 px-4">
                         <span class="rounded-full bg-[#f1f6ed] px-2 py-0.5 text-[10px] font-bold uppercase text-[#35653c]">
-                          {{ inquirySourceLabel(inquiry.source) }}
+                          {{ inquirySourceLabel(contact.source) }}
                         </span>
-                        <div v-if="inquiry.source === 'ORDER'" class="mt-1 text-[10px] text-gray-500">
-                          {{ [inquiry.product, inquiry.quantity].filter(Boolean).join(' · ') }}
-                        </div>
                       </td>
                       <td class="py-3 px-4 text-[#587361] max-w-xs">
-                        {{ inquiry.message.length > 90 ? `${inquiry.message.slice(0, 90)}…` : inquiry.message }}
+                        {{ contact.message.length > 90 ? `${contact.message.slice(0, 90)}…` : contact.message }}
                       </td>
                       <td class="py-3 px-4">
                         <select
-                          :value="inquiry.status"
-                          @change="updateInquiryStatus(inquiry.id, ($event.target as HTMLSelectElement).value)"
+                          :value="contact.status"
+                          @change="updateInquiryStatus(contact.id, ($event.target as HTMLSelectElement).value)"
                           class="rounded-md border border-[#cddfc9] bg-white px-2 py-1 text-[11px] font-semibold"
                           :class="{
-                            'text-amber-700 bg-amber-50': inquiry.status === 'NEW',
-                            'text-blue-700 bg-blue-50': inquiry.status === 'IN_PROGRESS',
-                            'text-emerald-700 bg-emerald-50': inquiry.status === 'RESPONDED',
-                            'text-gray-600 bg-gray-50': inquiry.status === 'CLOSED',
+                            'text-amber-700 bg-amber-50': contact.status === 'NEW',
+                            'text-blue-700 bg-blue-50': contact.status === 'IN_PROGRESS',
+                            'text-emerald-700 bg-emerald-50': contact.status === 'RESPONDED',
+                            'text-gray-600 bg-gray-50': contact.status === 'CLOSED',
                           }"
                         >
                           <option value="NEW">NEW</option>
@@ -2840,27 +3327,27 @@ usePageSeo({
                       <td class="py-3 px-4 text-[11px] whitespace-nowrap">
                         <div
                           class="font-semibold"
-                          :class="inquiry.assignedTo ? 'text-[#35653c]' : 'text-gray-400'"
+                          :class="contact.assignedTo ? 'text-[#35653c]' : 'text-gray-400'"
                         >
-                          {{ inquiry.assignedTo || 'Unassigned' }}
+                          {{ contact.assignedTo || 'Unassigned' }}
                         </div>
-                        <div v-if="inquiry.repliedAt" class="text-[10px] text-emerald-700">
-                          Replied {{ new Date(inquiry.repliedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) }}
+                        <div v-if="contact.repliedAt" class="text-[10px] text-emerald-700">
+                          Replied {{ new Date(contact.repliedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) }}
                         </div>
-                        <div v-else-if="inquiry.notes" class="text-[10px] text-gray-500">Notes added</div>
+                        <div v-else-if="contact.notes" class="text-[10px] text-gray-500">Notes added</div>
                       </td>
                       <td class="py-3 px-4 text-right space-x-2">
                         <button
                           type="button"
                           class="rounded border border-[#cddfc9] px-2.5 py-1 text-[11px] font-semibold text-[#173b2b] hover:bg-[#edf5e9]"
-                          @click="selectedInquiry = inquiry"
+                          @click="selectedInquiry = contact"
                         >
                           View
                         </button>
                         <button
                           type="button"
                           class="rounded px-2 py-1 text-[11px] text-red-600 hover:bg-red-50"
-                          @click="removeInquiry(inquiry.id, inquiry.name)"
+                          @click="removeInquiry(contact.id, contact.name)"
                         >
                           Delete
                         </button>
@@ -2871,6 +3358,114 @@ usePageSeo({
               </div>
             </div>
           </div>
+
+          <!-- ============================================== -->
+          <!-- 9. SITE SETTINGS TAB (Phone, Email, Hours)     -->
+          <!-- ============================================== -->
+          <div v-else-if="activeTab === 'Site Settings'" class="space-y-3.5">
+            <div class="rounded-xl border border-[#dce8d7] bg-white p-4 shadow-2xs">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-[#547959]">Public Contact Info &amp; Hours</h2>
+              <p class="mt-0.5 text-[11px] text-[#6e8a72]">
+                Updates made here immediately reflect across the Header, Footer, Home, Contact, and Order pages.
+              </p>
+
+              <form class="mt-4 grid gap-4 sm:grid-cols-2" @submit.prevent="handleSaveSiteSettings">
+                <label class="block">
+                  <span class="mb-1 block text-[11px] font-semibold text-[#173b2b]">Primary Phone Number *</span>
+                  <input
+                    v-model="siteSettingsForm.primaryPhone"
+                    type="text"
+                    required
+                    placeholder="+251 914 300 007"
+                    class="admin-input"
+                  />
+                </label>
+
+                <label class="block">
+                  <span class="mb-1 block text-[11px] font-semibold text-[#173b2b]">Secondary Phone Number (Optional)</span>
+                  <input
+                    v-model="siteSettingsForm.secondaryPhone"
+                    type="text"
+                    placeholder="+251 914 705 089"
+                    class="admin-input"
+                  />
+                </label>
+
+                <label class="block sm:col-span-2">
+                  <span class="mb-1 block text-[11px] font-semibold text-[#173b2b]">Contact Email Address *</span>
+                  <input
+                    v-model="siteSettingsForm.email"
+                    type="email"
+                    required
+                    placeholder="balezafalcohol@gmail.com"
+                    class="admin-input"
+                  />
+                </label>
+
+                <label class="block">
+                  <span class="mb-1 block text-[11px] font-semibold text-[#173b2b]">Location / Address (English)</span>
+                  <input
+                    v-model="siteSettingsForm.address"
+                    type="text"
+                    placeholder="Addis Ababa, Ethiopia"
+                    class="admin-input"
+                  />
+                </label>
+
+                <label class="block">
+                  <span class="mb-1 block text-[11px] font-semibold text-[#173b2b]">Location / Address (Amharic)</span>
+                  <input
+                    v-model="siteSettingsForm.addressAm"
+                    type="text"
+                    placeholder="አዲስ አበባ፣ ኢትዮጵያ"
+                    class="admin-input"
+                  />
+                </label>
+
+                <label class="block">
+                  <span class="mb-1 block text-[11px] font-semibold text-[#173b2b]">Business Hours (English)</span>
+                  <input
+                    v-model="siteSettingsForm.businessHours"
+                    type="text"
+                    placeholder="Mon – Sat: 8:30 AM – 6:00 PM"
+                    class="admin-input"
+                  />
+                </label>
+
+                <label class="block">
+                  <span class="mb-1 block text-[11px] font-semibold text-[#173b2b]">Business Hours (Amharic)</span>
+                  <input
+                    v-model="siteSettingsForm.businessHoursAm"
+                    type="text"
+                    placeholder="ሰኞ – ቅዳሜ: 2:30 – 12:00"
+                    class="admin-input"
+                  />
+                </label>
+
+                <div class="sm:col-span-2 flex items-center justify-end gap-2 border-t border-[#edf3eb] pt-3">
+                  <button
+                    type="button"
+                    class="rounded-md border border-[#cddfc9] bg-white px-3 py-1.5 text-xs font-medium text-[#173b2b] hover:bg-[#edf5e9]"
+                    @click="syncSiteSettingsForm"
+                  >
+                    Revert Changes
+                  </button>
+                  <button
+                    type="submit"
+                    :disabled="savingSiteSettings"
+                    class="rounded-md bg-[#173b2b] px-4 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#2b593a] disabled:opacity-60"
+                  >
+                    {{ savingSiteSettings ? 'Saving…' : 'Save Contact Settings' }}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- ============================================== -->
+          <!-- 10. LANGUAGES (LOCALES JSON) TAB               -->
+          <!-- ============================================== -->
+          <AdminLocaleEditor v-else-if="activeTab === 'Languages (JSON)'" @notify="notify" />
         </div>
       </main>
     </div>
@@ -3010,7 +3605,7 @@ usePageSeo({
               class="rounded-md border border-red-200 px-3 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50"
               @click="deleteSelectedInquiry()"
             >
-              Delete inquiry
+              Delete {{ selectedInquiry.source === 'ORDER' ? 'order' : 'contact' }}
             </button>
           </div>
         </div>
@@ -3216,7 +3811,7 @@ usePageSeo({
 
           <div class="flex-1 overflow-y-auto p-4 sm:p-5 text-xs">
             <ClientOnly>
-              <Vueform :endpoint="saveProductChangesVueform" :default-values="productFormValues" :key="editingProduct?.id || 'new-prod'">
+              <Vueform :endpoint="saveProductChangesVueform" :default="productFormValues" :key="editingProduct?.id || 'new-prod'">
                 <TextElement
                   name="name"
                   label="Spirit Name *"
@@ -3250,6 +3845,11 @@ usePageSeo({
                   label="Bottle Image"
                   :items="availableImageKeys.map(k => ({ value: k, label: k.toUpperCase() }))"
                   :columns="{ container: 4 }"
+                />
+                <TextElement
+                  name="tagline"
+                  label="Tagline"
+                  placeholder="Short hero tagline..."
                 />
                 <TextareaElement
                   name="note"
@@ -3375,7 +3975,7 @@ usePageSeo({
             </div>
 
             <ClientOnly>
-              <Vueform :endpoint="saveEventChangesVueform" :default-values="eventFormValues" :key="editingEventId || 'new-evt'">
+              <Vueform :endpoint="saveEventChangesVueform" :default="eventFormValues" :key="editingEventId ? `edit-evt-${editingEventId}` : 'new-evt'">
                 <TextElement
                   name="title"
                   label="Event Title *"
@@ -3383,10 +3983,9 @@ usePageSeo({
                   :rules="['required']"
                 />
                 <TextElement
-                  name="date"
-                  label="Date *"
-                  placeholder="e.g. 18 May 2026"
-                  :rules="['required']"
+                  name="category"
+                  label="Category"
+                  placeholder="e.g. UPCOMING EVENT"
                   :columns="{ container: 6 }"
                 />
                 <SelectElement
@@ -3396,9 +3995,24 @@ usePageSeo({
                   :columns="{ container: 6 }"
                 />
                 <TextElement
+                  name="date"
+                  label="Date *"
+                  placeholder="e.g. 18 May 2026"
+                  :rules="['required']"
+                  :columns="{ container: 6 }"
+                />
+                <TextElement
                   name="place"
                   label="Location / Venue *"
                   placeholder="e.g. Balezaf House · Addis Ababa"
+                  :rules="['required']"
+                  :columns="{ container: 6 }"
+                />
+                <TextareaElement
+                  name="text"
+                  label="Event Description *"
+                  placeholder="Describe the tasting, launch, or cultural gathering..."
+                  :rows="3"
                   :rules="['required']"
                 />
                 <ButtonElement
@@ -3516,7 +4130,7 @@ usePageSeo({
             <ClientOnly v-if="testimonialType === 'customer'">
               <Vueform
                 :endpoint="saveTestimonialVueform"
-                :default-values="testimonialFormValues"
+                :default="testimonialFormValues"
                 :key="editingTestimonialId ? `edit-cust-${editingTestimonialId}` : 'new-cust'"
               >
                 <TextElement
@@ -3594,7 +4208,7 @@ usePageSeo({
             <ClientOnly v-else>
               <Vueform
                 :endpoint="saveTestimonialVueform"
-                :default-values="testimonialFormValues"
+                :default="testimonialFormValues"
                 :key="editingTestimonialId ? `edit-emp-${editingTestimonialId}` : 'new-emp'"
               >
                 <TextElement
@@ -3727,7 +4341,7 @@ usePageSeo({
             </div>
 
             <ClientOnly>
-              <Vueform :endpoint="saveBlogChangesVueform" :default-values="blogFormValues" :key="editingBlogId || 'new-blog'">
+              <Vueform :endpoint="saveBlogChangesVueform" :default="blogFormValues" :key="editingBlogId ? `edit-blog-${editingBlogId}` : 'new-blog'">
                 <TextElement
                   name="title"
                   label="Story Title *"
@@ -3738,6 +4352,12 @@ usePageSeo({
                   name="category"
                   label="Category"
                   :items="['MAKING BALEZAF', 'SERVE NOTES', 'PEOPLE & PLACE', 'HERITAGE']"
+                  :columns="{ container: 6 }"
+                />
+                <SelectElement
+                  name="status"
+                  label="Status"
+                  :items="['Published', 'Draft']"
                   :columns="{ container: 6 }"
                 />
                 <TextElement
@@ -3751,6 +4371,7 @@ usePageSeo({
                   label="Publication Date *"
                   placeholder="e.g. 12 April 2026"
                   :rules="['required']"
+                  :columns="{ container: 6 }"
                 />
                 <TextareaElement
                   name="text"
@@ -3803,7 +4424,7 @@ usePageSeo({
 
           <div class="flex-1 overflow-y-auto p-4 sm:p-6 text-xs">
             <ClientOnly>
-              <Vueform :endpoint="postNewVacancy" :default-values="vacancyFormValues" :key="editingJobId || 'new'">
+              <Vueform :endpoint="postNewVacancy" :default="vacancyFormValues" :key="editingJobId ? `edit-job-${editingJobId}` : 'new-job'">
                 <StaticElement
                   name="h3"
                   tag="h3"
@@ -3936,7 +4557,19 @@ usePageSeo({
                     'required',
                   ]"
                   :columns="{
-                    container: 4,
+                    container: 6,
+                  }"
+                />
+                <SelectElement
+                  name="status"
+                  label="status"
+                  size="sm"
+                  :items="[
+                    { value: 'OPEN', label: 'Open' },
+                    { value: 'CLOSED', label: 'Closed' },
+                  ]"
+                  :columns="{
+                    container: 6,
                   }"
                 />
                 <ButtonElement

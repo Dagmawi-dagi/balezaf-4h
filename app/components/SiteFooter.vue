@@ -1,18 +1,33 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import AmbientPattern from '~/components/AmbientPattern.vue'
 import { useLanguage } from '~/composables/useLanguage'
 import { useProducts } from '~/composables/useProducts'
+import { formatTelHref, useSiteSettings } from '~/composables/useSiteSettings'
 
-const { t } = useLanguage()
+const { t, isAmharic } = useLanguage()
 const { products } = useProducts()
+const { contactSettings } = useSiteSettings()
+
+const displayAddress = computed(() =>
+  isAmharic.value
+    ? contactSettings.value.addressAm || t.value.topBar.location
+    : contactSettings.value.address || t.value.topBar.location
+)
+
+const displayHours = computed(() =>
+  isAmharic.value
+    ? contactSettings.value.businessHoursAm || contactSettings.value.businessHours
+    : contactSettings.value.businessHours
+)
 
 const exploreLinks = computed(() => [
   { label: t.value.nav.home, to: '/' },
   { label: t.value.nav.about, to: '/about' },
+  { label: t.value.nav.community, to: '/community' },
   { label: t.value.nav.products, to: '/products' },
   { label: t.value.nav.order, to: '/order' },
-  { label: t.value.nav.blog, to: '/blog' },
-  { label: t.value.nav.events, to: '/events' },
+  { label: t.value.nav.news, to: '/news' },
   { label: t.value.nav.careers, to: '/careers' },
   { label: t.value.nav.contact, to: '/contact' },
   { label: t.value.nav.admin, to: '/admin' },
@@ -43,9 +58,10 @@ const socialLinks = [
 </script>
 
 <template>
-  <footer class="overflow-hidden bg-[#0d271c] text-[#c8ddc4]">
+  <footer class="relative overflow-hidden bg-[#0d271c] text-[#c8ddc4]">
+    <AmbientPattern />
     <!-- Main Footer Grid: 12-column layout giving maximum expansive width to the Map container -->
-    <div class="mx-auto max-w-7xl px-5 py-14 sm:px-6 sm:py-16 lg:px-10 lg:py-20">
+    <div class="relative mx-auto max-w-7xl px-5 py-14 sm:px-6 sm:py-16 lg:px-10 lg:py-20">
       <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
         <!-- Col 1: Brand & Identity (3 of 12 columns) -->
         <div class="space-y-4 sm:col-span-1 lg:col-span-3">
@@ -76,30 +92,41 @@ const socialLinks = [
           <!-- Direct Contact Strip -->
           <div class="space-y-2 pt-1 text-xs text-[#d8e7d4]">
             <a
-              href="tel:+251914300007"
+              :href="formatTelHref(contactSettings.primaryPhone)"
               class="group flex items-center gap-2.5 transition hover:text-[#c6dfbc]"
             >
               <span class="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-[10px] text-[#81ab71] group-hover:bg-[#81ab71] group-hover:text-[#0d271c] transition">
                 📞
               </span>
-              <span>+251 914 300 007</span>
+              <span>{{ contactSettings.primaryPhone }}</span>
             </a>
 
             <a
-              href="mailto:balezafalcohol@gmail.com"
+              v-if="contactSettings.secondaryPhone"
+              :href="formatTelHref(contactSettings.secondaryPhone)"
+              class="group flex items-center gap-2.5 transition hover:text-[#c6dfbc]"
+            >
+              <span class="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-[10px] text-[#81ab71] group-hover:bg-[#81ab71] group-hover:text-[#0d271c] transition">
+                📞
+              </span>
+              <span>{{ contactSettings.secondaryPhone }}</span>
+            </a>
+
+            <a
+              :href="`mailto:${contactSettings.email}`"
               class="group flex items-center gap-2.5 transition hover:text-[#c6dfbc]"
             >
               <span class="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-[10px] text-[#81ab71] group-hover:bg-[#81ab71] group-hover:text-[#0d271c] transition">
                 ✉
               </span>
-              <span>balezafalcohol@gmail.com</span>
+              <span>{{ contactSettings.email }}</span>
             </a>
 
             <p class="flex items-center gap-2.5 text-xs text-[#a8c0a5]">
               <span class="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-[10px] text-[#81ab71]">
                 📍
               </span>
-              <span>{{ t.topBar.location }}</span>
+              <span>{{ displayAddress }}</span>
             </p>
           </div>
         </div>
@@ -191,7 +218,7 @@ const socialLinks = [
               </div>
 
               <div class="text-[#a8c0a5]">
-                <span>Mon – Sat: 8:30 AM – 6:00 PM</span>
+                <span>{{ displayHours }}</span>
               </div>
             </div>
           </div>
