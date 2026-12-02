@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import AmbientPattern from '~/components/AmbientPattern.vue'
-import { useEvents } from '~/composables/useEvents'
+import { localizeEvent, useEvents } from '~/composables/useEvents'
 import { useLanguage } from '~/composables/useLanguage'
 
 definePageMeta({
   name: 'News',
 })
 
-const { t } = useLanguage()
+const { t, isAmharic } = useLanguage()
 
 usePageSeo({
   title: 'News & Events | Balezaf Alcohol & Liquors',
@@ -21,10 +21,13 @@ interface NewsItem {
   id: string
   kind: 'News' | 'Event'
   category: string
+  categoryAm?: string
   title: string
+  titleAm?: string
   date: string
   image: string
   text: string
+  textAm?: string
   place?: string
   fullContent?: string
 }
@@ -36,81 +39,120 @@ const defaultPosts: NewsItem[] = [
     id: 'default-post-1',
     kind: 'News',
     category: 'MAKING BALEZAF',
+    categoryAm: 'ባለዛፍን ማዘጋጀት',
     title: 'The botanicals that make our gin unmistakably Ethiopian',
+    titleAm: 'ጂናችንን በማይረሳ መልኩ የኢትዮጵያ የሚያደርጉት እጽዋት',
     date: '12 April 2026',
     image: fallbackImage,
     text: 'From bright citrus to fragrant herbs, explore the local ingredients that shape our signature profile.',
+    textAm: 'ከደማቅ ሲትረስ እስከ መዓዛ ያላቸው እጽዋት ድረስ፣ የእኛን ልዩ ጣዕም የሚቀርጹትን የአካባቢ ግብዓቶች ያግኙ።',
   },
   {
     id: 'default-post-2',
     kind: 'News',
     category: 'SERVE NOTES',
+    categoryAm: 'የአቀራረብ ምክሮች',
     title: 'A better highball starts with patience',
+    titleAm: 'የተሻለ ሃይቦል በትዕግስት ይጀምራል',
     date: '28 March 2026',
     image: '',
     text: 'A simple ritual for a fresh, balanced serve that lets every note in the bottle breathe.',
+    textAm: 'በጠርሙሱ ውስጥ ያለው እያንዳንዱ መዓዛ እንዲተነፍስ የሚያደርግ ትኩስና ሚዛናዊ አቀራረብ ለማዘጋጀት ቀላል ስርዓት።',
   },
   {
     id: 'default-post-3',
     kind: 'News',
     category: 'PEOPLE & PLACE',
+    categoryAm: 'ሰዎች እና ቦታ',
     title: 'Inside the new generation of Addis hospitality',
+    titleAm: 'በአዲስ አበባ አዲሱ የእንግዳ ተቀባይነት ትውልድ ውስጥ',
     date: '04 February 2026',
     image: '',
     text: 'The bartenders, chefs, and hosts building a more generous drinks culture in Ethiopia.',
+    textAm: 'በኢትዮጵያ የበለጠ ልግስና ያለው የመጠጥ ባህል የሚገነቡ ባርቴንደሮች፣ ሼፎች እና አስተናጋጆች።',
   },
 ]
 
-function formatDate(isoString: string): string {
+function formatDate(isoString: string, amharic = false): string {
   try {
     const d = new Date(isoString)
-    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })
+    return d.toLocaleDateString(amharic ? 'am-ET' : 'en-GB', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    })
   } catch {
     return isoString
   }
 }
 
-const { data: blogPosts } = await useAsyncData<NewsItem[]>(
+function localizeDefaultPost(post: NewsItem, amharic: boolean): NewsItem {
+  if (!amharic) return post
+  return {
+    ...post,
+    category: post.categoryAm || post.category,
+    title: post.titleAm || post.title,
+    text: post.textAm || post.text,
+  }
+}
+
+const { data: rawBlogPosts } = await useAsyncData<any[]>(
   'news-blog-posts',
   async () => {
     try {
       const res: any = await $fetch('/api/blogs')
       if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
-        return res.data.map((p: any) => ({
-          id: p.id,
-          kind: 'News' as const,
-          category: p.category || 'MAKING BALEZAF',
-          title: p.title,
-          date: formatDate(p.createdAt),
-          image: p.imageUrl || '',
-          text: p.excerpt || `${p.content?.slice(0, 140) || ''}...`,
-          fullContent: p.content,
-        }))
+        return res.data
       }
     } catch (err) {
       console.warn('Could not fetch posts from API:', err)
     }
-    return defaultPosts
+    return []
   },
-  { default: () => defaultPosts, server: true }
+  { default: () => [], server: true }
 )
+
+const posts = computed<NewsItem[]>(() => {
+  const raw = rawBlogPosts.value || []
+  const amharic = isAmharic.value
+
+  if (!raw.length) {
+    return defaultPosts.map((post) => localizeDefaultPost(post, amharic))
+  }
+
+  return raw.map((p: any) => {
+    const content = (amharic && p.contentAm) || p.content || ''
+    return {
+      id: p.id,
+      kind: 'News' as const,
+      category: (amharic && p.categoryAm) || p.category || 'MAKING BALEZAF',
+      title: (amharic && p.titleAm) || p.title,
+      date: formatDate(p.createdAt, amharic),
+      image: p.imageUrl || '',
+      text: (amharic && p.excerptAm) || p.excerpt || `${content.slice(0, 140)}...`,
+      fullContent: content,
+    }
+  })
+})
 
 const { events: eventRecords, loading: eventsLoading } = useEvents()
 
-const posts = computed(() => blogPosts.value || defaultPosts)
 const publishedEvents = computed<NewsItem[]>(() =>
   (eventRecords.value || [])
     .filter((event) => event.status !== 'Draft')
-    .map((event) => ({
-      id: event.id,
-      kind: 'Event' as const,
-      category: event.category || 'UPCOMING EVENT',
-      title: event.title,
-      date: event.date,
-      image: event.image || '',
-      place: event.place,
-      text: event.text,
-    }))
+    .map((event) => {
+      const localized = localizeEvent(event, isAmharic.value)
+      return {
+        id: localized.id,
+        kind: 'Event' as const,
+        category: localized.category || 'UPCOMING EVENT',
+        title: localized.title,
+        date: localized.date,
+        image: localized.image || '',
+        place: localized.place,
+        text: localized.text,
+      }
+    })
 )
 
 const activeFilter = ref<'all' | 'news' | 'events'>('all')
@@ -164,6 +206,7 @@ useHead({
   ],
 })
 </script>
+
 
 <template>
   <div class="min-h-screen bg-[#fffdf9] text-[#173b2b]">
@@ -237,7 +280,7 @@ useHead({
             >
               <div class="flex items-center gap-2">
                 <span class="rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold uppercase tracking-[.18em] text-[#173b2b]">
-                  {{ item.kind }}
+                  {{ item.kind === 'Event' ? t.news.kindEvent : t.news.kindNews }}
                 </span>
                 <span class="rounded-full bg-[#173b2b]/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[.14em] text-[#c6dfbc] backdrop-blur-xs">
                   {{ item.category }}
@@ -313,7 +356,7 @@ useHead({
         <button
           class="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-[#e8f0e4] text-xl text-[#173b2b]"
           type="button"
-          aria-label="Close story"
+          :aria-label="t.news.closeStory"
           @click="closeItem"
         >
           ×
@@ -327,7 +370,7 @@ useHead({
         <div class="p-7 sm:p-10">
           <div class="flex flex-wrap items-center gap-3 pr-12">
             <span class="rounded-full bg-[#dcebd7] px-3 py-1 text-[10px] font-bold uppercase tracking-[.18em] text-[#35653c]">
-              {{ selectedItem.kind }}
+              {{ selectedItem.kind === 'Event' ? t.news.kindEvent : t.news.kindNews }}
             </span>
             <span class="eyebrow">{{ selectedItem.category }}</span>
           </div>
@@ -341,7 +384,7 @@ useHead({
           <div class="mt-8 space-y-5 text-lg leading-8 text-[#496a51]">
             <p v-if="selectedItem.fullContent" class="whitespace-pre-line">{{ selectedItem.fullContent }}</p>
             <p v-else>{{ selectedItem.text }}</p>
-            <p>At Balezaf, every bottle begins with a deep respect for place. We work with bright local botanicals, careful craft, and the people who make Ethiopia’s drinks culture so full of character.</p>
+            <p>{{ t.news.articleNote }}</p>
           </div>
           <div v-if="selectedItem.kind === 'Event'" class="mt-8">
             <NuxtLink

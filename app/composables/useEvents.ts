@@ -4,13 +4,32 @@ import defaultEventsData from '~/data/events.json'
 export interface EventItem {
   id: string
   title: string
+  titleAm?: string
   date: string
+  dateAm?: string
   place: string
+  placeAm?: string
   category: string
+  categoryAm?: string
   text: string
+  textAm?: string
   image?: string | null
   status: string
   sortOrder?: number
+}
+
+/** Applies Amharic event fields with an English fallback. */
+export function localizeEvent(event: EventItem, isAmharic: boolean): EventItem {
+  if (!isAmharic) return event
+  const pick = (am: string | undefined, en: string) => (am && am.trim() ? am : en)
+  return {
+    ...event,
+    title: pick(event.titleAm, event.title),
+    date: pick(event.dateAm, event.date),
+    place: pick(event.placeAm, event.place),
+    category: pick(event.categoryAm, event.category),
+    text: pick(event.textAm, event.text),
+  }
 }
 
 const defaultEvents = defaultEventsData as EventItem[]

@@ -59,10 +59,14 @@ model User {
 model BlogPost {
   id          String   @id @default(cuid())
   title       String
+  titleAm     String   @default("")
   slug        String   @unique
   category    String   @default("MAKING BALEZAF")
+  categoryAm  String   @default("")
   excerpt     String?
+  excerptAm   String?
   content     String   @db.Text
+  contentAm   String?  @db.Text
   imageUrl    String?
   isPublished Boolean  @default(true)
   authorId    String?
@@ -135,19 +139,29 @@ model UploadedFile {
 model Product {
   id            String   @id @default(cuid())
   name          String
+  nameAm        String   @default("")
   category      String
+  categoryAm    String   @default("")
   volume        String   @default("750ml")
+  volumeAm      String   @default("")
   abv           String   @default("40% Vol.")
+  abvAm         String   @default("")
   tagline       String   @default("")
+  taglineAm     String   @default("")
   note          String   @default("")
+  noteAm        String   @default("")
   imageKey      String   @default("gin")
   imageUrl      String?  @db.Text
   color         String   @default("#52965b")
   glowColor     String   @default("rgba(82, 150, 91, 0.45)")
   aroma         String   @default("")
+  aromaAm       String   @default("")
   palate        String   @default("")
+  palateAm      String   @default("")
   finish        String   @default("")
+  finishAm      String   @default("")
   serving       String   @default("")
+  servingAm     String   @default("")
   isTopFlagship Boolean  @default(false)
   sortOrder     Int      @default(0)
   createdAt     DateTime @default(now())
@@ -159,10 +173,15 @@ model Product {
 model Event {
   id        String   @id @default(cuid())
   title     String
+  titleAm   String   @default("")
   date      String
+  dateAm    String   @default("")
   place     String
+  placeAm   String   @default("")
   category  String   @default("UPCOMING EVENT")
+  categoryAm String  @default("")
   text      String   @db.Text
+  textAm    String   @default("")
   image     String?  @db.Text
   status    String   @default("Published")
   sortOrder Int      @default(0)

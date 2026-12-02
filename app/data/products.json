@@ -14,7 +14,17 @@
     "palate": "Zesty citrus entry, herbal pine richness, and delicate botanical warmth.",
     "finish": "Crisp, lingering dry finish with subtle lime and cardamom blossoms.",
     "serving": "Serve over clear ice with premium tonic water and fresh mint or lime wheel.",
-    "isTopFlagship": true
+    "isTopFlagship": true,
+    "nameAm": "ባለዛፍ ደረቅ ጂን",
+    "categoryAm": "ልዩ የለንደን ደረቅ",
+    "volumeAm": "750ml",
+    "abvAm": "40% Vol.",
+    "taglineAm": "ደማቅ የጁኒፐር እጽዋት ከንጹህ የከፍተኛው ሲትረስ እና አንጀሊካ ሥር ጋር።",
+    "noteAm": "ንጹህ የእጽዋት መንፈስ ከደማቅ የከፍተኛው ሲትረስ፣ የዱር ጁኒፐር እና አንጀሊካ ሥር ጋር።",
+    "aromaAm": "የዱር የከፍተኛው ጁኒፐር፣ ትኩስ የሎሚ ቅርፊት፣ የተፈጨ ኮሪያንደር፣ መዓዛ ያለው አንጀሊካ።",
+    "palateAm": "የሲትረስ ጣዕም መግቢያ፣ የዕፅዋት ፓይን ሀብት፣ እና ረቂቅ የእጽዋት ሙቀት።",
+    "finishAm": "ንጹህ፣ የሚቆይ ደረቅ መጨረሻ ከሎሚ እና ካርዳሞም አበቦች ጋር።",
+    "servingAm": "በንጹህ በረዶ ላይ ከፕሪሚየም ቶኒክ ውሃ እና ትኩስ ከረንፍያ ወይም የሎሚ ቁራጭ ጋር ያቅርቡ።"
   },
   {
     "id": "vodka",
@@ -31,7 +41,17 @@
     "palate": "Ultra-silky and velvety mouthfeel with a gentle sweetness of highland grain.",
     "finish": "Exceptionally smooth with clean gentle warmth and zero harsh edge.",
     "serving": "Best ice-cold from the freezer, shaken into a classic Martini or fresh cocktail.",
-    "isTopFlagship": true
+    "isTopFlagship": true,
+    "nameAm": "ባለዛፍ ፕሪሚየም ቮድካ",
+    "categoryAm": "በሶስት እጥፍ የተጣራ ቮድካ",
+    "volumeAm": "750ml",
+    "abvAm": "40% Vol.",
+    "taglineAm": "ንጹህ የተራራ ውሃ እና የተመረጠ እህል ለስላሳ ለሆነ ለስላሳነት የተጣራ።",
+    "noteAm": "ለስላሳ፣ እንደ ክሪስታል ንጹህ የእህል መንፈስ በንጹህ የተራራ ውሃ የተሰራ።",
+    "aromaAm": "ገለልተኛ የማዕድን ንጽህና፣ ቀላል የተጠበሰ እህል፣ ንጹህ የተራራ ምንጭ ውሃ።",
+    "palateAm": "እጅግ ለስላሳ እና ለስላሳ የአፍ ስሜት ከከፍተኛው እህል ለስላሳ ጣፋጭነት ጋር።",
+    "finishAm": "እጅግ ለስላሳ ከንጹህ ለስላሳ ሙቀት እና ያለ ምንም ጠንካራ ጠርዝ።",
+    "servingAm": "ከበረዶ ማቀዝቀዣ በጣም ቀዝቃዛ ሆኖ፣ በክላሲክ ማርቲኒ ወይም በትኩስ ኮክቴል ውስጥ ይቀላቀሉ።"
   },
   {
     "id": "uozo",
@@ -48,7 +68,17 @@
     "palate": "Intensely aromatic, velvety aniseed richness with a natural cooling sensation.",
     "finish": "Long, warming, licorice finish that louches into a milky white cloud when water is added.",
     "serving": "Traditional mezze style: poured over 2 ice cubes with a splash of cold mountain water.",
-    "isTopFlagship": false
+    "isTopFlagship": false,
+    "nameAm": "ባለዛፍ ኡዞ",
+    "categoryAm": "ባህላዊ የአኒስ መንፈስ",
+    "volumeAm": "750ml",
+    "abvAm": "41% Vol.",
+    "taglineAm": "ትክክለኛ የሜዲትራኒያን ዘይቤ የአኒስ መንፈስ ከሚያብረቀርቅ ደመናማ አበባ ጋር።",
+    "noteAm": "ክላሲክ የሜዲትራኒያን ዘይቤ የኮከብ አኒስ መንፈስ ከትክክለኛ ወተታማ ነጭ ደመና ጋር።",
+    "aromaAm": "ጠንካራ መዓዛ ያለው የኮከብ አኒስ፣ ጣፋጭ ፌነል፣ ረቂቅ የሊኮሪስ ሥር።",
+    "palateAm": "በጣም መዓዛ ያለው፣ ለስላሳ የአኒስ ሀብት ከተፈጥሮ ማቀዝቀዣ ስሜት ጋር።",
+    "finishAm": "ረጅም፣ ሙቀት ያለው የሊኮሪስ መጨረሻ ውሃ ሲጨመር ወተታማ ነጭ ደመና ይሆናል።",
+    "servingAm": "ባህላዊ የመዘ ዘይቤ፡ በ2 የበረዶ ኩቦች ላይ እና ትንሽ ቀዝቃዛ የተራራ ውሃ ጨምሮ ያፈሱ።"
   },
   {
     "id": "zebib",
@@ -65,7 +95,17 @@
     "palate": "Full-bodied spiced aniseed warmth with rich botanical depth.",
     "finish": "Long, aromatic licorice finish traditionally enjoyed during holidays and toasts.",
     "serving": "Enjoy neat alongside Ethiopian festive dining or poured over ice cubes with water.",
-    "isTopFlagship": true
+    "isTopFlagship": true,
+    "nameAm": "ባለዛፍ ዘቢብ",
+    "categoryAm": "ቅርስ ደረቅ አኒስ",
+    "volumeAm": "750ml",
+    "abvAm": "43% Vol.",
+    "taglineAm": "የኢትዮጵያ ተወዳጅ አፕሪቲፍ ከፀሐይ ከተደረቀ የወይን አልኮል እና እጽዋት ጋር የተጣራ።",
+    "noteAm": "የኢትዮጵያ ተወዳጅ የበዓል አፕሪቲፍ ከፀሐይ ከተደረቀ የወይን መንፈስ እና አኒስ ጋር የተጣራ።",
+    "aromaAm": "የፀሐይ የደረቀ የወይን ዲስቲሌት፣ ጠንካራ የኮከብ አኒስ፣ ሙቀት ያለው የዕፅዋት ስብስብ።",
+    "palateAm": "ሙሉ ሰውነት ያለው ቅመም ያለው የአኒስ ሙቀት ከበለጸገ የእጽዋት ጥልቀት ጋር።",
+    "finishAm": "ረጅም፣ መዓዛ ያለው የሊኮሪስ መጨረሻ በበዓላት እና በጤና መጠጣት የሚደሰት።",
+    "servingAm": "ከኢትዮጵያ የበዓል ምግብ ጋር ንጹህ አድርገው ይደሰቱ ወይም በበረዶ ኩቦች ላይ ውሃ ጨምረው ያፈሱ።"
   },
   {
     "id": "cognac",
@@ -82,7 +122,17 @@
     "palate": "Rich honeyed texture, stewed stone fruits, cinnamon spice, and nutty tannins.",
     "finish": "Mellow, lingering warmth with notes of toasted brioche and dark cocoa.",
     "serving": "In a warm snifter glass, sipped slowly after dinner or with espresso.",
-    "isTopFlagship": false
+    "isTopFlagship": false,
+    "nameAm": "ባለዛፍ ምርጥ ብራንዲ",
+    "categoryAm": "በኦክ የበሰለ ብራንዲ",
+    "volumeAm": "750ml",
+    "abvAm": "40% Vol.",
+    "taglineAm": "ለጥልቅ የአምበር ውስብስብነት በተጠበሰ የኦክ በርሜል ውስጥ በትዕግስት የበሰለ።",
+    "noteAm": "በፈረንሳይ የኦክ በርሜል ውስጥ በትዕግስት የበሰለ ከበለጸገ የደረቅ ፍራፍሬ፣ ቫኒላ እና ቅመም ጋር።",
+    "aromaAm": "ሙቀት ያለው የተጠበሰ ኦክ፣ የደረቁ በለስ፣ ወርቃማ ዘቢብ፣ ጥቁር ካራሜል፣ የቫኒላ ባቄላ።",
+    "palateAm": "በለጸገ የማር ሸካራነት፣ የበሰለ የፍራፍሬ ጣዕም፣ የቀረፋ ቅመም፣ እና የፍሬ ታኒን።",
+    "finishAm": "ለስላሳ፣ የሚቆይ ሙቀት ከተጠበሰ ብሪዮሽ እና ጥቁር ኮኮዋ ጋር።",
+    "servingAm": "በሙቀት ስኒፍተር ብርጭቆ ውስጥ፣ ከእራት በኋላ ወይም ከኤስፕሬሶ ጋር ቀስ ብለው ይጠጡ።"
   },
   {
     "id": "coffee",
@@ -99,7 +149,17 @@
     "palate": "Rich espresso crema, velvety Madagascar vanilla, dark chocolate syrup.",
     "finish": "Sweet, balanced, robust roasted coffee finish without cloying heaviness.",
     "serving": "Chilled over ice, poured over vanilla ice cream (Affogato), or in an Espresso Martini.",
-    "isTopFlagship": false
+    "isTopFlagship": false,
+    "nameAm": "ባለዛፍ የቡና ሊኬር",
+    "categoryAm": "የአረቢካ ቡና ሊኬር",
+    "volumeAm": "750ml",
+    "abvAm": "24% Vol.",
+    "taglineAm": "ከተጠበሰ የኢትዮጵያ ከፍተኛው አረቢካ ባቄላ እና ከጥሬ የሸንኮራ አገዳ ሲሮፕ ጋር የተዘጋጀ።",
+    "noteAm": "ከአንድ አካባቢ የተጠበሰ የኢትዮጵያ ከፍተኛው አረቢካ ባቄላ ከጥሬ የሸንኮራ አገዳ ሲሮፕ ጋር።",
+    "aromaAm": "አዲስ የተጠበሰ የኢትዮጵያ ከፍተኛው አረቢካ ባቄላ፣ ጥቁር የኮኮዋ ቁራጭ፣ ቡናማ ስኳር።",
+    "palateAm": "በለጸገ የኤስፕሬሶ ክሬማ፣ ለስላሳ የማዳጋስካር ቫኒላ፣ ጥቁር የቸኮሌት ሲሮፕ።",
+    "finishAm": "ጣፋጭ፣ ሚዛናዊ፣ ጠንካራ የተጠበሰ ቡና መጨረሻ ያለ ከመጠን በላይ ከባድነት።",
+    "servingAm": "በበረዶ ላይ ቀዝቅዞ፣ በቫኒላ አይስክሬም ላይ ፈሶ (አፎጋቶ)፣ ወይም በኤስፕሬሶ ማርቲኒ ውስጥ።"
   },
   {
     "id": "ananas",
@@ -116,7 +176,17 @@
     "palate": "Juicy, sweet and tangy pineapple pulp with crisp citrus balance.",
     "finish": "Refreshing, vibrant tropical sweetness that lingers clean.",
     "serving": "Shaken over crushed ice with soda water, or blended into tropical spritzes.",
-    "isTopFlagship": false
+    "isTopFlagship": false,
+    "nameAm": "ባለዛፍ አናናስ ሊኬር",
+    "categoryAm": "የትሮፒካል አናናስ ሊኬር",
+    "volumeAm": "750ml",
+    "abvAm": "24% Vol.",
+    "taglineAm": "በፀሐይ የበሰለ የትሮፒካል አናናስ ለተፈጥሮ ወርቃማ ጣፋጭነት የተዘጋጀ።",
+    "noteAm": "በፀሐይ የተበራከተ የትሮፒካል አናናስ መንፈስ ከደማቅ ተፈጥሯዊ ጣፋጭነት እና የፍራፍሬ መዓዛ ጋር።",
+    "aromaAm": "የበሰለ የትሮፒካል አናናስ፣ የተጠበሰ የሲትረስ ቅርፊት፣ በማር የተለወሰ ወርቃማ ፍሬ።",
+    "palateAm": "ጭማቂ፣ ጣፋጭ እና አስደሳች የአናናስ ስጋ ከንጹህ የሲትረስ ሚዛን ጋር።",
+    "finishAm": "አድስ የሚያደርግ፣ ደማቅ የትሮፒካል ጣፋጭነት በንጽህና የሚቆይ።",
+    "servingAm": "በተፈጨ በረዶ ላይ ከሶዳ ውሃ ጋር በመንቀጥጥ ያዘጋጁ፣ ወይም በትሮፒካል ስፕሪትዝ ውስጥ ይቀላቅሉ።"
   },
   {
     "id": "apple",
@@ -133,7 +203,17 @@
     "palate": "Crisp acidity upfront, sweet golden delicious apple nectar, delicate honey.",
     "finish": "Tart and refreshing apple peel finish with sparkling clarity.",
     "serving": "Served chilled with sparkling cider or dry prosecco as an aperitif.",
-    "isTopFlagship": false
+    "isTopFlagship": false,
+    "nameAm": "ባለዛፍ አፕል ሊኬር",
+    "categoryAm": "የአትክልት አፕል ሊኬር",
+    "volumeAm": "750ml",
+    "abvAm": "24% Vol.",
+    "taglineAm": "ንጹህ የከፍተኛው አትክልት አፕል ለአድስ ተፈጥሯዊ ጣዕም ተጭኖ የተዘጋጀ።",
+    "noteAm": "ንጹህ የከፍተኛው አፕል ለአድስ ተፈጥሯዊ የፍራፍሬ ጣዕም ተጭኖ የተዘጋጀ።",
+    "aromaAm": "አዲስ የተቀመሰ ንጹህ አረንጓዴ አፕል፣ የአፕል አበባ፣ ቅመም ያለው የሲደር መረቅ።",
+    "palateAm": "ንጹህ አሲዳማነት መጀመሪያ፣ ጣፋጭ ወርቃማ የአፕል መረቅ፣ ረቂቅ ማር።",
+    "finishAm": "አሲዳማ እና አድስ የሚያደርግ የአፕል ቅርፊት መጨረሻ በንጹህ ግልጽነት።",
+    "servingAm": "ቀዝቅዞ ከአንጸባራቂ ሲደር ወይም ከደረቅ ፕሮሴኮ ጋር እንደ አፕሪቲፍ ያቅርቡ።"
   },
   {
     "id": "lime",
@@ -150,7 +230,17 @@
     "palate": "Crisp, mouth-watering lime acidity balanced with sweet spirit warmth.",
     "finish": "Invigorating, zesty, clean citrus finish.",
     "serving": "Poured over crushed ice with ginger ale, or as a vibrant margarita twist.",
-    "isTopFlagship": false
+    "isTopFlagship": false,
+    "nameAm": "ባለዛፍ የሎሚ መንፈስ",
+    "categoryAm": "የከፍተኛው ሎሚ መንፈስ",
+    "volumeAm": "750ml",
+    "abvAm": "28% Vol.",
+    "taglineAm": "በቀዝቃዛ የተጨመቁ የሲትረስ ዘይቶች ከሚያነቃቃ ደማቅ መዓዛ ጋር።",
+    "noteAm": "በቀዝቃዛ የተጨመቁ የሲትረስ ዘይቶች እና አድስ የሚያደርግ የሌሞንግራስ መዓዛ በንጹህ ጣዕም።",
+    "aromaAm": "በቀዝቃዛ የተጨመቀ የኪሊሜ ቅርፊት፣ መዓዛ ያለው የካፊር ሎሚ ቅጠል፣ ሌሞንግራስ።",
+    "palateAm": "ንጹህ፣ የሚያረካ የሎሚ አሲዳማነት ከመንፈስ ሙቀት ጋር የተመጣጠነ።",
+    "finishAm": "አነቃቂ፣ ደማቅ፣ ንጹህ የሲትረስ መጨረሻ።",
+    "servingAm": "በተፈጨ በረዶ ላይ ከዝንጅብል አሌ ጋር ያፈሱ፣ ወይም እንደ ደማቅ የማርጋሪታ ልዩነት።"
   },
   {
     "id": "aprative",
@@ -167,6 +257,16 @@
     "palate": "Initial sweet citrus entry transitioning into a balanced, complex botanical bitterness.",
     "finish": "Crisp, stimulating digestive finish that prepares the palate for dining.",
     "serving": "Built in a wine glass with ice, 3 parts club soda, and an orange wheel.",
-    "isTopFlagship": false
+    "isTopFlagship": false,
+    "nameAm": "ባለዛፍ አፕሪቲፍ",
+    "categoryAm": "የእጽዋት አፕሪቲቮ",
+    "volumeAm": "750ml",
+    "abvAm": "20% Vol.",
+    "taglineAm": "የጀንቲያን ሥር፣ መራራ ብርቱካን እና የአልፓይን እጽዋት ስምምነት።",
+    "noteAm": "የጀንቲያን ሥር፣ መራራ የብርቱካን ቅርፊት እና የከፍተኛው እጽዋት ስምምነት።",
+    "aromaAm": "መራራ የብርቱካን ቅርፊት፣ የጀንቲያን ሥር፣ የአልፓይን እጽዋት፣ የዱር ሩባርብ።",
+    "palateAm": "መጀመሪያ ጣፋጭ የሲትረስ ጣዕም ወደ ሚዛናዊ፣ ውስብስብ የእጽዋት መራራነት የሚሸጋገር።",
+    "finishAm": "ንጹህ፣ የሚያነቃቃ የምግብ መፈጨት መጨረሻ ለምግብ አፍን የሚያዘጋጅ።",
+    "servingAm": "በወይን ብርጭቆ ውስጥ ከበረዶ፣ 3 ክፍል ክለብ ሶዳ እና የብርቱካን ቁራጭ ጋር ያዘጋጁ።"
   }
 ]

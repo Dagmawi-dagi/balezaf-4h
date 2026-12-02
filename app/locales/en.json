@@ -34,7 +34,26 @@
     "emptyEvents": "New events are being planned.",
     "hostEyebrow": "Host with us",
     "hostTitle": "Planning a tasting, launch, or cultural evening? Let's make it memorable.",
-    "hostCta": "Talk to our team"
+    "hostCta": "Talk to our team",
+    "kindNews": "News",
+    "kindEvent": "Event",
+    "articleNote": "At Balezaf, every bottle begins with a deep respect for place. We work with bright local botanicals, careful craft, and the people who make Ethiopia’s drinks culture so full of character.",
+    "closeStory": "Close story"
+  },
+  "productsPage": {
+    "eyebrow": "Our portfolio",
+    "title": "Spirits with a sense of place.",
+    "desc": "From crisp London dry gin to rich aged brandy and fruit liqueurs, every bottle is crafted for generous pours and memorable Ethiopian gatherings. Click any bottle for tasting profiles.",
+    "viewSpecs": "View tasting specs",
+    "order": "Order",
+    "modalDistilledIn": "Distilled in Addis Ababa · Ethiopia",
+    "modalNose": "Nose",
+    "modalPalate": "Palate",
+    "modalFinish": "Finish",
+    "modalServe": "Serve",
+    "modalOrder": "Order This Bottle",
+    "modalWholesale": "Wholesale Enquiry",
+    "modalClose": "Close details"
   },
   "events": {
     "eyebrow": "Gather with us",

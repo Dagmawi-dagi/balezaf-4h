@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, watch } from 'vue'
+import { useLanguage } from '~/composables/useLanguage'
+
+const { t } = useLanguage()
 
 export interface ProductDetail {
   name: string
@@ -105,7 +108,7 @@ onBeforeUnmount(() => {
             <button
               type="button"
               class="absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-black/10 bg-white/80 text-[#173b2b] backdrop-blur-md transition-all hover:scale-105 hover:bg-white hover:text-black active:scale-95"
-              aria-label="Close details"
+              :aria-label="t.productsPage.modalClose"
               @click="close"
             >
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -149,7 +152,7 @@ onBeforeUnmount(() => {
               <div
                 class="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/10 px-3 py-0.5 text-[10px] font-semibold tracking-wider text-[#d8e7d4] backdrop-blur-md"
               >
-                Distilled in Addis Ababa · Ethiopia
+                {{ t.productsPage.modalDistilledIn }}
               </div>
             </div>
 
@@ -180,22 +183,22 @@ onBeforeUnmount(() => {
                 <!-- Detailed Tasting Profile Specs -->
                 <div class="mt-5 space-y-3 rounded-2xl border border-[#e4ede1] bg-[#f9fbf7] p-4 text-xs">
                   <div v-if="product.aroma" class="grid grid-cols-[70px_1fr] gap-2">
-                    <span class="font-semibold uppercase tracking-wider text-[#66816b]">Nose</span>
+                    <span class="font-semibold uppercase tracking-wider text-[#66816b]">{{ t.productsPage.modalNose }}</span>
                     <span class="text-[#20402e]">{{ product.aroma }}</span>
                   </div>
 
                   <div v-if="product.palate" class="grid grid-cols-[70px_1fr] gap-2">
-                    <span class="font-semibold uppercase tracking-wider text-[#66816b]">Palate</span>
+                    <span class="font-semibold uppercase tracking-wider text-[#66816b]">{{ t.productsPage.modalPalate }}</span>
                     <span class="text-[#20402e]">{{ product.palate }}</span>
                   </div>
 
                   <div v-if="product.finish" class="grid grid-cols-[70px_1fr] gap-2">
-                    <span class="font-semibold uppercase tracking-wider text-[#66816b]">Finish</span>
+                    <span class="font-semibold uppercase tracking-wider text-[#66816b]">{{ t.productsPage.modalFinish }}</span>
                     <span class="text-[#20402e]">{{ product.finish }}</span>
                   </div>
 
                   <div v-if="product.serving" class="grid grid-cols-[70px_1fr] gap-2 border-t border-[#e4ede1] pt-2.5">
-                    <span class="font-semibold uppercase tracking-wider text-[#66816b]">Serve</span>
+                    <span class="font-semibold uppercase tracking-wider text-[#66816b]">{{ t.productsPage.modalServe }}</span>
                     <span class="text-[#20402e]">{{ product.serving }}</span>
                   </div>
                 </div>
@@ -208,7 +211,7 @@ onBeforeUnmount(() => {
                   class="flex-1 rounded-full bg-[#173b2b] px-6 py-3 text-center text-xs font-semibold text-white shadow-md transition-all hover:bg-[#35653c] hover:shadow-lg active:scale-95"
                   @click="close"
                 >
-                  Order This Bottle <span aria-hidden="true">↗</span>
+                  {{ t.productsPage.modalOrder }} <span aria-hidden="true">↗</span>
                 </NuxtLink>
 
                 <NuxtLink
@@ -216,7 +219,7 @@ onBeforeUnmount(() => {
                   class="rounded-full border border-[#dce8d7] bg-white px-5 py-3 text-center text-xs font-semibold text-[#173b2b] transition-all hover:bg-[#edf5e9]"
                   @click="close"
                 >
-                  Wholesale Enquiry
+                  {{ t.productsPage.modalWholesale }}
                 </NuxtLink>
               </div>
             </div>

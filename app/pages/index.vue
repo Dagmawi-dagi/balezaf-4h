@@ -4,12 +4,15 @@ import AmbientPattern from '~/components/AmbientPattern.vue'
 import HeroBottleArc from '~/components/HeroBottleArc.vue'
 import ProductDetailModal, { type ProductDetail } from '~/components/ProductDetailModal.vue'
 import { useLanguage } from '~/composables/useLanguage'
-import { useProducts, resolveBottleImage } from '~/composables/useProducts'
+import { localizeProduct, resolveBottleImage, useProducts } from '~/composables/useProducts'
 import { formatTelHref, useSiteSettings } from '~/composables/useSiteSettings'
 import { useTestimonials } from '~/composables/useTestimonials'
 
 const { t, isAmharic } = useLanguage()
-const { topProducts } = useProducts()
+const { topProducts: rawTopProducts } = useProducts()
+const topProducts = computed(() =>
+  rawTopProducts.value.map((product) => localizeProduct(product, isAmharic.value))
+)
 const { customerTestimonials: rawTestimonials } = useTestimonials()
 const { contactSettings } = useSiteSettings()
 

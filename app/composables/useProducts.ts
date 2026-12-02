@@ -15,22 +15,54 @@ import zebibImg from '~/assets/zebib.webp'
 export interface ProductItem {
   id: string
   name: string
+  nameAm?: string
   category: string
+  categoryAm?: string
   volume: string
+  volumeAm?: string
   abv: string
+  abvAm?: string
   tagline: string
+  taglineAm?: string
   note: string
+  noteAm?: string
   imageKey: string
   imageUrl?: string | null
   color: string
   glowColor: string
   aroma: string
+  aromaAm?: string
   palate: string
+  palateAm?: string
   finish: string
+  finishAm?: string
   serving: string
+  servingAm?: string
   isTopFlagship: boolean
   sortOrder?: number
   badge?: string
+}
+
+/**
+ * Returns a copy of the product with the Amharic fields applied when available.
+ * English is used as a fallback so incomplete translations never break a page.
+ */
+export function localizeProduct(product: ProductItem, isAmharic: boolean): ProductItem {
+  if (!isAmharic) return product
+  const pick = (am: string | undefined, en: string) => (am && am.trim() ? am : en)
+  return {
+    ...product,
+    name: pick(product.nameAm, product.name),
+    category: pick(product.categoryAm, product.category),
+    volume: pick(product.volumeAm, product.volume),
+    abv: pick(product.abvAm, product.abv),
+    tagline: pick(product.taglineAm, product.tagline),
+    note: pick(product.noteAm, product.note),
+    aroma: pick(product.aromaAm, product.aroma),
+    palate: pick(product.palateAm, product.palate),
+    finish: pick(product.finishAm, product.finish),
+    serving: pick(product.servingAm, product.serving),
+  }
 }
 
 const defaultProducts = defaultProductsData as ProductItem[]

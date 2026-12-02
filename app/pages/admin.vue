@@ -209,18 +209,28 @@ const isNewProduct = ref(false)
 const productForm = reactive<ProductItem>({
   id: '',
   name: '',
+  nameAm: '',
   category: '',
+  categoryAm: '',
   volume: '750ml',
+  volumeAm: '',
   abv: '40% Vol.',
+  abvAm: '',
   tagline: '',
+  taglineAm: '',
   note: '',
+  noteAm: '',
   imageKey: 'gin',
   color: '#52965b',
   glowColor: 'rgba(82, 150, 91, 0.45)',
   aroma: '',
+  aromaAm: '',
   palate: '',
+  palateAm: '',
   finish: '',
+  finishAm: '',
   serving: '',
+  servingAm: '',
   isTopFlagship: false,
 })
 
@@ -230,18 +240,28 @@ function openProductEditModal(prod: any) {
   Object.assign(productForm, {
     id: prod.id,
     name: prod.name,
+    nameAm: prod.nameAm || '',
     category: prod.category,
+    categoryAm: prod.categoryAm || '',
     volume: prod.volume || '750ml',
+    volumeAm: prod.volumeAm || '',
     abv: prod.abv || '40% Vol.',
+    abvAm: prod.abvAm || '',
     tagline: prod.tagline || '',
+    taglineAm: prod.taglineAm || '',
     note: prod.note || '',
+    noteAm: prod.noteAm || '',
     imageKey: prod.imageKey || 'gin',
     color: prod.color || '#52965b',
     glowColor: prod.glowColor || 'rgba(82, 150, 91, 0.45)',
     aroma: prod.aroma || '',
+    aromaAm: prod.aromaAm || '',
     palate: prod.palate || '',
+    palateAm: prod.palateAm || '',
     finish: prod.finish || '',
+    finishAm: prod.finishAm || '',
     serving: prod.serving || '',
+    servingAm: prod.servingAm || '',
     isTopFlagship: !!prod.isTopFlagship,
   })
   isProductModalOpen.value = true
@@ -254,18 +274,28 @@ function openProductAddModal() {
   Object.assign(productForm, {
     id: newId,
     name: '',
+    nameAm: '',
     category: 'Craft Spirit',
+    categoryAm: '',
     volume: '750ml',
+    volumeAm: '',
     abv: '40% Vol.',
+    abvAm: '',
     tagline: 'Handcrafted with traditional botanicals and mountain spring water.',
+    taglineAm: '',
     note: '',
+    noteAm: '',
     imageKey: 'gin',
     color: '#52965b',
     glowColor: 'rgba(82, 150, 91, 0.45)',
     aroma: '',
+    aromaAm: '',
     palate: '',
+    palateAm: '',
     finish: '',
+    finishAm: '',
     serving: 'Serve chilled over ice.',
+    servingAm: '',
     isTopFlagship: false,
   })
   isProductModalOpen.value = true
@@ -289,16 +319,26 @@ async function saveProductChanges() {
 
 const productFormValues = computed(() => ({
   name: productForm.name || '',
+  nameAm: productForm.nameAm || '',
   category: productForm.category || '',
+  categoryAm: productForm.categoryAm || '',
   abv: productForm.abv || '40% Vol.',
+  abvAm: productForm.abvAm || '',
   volume: productForm.volume || '750ml',
+  volumeAm: productForm.volumeAm || '',
   imageKey: productForm.imageKey || 'gin',
   tagline: productForm.tagline || '',
+  taglineAm: productForm.taglineAm || '',
   note: productForm.note || '',
+  noteAm: productForm.noteAm || '',
   aroma: productForm.aroma || '',
+  aromaAm: productForm.aromaAm || '',
   palate: productForm.palate || '',
+  palateAm: productForm.palateAm || '',
   finish: productForm.finish || '',
+  finishAm: productForm.finishAm || '',
   serving: productForm.serving || 'Serve chilled over ice.',
+  servingAm: productForm.servingAm || '',
   isTopFlagship: !!productForm.isTopFlagship,
 }))
 
@@ -307,16 +347,26 @@ async function saveProductChangesVueform(FD: any, form$: any) {
   const payload = {
     ...productForm,
     name: d.name,
+    nameAm: d.nameAm || '',
     category: d.category,
+    categoryAm: d.categoryAm || '',
     abv: d.abv,
+    abvAm: d.abvAm || '',
     volume: d.volume,
+    volumeAm: d.volumeAm || '',
     imageKey: d.imageKey,
     tagline: d.tagline || productForm.tagline || '',
+    taglineAm: d.taglineAm || '',
     note: d.note,
+    noteAm: d.noteAm || '',
     aroma: d.aroma,
+    aromaAm: d.aromaAm || '',
     palate: d.palate,
+    palateAm: d.palateAm || '',
     finish: d.finish,
+    finishAm: d.finishAm || '',
     serving: d.serving,
+    servingAm: d.servingAm || '',
     isTopFlagship: !!d.isTopFlagship,
   }
 
@@ -376,10 +426,15 @@ const isUploadingEventImg = ref(false)
 const eventForm = reactive<EventItem>({
   id: '',
   title: '',
+  titleAm: '',
   date: '',
+  dateAm: '',
   place: '',
+  placeAm: '',
   category: 'UPCOMING EVENT',
+  categoryAm: '',
   text: '',
+  textAm: '',
   image: '',
   status: 'Published',
 })
@@ -390,10 +445,15 @@ function openEventCreateModal() {
   Object.assign(eventForm, {
     id: 'evt_' + Date.now().toString(36),
     title: '',
+    titleAm: '',
     date: '15 August 2026',
+    dateAm: '',
     place: 'Balezaf House · Addis Ababa',
+    placeAm: '',
     category: 'UPCOMING EVENT',
+    categoryAm: '',
     text: '',
+    textAm: '',
     image: '',
     status: 'Published',
   })
@@ -450,11 +510,16 @@ async function saveEventChanges() {
 
 const eventFormValues = computed(() => ({
   title: eventForm.title || '',
+  titleAm: eventForm.titleAm || '',
   date: eventForm.date || '',
+  dateAm: eventForm.dateAm || '',
   status: eventForm.status || 'Published',
   category: eventForm.category || 'UPCOMING EVENT',
+  categoryAm: eventForm.categoryAm || '',
   place: eventForm.place || '',
+  placeAm: eventForm.placeAm || '',
   text: eventForm.text || '',
+  textAm: eventForm.textAm || '',
 }))
 
 async function saveEventChangesVueform(FD: any, form$: any) {
@@ -462,11 +527,16 @@ async function saveEventChangesVueform(FD: any, form$: any) {
   const payload = {
     ...eventForm,
     title: d.title,
+    titleAm: d.titleAm || '',
     date: d.date,
+    dateAm: d.dateAm || '',
     status: d.status,
     category: d.category || 'UPCOMING EVENT',
+    categoryAm: d.categoryAm || '',
     place: d.place,
+    placeAm: d.placeAm || '',
     text: d.text,
+    textAm: d.textAm || '',
   }
 
   try {
@@ -730,11 +800,14 @@ const filteredTestimonialsList = computed(() => {
 interface BlogPostItem {
   id: string
   title: string
+  titleAm?: string
   category: string
+  categoryAm?: string
   date: string
   author: string
   image: string
   text: string
+  textAm?: string
   status: string
 }
 
@@ -780,11 +853,14 @@ const isUploadingBlogImg = ref(false)
 const blogForm = reactive<BlogPostItem>({
   id: '',
   title: '',
+  titleAm: '',
   category: 'MAKING BALEZAF',
+  categoryAm: '',
   date: '',
   author: 'Distillery Team',
   image: '',
   text: '',
+  textAm: '',
   status: 'Published',
 })
 
@@ -794,11 +870,14 @@ function openBlogCreateModal() {
   Object.assign(blogForm, {
     id: 'post_' + Date.now().toString(36),
     title: '',
+    titleAm: '',
     category: 'MAKING BALEZAF',
+    categoryAm: '',
     date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
     author: 'Distillery Team',
     image: '',
     text: '',
+    textAm: '',
     status: 'Published',
   })
   isBlogModalOpen.value = true
@@ -816,21 +895,27 @@ function openBlogEditModal(post: BlogPostItem) {
 
 const blogFormValues = computed(() => ({
   title: blogForm.title || '',
+  titleAm: blogForm.titleAm || '',
   category: blogForm.category || 'MAKING BALEZAF',
+  categoryAm: blogForm.categoryAm || '',
   author: blogForm.author || 'Distillery Team',
   date: blogForm.date || '',
   status: blogForm.status || 'Published',
   text: blogForm.text || '',
+  textAm: blogForm.textAm || '',
 }))
 
 async function saveBlogChangesVueform(FD: any, form$: any) {
   const d = form$.data
   blogForm.title = d.title || ''
+  blogForm.titleAm = d.titleAm || ''
   blogForm.category = d.category || 'MAKING BALEZAF'
+  blogForm.categoryAm = d.categoryAm || ''
   blogForm.author = d.author || 'Distillery Team'
   blogForm.date = d.date || blogForm.date
   blogForm.status = d.status || 'Published'
   blogForm.text = d.text || ''
+  blogForm.textAm = d.textAm || ''
   await saveBlogChanges()
 }
 
@@ -864,8 +949,11 @@ async function saveBlogChanges() {
         method: 'POST',
         body: {
           title: blogForm.title,
+          titleAm: blogForm.titleAm || '',
           category: blogForm.category,
+          categoryAm: blogForm.categoryAm || '',
           content: blogForm.text,
+          contentAm: blogForm.textAm || '',
           imageUrl: blogForm.image,
           isPublished: blogForm.status === 'Published',
         },
@@ -881,8 +969,11 @@ async function saveBlogChanges() {
         method: 'PUT',
         body: {
           title: blogForm.title,
+          titleAm: blogForm.titleAm || '',
           category: blogForm.category,
+          categoryAm: blogForm.categoryAm || '',
           content: blogForm.text,
+          contentAm: blogForm.textAm || '',
           imageUrl: blogForm.image,
           isPublished: blogForm.status === 'Published',
         },
@@ -1752,11 +1843,14 @@ async function fetchBackendData() {
       blogPosts.value = blogRes.data.map((b: any) => ({
         id: b.id,
         title: b.title,
+        titleAm: b.titleAm || '',
         category: b.category,
+        categoryAm: b.categoryAm || '',
         date: new Date(b.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
         author: b.author?.fullName || 'Distillery Team',
         image: b.imageUrl || '',
         text: b.content || b.excerpt || '',
+        textAm: b.contentAm || b.excerptAm || '',
         status: b.isPublished ? 'Published' : 'Draft',
       }))
     }
@@ -3899,6 +3993,71 @@ usePageSeo({
                   placeholder="Serve over ice with tonic..."
                   :columns="{ container: 6 }"
                 />
+                <StaticElement
+                  name="amharic_heading"
+                  tag="h4"
+                  content="Amharic Translation · አማርኛ"
+                  size="sm"
+                />
+                <TextElement
+                  name="nameAm"
+                  label="Spirit Name (አማርኛ)"
+                  placeholder="ለምሳሌ ባለዛፍ ደረቅ ጂን"
+                  :columns="{ container: 6 }"
+                />
+                <TextElement
+                  name="categoryAm"
+                  label="Category (አማርኛ)"
+                  placeholder="ለምሳሌ የለንደን ደረቅ ጂን"
+                  :columns="{ container: 6 }"
+                />
+                <TextElement
+                  name="abvAm"
+                  label="ABV (አማርኛ)"
+                  placeholder="ለምሳሌ 40% Vol."
+                  :columns="{ container: 6 }"
+                />
+                <TextElement
+                  name="volumeAm"
+                  label="Volume (አማርኛ)"
+                  placeholder="ለምሳሌ 750ml"
+                  :columns="{ container: 6 }"
+                />
+                <TextElement
+                  name="taglineAm"
+                  label="Tagline (አማርኛ)"
+                  placeholder="አጭር የመግቢያ መስመር..."
+                />
+                <TextareaElement
+                  name="noteAm"
+                  label="Card Note / Description (አማርኛ)"
+                  placeholder="ለካታሎግ ካርዶች የጣዕም ማጠቃለያ..."
+                  :rows="2"
+                />
+                <TextElement
+                  name="aromaAm"
+                  label="Aroma (አማርኛ)"
+                  placeholder="የዱር ጁኒፐር፣ ትኩስ ሎሚ..."
+                  :columns="{ container: 6 }"
+                />
+                <TextElement
+                  name="palateAm"
+                  label="Palate (አማርኛ)"
+                  placeholder="የሲትረስ ጣዕም፣ የዕፅዋት መዓዛ..."
+                  :columns="{ container: 6 }"
+                />
+                <TextElement
+                  name="finishAm"
+                  label="Finish (አማርኛ)"
+                  placeholder="ንጹህ የሚቆይ ደረቅ መጨረሻ..."
+                  :columns="{ container: 6 }"
+                />
+                <TextElement
+                  name="servingAm"
+                  label="Perfect Serve (አማርኛ)"
+                  placeholder="ከበረዶ እና ቶኒክ ጋር ያቅርቡ..."
+                  :columns="{ container: 6 }"
+                />
                 <CheckboxElement
                   name="isTopFlagship"
                   text="Feature as one of Top 3 Flagships on Home Page"
@@ -4025,6 +4184,40 @@ usePageSeo({
                   placeholder="Describe the tasting, launch, or cultural gathering..."
                   :rows="3"
                   :rules="['required']"
+                />
+                <StaticElement
+                  name="amharic_heading"
+                  tag="h4"
+                  content="Amharic Translation · አማርኛ"
+                  size="sm"
+                />
+                <TextElement
+                  name="titleAm"
+                  label="Event Title (አማርኛ)"
+                  placeholder="ለምሳሌ የባለዛፍ የቀምሳ ጠረጴዛ"
+                />
+                <TextElement
+                  name="categoryAm"
+                  label="Category (አማርኛ)"
+                  placeholder="ለምሳሌ የሚመጣ ዝግጅት"
+                  :columns="{ container: 6 }"
+                />
+                <TextElement
+                  name="dateAm"
+                  label="Date (አማርኛ)"
+                  placeholder="ለምሳሌ 18 ግንቦት 2026"
+                  :columns="{ container: 6 }"
+                />
+                <TextElement
+                  name="placeAm"
+                  label="Location / Venue (አማርኛ)"
+                  placeholder="ለምሳሌ ባለዛፍ ቤት · አዲስ አበባ"
+                />
+                <TextareaElement
+                  name="textAm"
+                  label="Event Description (አማርኛ)"
+                  placeholder="ቀምሳውን፣ ማስጀመሪያውን ወይም ባህላዊ ስብሰባውን ይግለጹ..."
+                  :rows="3"
                 />
                 <ButtonElement
                   name="submit"
@@ -4390,6 +4583,28 @@ usePageSeo({
                   placeholder="Write the journal story content here..."
                   :rows="4"
                   :rules="['required']"
+                />
+                <StaticElement
+                  name="amharic_heading"
+                  tag="h4"
+                  content="Amharic Translation · አማርኛ"
+                  size="sm"
+                />
+                <TextElement
+                  name="titleAm"
+                  label="Story Title (አማርኛ)"
+                  placeholder="ለምሳሌ የከፍተኛው ተራራ እጽዋት..."
+                />
+                <TextElement
+                  name="categoryAm"
+                  label="Category (አማርኛ)"
+                  placeholder="ለምሳሌ ባለዛፍን ማዘጋጀት"
+                />
+                <TextareaElement
+                  name="textAm"
+                  label="Story Content / Excerpt (አማርኛ)"
+                  placeholder="የጆርናል ታሪኩን ይጻፉ..."
+                  :rows="4"
                 />
                 <ButtonElement
                   name="submit"

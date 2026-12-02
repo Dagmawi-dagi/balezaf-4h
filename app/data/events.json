@@ -7,7 +7,12 @@
     "category": "UPCOMING EVENT",
     "image": "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/balezaf_blog_bg_green-VvU1YVwjlyPHJV2gYJlczTbYJ6iLwp.png",
     "text": "An intimate evening exploring our newest botanical spirits and seasonal serves with our master distillers.",
-    "status": "Published"
+    "status": "Published",
+    "titleAm": "የባለዛፍ የቀምሳ ጠረጴዛ",
+    "dateAm": "18 ግንቦት 2026",
+    "placeAm": "ባለዛፍ ቤት · አዲስ አበባ",
+    "categoryAm": "የሚመጣ ዝግጅት",
+    "textAm": "ከመምሪያ ባለሙያዎቻችን ጋር አዲሶቹን የእጽዋት መንፈሶች እና ወቅታዊ አቀራረቦችን የምናስሱበት ጥብቅ ምሽት።"
   },
   {
     "id": "evt-2",
@@ -17,7 +22,12 @@
     "category": "UPCOMING EVENT",
     "image": "",
     "text": "Meet our makers and discover the indigenous botanicals behind Ethiopia’s modern spirits.",
-    "status": "Published"
+    "status": "Published",
+    "titleAm": "የኢትዮጵያ ጣዕም",
+    "dateAm": "06 ሰኔ 2026",
+    "placeAm": "ሚሊኒየም አዳራሽ · አዲስ አበባ",
+    "categoryAm": "የሚመጣ ዝግጅት",
+    "textAm": "አምራቾቻችንን ያግኙ እና ከኢትዮጵያ ዘመናዊ መጠጦች በስተጀርባ ያሉትን የአገር በቀል እጽዋት ይወቁ።"
   },
   {
     "id": "evt-3",
@@ -27,6 +37,11 @@
     "category": "UPCOMING EVENT",
     "image": "",
     "text": "A creative gathering pairing local culinary craft, live music, and considered cocktail pairings.",
-    "status": "Published"
+    "status": "Published",
+    "titleAm": "የእጅ ጥበብ እና ባህል ጋላ",
+    "dateAm": "24 ሐምሌ 2026",
+    "placeAm": "ዘ ስካይላይት ጋርደን · አዲስ አበባ",
+    "categoryAm": "የሚመጣ ዝግጅት",
+    "textAm": "የአካባቢ የምግብ ጥበብን፣ ቀጥታ ሙዚቃን እና የተመረጡ የኮክቴል ጥንዶችን የሚያጣምር የፈጠራ ስብሰባ።"
   }
 ]

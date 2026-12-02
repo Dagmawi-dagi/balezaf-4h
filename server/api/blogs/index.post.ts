@@ -15,7 +15,18 @@ export default defineEventHandler(async (event) => {
   const user = requireAdmin(event)
   const body = await readBody(event)
 
-  const { title, category, excerpt, content, imageUrl, isPublished } = body || {}
+  const {
+    title,
+    titleAm,
+    category,
+    categoryAm,
+    excerpt,
+    excerptAm,
+    content,
+    contentAm,
+    imageUrl,
+    isPublished,
+  } = body || {}
 
   if (!title || !content) {
     throw createError({
@@ -34,10 +45,14 @@ export default defineEventHandler(async (event) => {
   const post = await prisma.blogPost.create({
     data: {
       title: String(title).trim(),
+      titleAm: titleAm ? String(titleAm).trim() : '',
       slug,
       category: category ? String(category).trim() : 'MAKING BALEZAF',
+      categoryAm: categoryAm ? String(categoryAm).trim() : '',
       excerpt: excerpt ? String(excerpt).trim() : null,
+      excerptAm: excerptAm ? String(excerptAm).trim() : null,
       content: String(content),
+      contentAm: contentAm ? String(contentAm) : null,
       imageUrl: imageUrl ? String(imageUrl).trim() : null,
       isPublished: isPublished !== undefined ? Boolean(isPublished) : true,
       authorId: user.userId,

@@ -25,15 +25,30 @@ export default defineEventHandler(async (event) => {
   }
 
   const body = await readBody(event)
-  const { title, category, excerpt, content, imageUrl, isPublished } = body || {}
+  const {
+    title,
+    titleAm,
+    category,
+    categoryAm,
+    excerpt,
+    excerptAm,
+    content,
+    contentAm,
+    imageUrl,
+    isPublished,
+  } = body || {}
 
   const updated = await prisma.blogPost.update({
     where: { id },
     data: {
       ...(title !== undefined && { title: String(title).trim() }),
+      ...(titleAm !== undefined && { titleAm: String(titleAm).trim() }),
       ...(category !== undefined && { category: String(category).trim() }),
+      ...(categoryAm !== undefined && { categoryAm: String(categoryAm).trim() }),
       ...(excerpt !== undefined && { excerpt: excerpt ? String(excerpt).trim() : null }),
+      ...(excerptAm !== undefined && { excerptAm: excerptAm ? String(excerptAm).trim() : null }),
       ...(content !== undefined && { content: String(content) }),
+      ...(contentAm !== undefined && { contentAm: contentAm ? String(contentAm) : null }),
       ...(imageUrl !== undefined && { imageUrl: imageUrl ? String(imageUrl).trim() : null }),
       ...(isPublished !== undefined && { isPublished: Boolean(isPublished) }),
     },

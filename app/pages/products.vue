@@ -1,9 +1,15 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import ProductDetailModal, { type ProductDetail } from '~/components/ProductDetailModal.vue'
-import { useProducts } from '~/composables/useProducts'
+import { useLanguage } from '~/composables/useLanguage'
+import { localizeProduct, useProducts } from '~/composables/useProducts'
 
-const { products } = useProducts()
+const { t, isAmharic } = useLanguage()
+const { products: productRecords } = useProducts()
+
+const products = computed(() =>
+  productRecords.value.map((product) => localizeProduct(product, isAmharic.value))
+)
 
 // Modal state
 const isModalOpen = ref(false)
@@ -35,15 +41,13 @@ usePageSeo({
       <section class="bg-[#edf5e9] px-6 py-20 lg:px-10 lg:py-28">
         <div class="mx-auto max-w-7xl">
           <p class="text-xs font-semibold uppercase tracking-[0.25em] text-[#65975d]">
-            Our portfolio
+            {{ t.productsPage.eyebrow }}
           </p>
           <h1 class="mt-4 max-w-3xl font-serif text-5xl font-semibold tracking-[-0.04em] lg:text-7xl">
-            Spirits with a sense of place.
+            {{ t.productsPage.title }}
           </h1>
           <p class="mt-6 max-w-2xl text-lg leading-8 text-[#54715a]">
-            From crisp London dry gin to rich aged brandy and fruit liqueurs, every bottle is
-            crafted for generous pours and memorable Ethiopian gatherings. Click any bottle for
-            tasting profiles.
+            {{ t.productsPage.desc }}
           </p>
         </div>
       </section>
@@ -99,7 +103,7 @@ usePageSeo({
                 class="inline-flex items-center text-xs font-semibold text-[#35653c] transition hover:text-[#173b2b] sm:text-sm"
                 @click.stop="openProductModal(product)"
               >
-                <span>View tasting specs</span>
+                <span>{{ t.productsPage.viewSpecs }}</span>
                 <span class="ml-1" aria-hidden="true">↗</span>
               </button>
 
@@ -108,7 +112,7 @@ usePageSeo({
                 class="rounded-full bg-[#edf5e9] px-3.5 py-1 text-xs font-semibold text-[#2c6338] transition hover:bg-[#35653c] hover:text-white sm:px-4 sm:py-1.5"
                 @click.stop
               >
-                Order
+                {{ t.productsPage.order }}
               </NuxtLink>
             </div>
           </article>
