@@ -204,6 +204,7 @@ const filteredProducts = computed(() => {
 // ----------------------------------------------------
 const editingProduct = ref<ProductItem | null>(null)
 const isProductModalOpen = ref(false)
+const productLang = ref<'en' | 'am'>("en")
 const isNewProduct = ref(false)
 
 const productForm = reactive<ProductItem>({
@@ -418,6 +419,7 @@ async function toggleFlagship(prod: any) {
 // 2. EVENTS MANAGEMENT (With Image Upload)
 // ----------------------------------------------------
 const isEventModalOpen = ref(false)
+const eventLang = ref<'en' | 'am'>("en")
 const isNewEvent = ref(false)
 const editingEventId = ref<string | null>(null)
 const eventFileInput = ref<HTMLInputElement | null>(null)
@@ -845,6 +847,7 @@ const blogPosts = ref<BlogPostItem[]>([
 ])
 
 const isBlogModalOpen = ref(false)
+const blogLang = ref<'en' | 'am'>("en")
 const isNewBlog = ref(false)
 const editingBlogId = ref<string | null>(null)
 const blogFileInput = ref<HTMLInputElement | null>(null)
@@ -3916,7 +3919,8 @@ usePageSeo({
 
           <div class="flex-1 overflow-y-auto p-4 sm:p-5 text-xs">
             <ClientOnly>
-              <Vueform :endpoint="saveProductChangesVueform" :default="productFormValues" :key="editingProduct?.id || 'new-prod'">
+              <div class="mb-3 flex justify-end"><AdminLangToggle v-model="productLang" /></div>
+                <Vueform :endpoint="saveProductChangesVueform" :default="productFormValues" :key="editingProduct?.id || 'new-prod'">
                 <TextElement
                   name="name"
                   label="Spirit Name *"
@@ -4145,7 +4149,8 @@ usePageSeo({
             </div>
 
             <ClientOnly>
-              <Vueform :endpoint="saveEventChangesVueform" :default="eventFormValues" :key="editingEventId ? `edit-evt-${editingEventId}` : 'new-evt'">
+              <div class="mb-3 flex justify-end"><AdminLangToggle v-model="eventLang" /></div>
+                <Vueform :endpoint="saveEventChangesVueform" :default="eventFormValues" :key="editingEventId ? `edit-evt-${editingEventId}` : 'new-evt'">
                 <TextElement
                   name="title"
                   label="Event Title *"
@@ -4545,7 +4550,8 @@ usePageSeo({
             </div>
 
             <ClientOnly>
-              <Vueform :endpoint="saveBlogChangesVueform" :default="blogFormValues" :key="editingBlogId ? `edit-blog-${editingBlogId}` : 'new-blog'">
+              <div class="mb-3 flex justify-end"><AdminLangToggle v-model="blogLang" /></div>
+                <Vueform :endpoint="saveBlogChangesVueform" :default="blogFormValues" :key="editingBlogId ? `edit-blog-${editingBlogId}` : 'new-blog'">
                 <TextElement
                   name="title"
                   label="Story Title *"
