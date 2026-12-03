@@ -40,6 +40,14 @@ const links = computed(() => [
   { label: t.value.nav.order, to: '/order' },
   { label: t.value.nav.careers, to: '/careers' },
 ])
+
+// Shared active-route styling. Home uses only the exact-active class so it is
+// not highlighted on every nested page, while the other links also highlight
+// for their child routes (for example /products/:id).
+const navActiveClass =
+  "text-[#173b2b] after:absolute after:inset-x-0 after:-bottom-1 after:h-[2px] after:rounded-full after:bg-[#07bf9b] after:content-['']"
+const mobileNavActiveClass = 'bg-white/10 font-semibold text-[#7fe6cf]'
+
 </script>
 
 <template>
@@ -92,8 +100,22 @@ const links = computed(() => [
 
       <div class="flex items-center gap-4">
         <nav class="hidden items-center gap-6 text-sm font-medium xl:flex" aria-label="Main navigation">
-          <NuxtLink v-for="link in links" :key="link.to" :to="link.to" class="transition hover:text-[#65975d]">{{ link.label }}</NuxtLink>
-          <NuxtLink to="/contact" class="rounded-full bg-[#173b2b] px-5 py-2.5 text-white transition hover:bg-[#35653c]">
+          <NuxtLink
+            v-for="link in links"
+            :key="link.to"
+            :to="link.to"
+            class="relative py-1 transition hover:text-[#65975d]"
+            :active-class="link.to === '/' ? '' : navActiveClass"
+            :exact-active-class="navActiveClass"
+          >
+            {{ link.label }}
+          </NuxtLink>
+          <NuxtLink
+            to="/contact"
+            class="rounded-full bg-[#173b2b] px-5 py-2.5 text-white transition hover:bg-[#35653c]"
+            active-class="ring-2 ring-[#07bf9b] ring-offset-2 ring-offset-white"
+            exact-active-class="ring-2 ring-[#07bf9b] ring-offset-2 ring-offset-white"
+          >
             {{ t.nav.contact }} <span aria-hidden="true">↗</span>
           </NuxtLink>
         </nav>
@@ -110,9 +132,27 @@ const links = computed(() => [
     <!-- Mobile Navigation Drawer -->
     <nav v-if="mobileOpen" class="relative mx-6 mb-5 overflow-hidden rounded-2xl bg-[#173b2b] p-5 text-white xl:hidden" aria-label="Mobile navigation">
       <AmbientPattern />
-      <div class="relative flex flex-col gap-4">
-        <NuxtLink v-for="link in links" :key="link.to" :to="link.to" @click="mobileOpen = false">{{ link.label }}</NuxtLink>
-        <NuxtLink to="/contact" @click="mobileOpen = false">{{ t.nav.contact }} ↗</NuxtLink>
+      <div class="relative flex flex-col gap-1">
+        <NuxtLink
+          v-for="link in links"
+          :key="link.to"
+          :to="link.to"
+          class="rounded-lg px-3 py-2 transition hover:bg-white/10"
+          :active-class="link.to === '/' ? '' : mobileNavActiveClass"
+          :exact-active-class="mobileNavActiveClass"
+          @click="mobileOpen = false"
+        >
+          {{ link.label }}
+        </NuxtLink>
+        <NuxtLink
+          to="/contact"
+          class="mt-2 rounded-lg border border-white/15 px-3 py-2 font-semibold transition hover:bg-white/10"
+          active-class="bg-white/10 text-[#7fe6cf] ring-1 ring-[#07bf9b]"
+          exact-active-class="bg-white/10 text-[#7fe6cf] ring-1 ring-[#07bf9b]"
+          @click="mobileOpen = false"
+        >
+          {{ t.nav.contact }} ↗
+        </NuxtLink>
       </div>
     </nav>
   </header>

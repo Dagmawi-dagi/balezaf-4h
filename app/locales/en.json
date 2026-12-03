@@ -28,15 +28,19 @@
     "filterAll": "All news & events",
     "filterStories": "News & stories",
     "filterEvents": "Upcoming events",
+    "filterPastEvents": "Past events",
     "readMore": "Read more",
     "reserve": "Reserve a place",
     "emptyStories": "No stories have been published for this filter yet.",
     "emptyEvents": "New events are being planned.",
+    "emptyPastEvents": "No past events to show yet.",
     "hostEyebrow": "Host with us",
     "hostTitle": "Planning a tasting, launch, or cultural evening? Let's make it memorable.",
     "hostCta": "Talk to our team",
     "kindNews": "News",
     "kindEvent": "Event",
+    "kindUpcomingEvent": "Upcoming event",
+    "kindPastEvent": "Past event",
     "articleNote": "At Balezaf, every bottle begins with a deep respect for place. We work with bright local botanicals, careful craft, and the people who make Ethiopia’s drinks culture so full of character.",
     "closeStory": "Close story"
   },
@@ -130,6 +134,31 @@
     "messagePlaceholder": "Tell us about your order or partnership",
     "submitBtn": "Send inquiry ↗",
     "successMsg": "Thanks — your inquiry has been received. We’ll be in touch shortly."
+  },
+  "contactPage": {
+    "eyebrow": "Get in touch",
+    "title": "Come visit the source.",
+    "cardTitle": "Let's talk",
+    "cardDesc": "Bring a little more spirit to the table. For wholesale orders, partnerships, or product questions, our team would love to hear from you.",
+    "hoursLabel": "Hours",
+    "success": "Thanks — your inquiry has been received. We'll be in touch soon.",
+    "mapTitle": "Map showing Balezaf Alcohol & Liquor Factory in Addis Ababa, Ethiopia"
+  },
+  "orderPage": {
+    "eyebrow": "Wholesale & distribution",
+    "title": "Place an order with Balezaf.",
+    "desc": "Tell us what you need and our team will follow up with availability, pricing, and delivery details.",
+    "formEyebrow": "Order form",
+    "formTitle": "Let's talk about your order.",
+    "formDesc": "For local or export orders, complete the form and our sales team will follow up with availability, pricing, and delivery details.",
+    "contactLabel": "Orders & partnerships",
+    "success": "Thanks — your order inquiry has been received. Our sales team will contact you shortly."
+  },
+  "careersPage": {
+    "eyebrow": "Join Our Team",
+    "title": "Build the next chapter of",
+    "titleItalic": "Ethiopian spirits.",
+    "desc": "We are a dedicated team producing award-winning gins, vodkas, and craft liqueurs. Explore our open positions below."
   },
   "footer": {
     "tagline": "Distilling authentic Ethiopian spirits, signature gins, vodkas, and craft fruit liqueurs in Addis Ababa since 1996.",

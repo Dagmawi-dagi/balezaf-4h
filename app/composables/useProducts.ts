@@ -44,24 +44,28 @@ export interface ProductItem {
 }
 
 /**
- * Returns a copy of the product with the Amharic fields applied when available.
- * English is used as a fallback so incomplete translations never break a page.
+ * Returns a copy of the product with the selected language applied.
+ * Missing translations fall back to the other language so content entered in
+ * only English or only Amharic still renders everywhere.
  */
 export function localizeProduct(product: ProductItem, isAmharic: boolean): ProductItem {
-  if (!isAmharic) return product
-  const pick = (am: string | undefined, en: string) => (am && am.trim() ? am : en)
+  const pick = (primary?: string, fallback?: string) =>
+    primary && primary.trim() ? primary : (fallback || '')
+  const localized = (en?: string, am?: string) =>
+    isAmharic ? pick(am, en) : pick(en, am)
+
   return {
     ...product,
-    name: pick(product.nameAm, product.name),
-    category: pick(product.categoryAm, product.category),
-    volume: pick(product.volumeAm, product.volume),
-    abv: pick(product.abvAm, product.abv),
-    tagline: pick(product.taglineAm, product.tagline),
-    note: pick(product.noteAm, product.note),
-    aroma: pick(product.aromaAm, product.aroma),
-    palate: pick(product.palateAm, product.palate),
-    finish: pick(product.finishAm, product.finish),
-    serving: pick(product.servingAm, product.serving),
+    name: localized(product.name, product.nameAm),
+    category: localized(product.category, product.categoryAm),
+    volume: localized(product.volume, product.volumeAm),
+    abv: localized(product.abv, product.abvAm),
+    tagline: localized(product.tagline, product.taglineAm),
+    note: localized(product.note, product.noteAm),
+    aroma: localized(product.aroma, product.aromaAm),
+    palate: localized(product.palate, product.palateAm),
+    finish: localized(product.finish, product.finishAm),
+    serving: localized(product.serving, product.servingAm),
   }
 }
 

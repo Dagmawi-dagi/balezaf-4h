@@ -98,7 +98,7 @@ export function emptyAboutSectionTab(): AboutSectionTab {
 export function emptyAboutSection(): AboutSection {
   return {
     id: '',
-    variant: 'process',
+    variant: 'principles',
     content: {
       en: emptyAboutSectionContent(),
       am: emptyAboutSectionContent(),

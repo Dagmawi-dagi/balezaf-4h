@@ -4,6 +4,7 @@ import { useCommunity, type CommunityStory, type CommunityStoryStat } from '~/co
 
 const emit = defineEmits<{
   (e: 'notify', msg: string): void
+  (e: 'changed'): void
 }>()
 
 const {
@@ -186,6 +187,7 @@ async function saveStoryChangesVueform(FD: any, form$: any) {
       frontEndErrorFeedback().success(`Updated community story "${d.titleEn || d.titleAm}".`)
     }
     isStoryModalOpen.value = false
+    emit('changed')
   } catch (error) {
     frontEndErrorFeedback().err(error)
   }
@@ -197,6 +199,7 @@ async function removeStory(story: CommunityStory) {
   try {
     await deleteStory(story.id)
     emit('notify', `Deleted community story "${label}".`)
+    emit('changed')
   } catch (error) {
     frontEndErrorFeedback().err(error)
   }
@@ -210,6 +213,7 @@ async function handleReset() {
     await resetStories()
     await refresh()
     emit('notify', 'Community stories reset to defaults.')
+    emit('changed')
   } catch (error) {
     frontEndErrorFeedback().err(error)
   }

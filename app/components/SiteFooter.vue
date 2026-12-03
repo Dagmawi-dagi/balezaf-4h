@@ -170,6 +170,8 @@ const socialLinks = [
               <NuxtLink
                 :to="link.to"
                 class="group flex items-center justify-between text-xs text-[#c8ddc4] transition-all hover:translate-x-1 hover:text-white"
+                :active-class="link.to === '/' ? '' : 'font-semibold text-[#7fe6cf]'"
+                exact-active-class="font-semibold text-[#7fe6cf]"
               >
                 <span>{{ link.label }}</span>
                 <span class="text-[10px] text-[#81ab71] opacity-0 transition-opacity group-hover:opacity-100">

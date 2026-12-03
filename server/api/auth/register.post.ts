@@ -43,6 +43,7 @@ export default defineEventHandler(async (event) => {
       id: true,
       email: true,
       fullName: true,
+      avatar: true,
       role: true,
       createdAt: true,
     },

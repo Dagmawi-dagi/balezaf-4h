@@ -28,15 +28,28 @@ export default defineEventHandler(async (event) => {
     isPublished,
   } = body || {}
 
-  if (!title || !content) {
+  const normalizedTitle = title !== undefined ? String(title).trim() : ''
+  const normalizedTitleAm = titleAm !== undefined ? String(titleAm).trim() : ''
+  const normalizedContent = content !== undefined ? String(content) : ''
+  const normalizedContentAm = contentAm !== undefined ? String(contentAm) : ''
+
+  if (!normalizedTitle && !normalizedTitleAm) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Title and content are required.',
+      statusMessage: 'Story title is required in English or Amharic.',
     })
   }
 
-  // Generate unique slug
-  let slug = slugify(title)
+  if (!normalizedContent && !normalizedContentAm) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Story content is required in English or Amharic.',
+    })
+  }
+
+  // Generate unique slug. Amharic-only titles slugify to an empty string, so
+  // fall back to a timestamp-based slug in that case.
+  let slug = slugify(normalizedTitle || normalizedTitleAm) || `story-${Date.now().toString(36)}`
   const existing = await prisma.blogPost.findUnique({ where: { slug } })
   if (existing) {
     slug = `${slug}-${Date.now().toString(36)}`
@@ -44,15 +57,15 @@ export default defineEventHandler(async (event) => {
 
   const post = await prisma.blogPost.create({
     data: {
-      title: String(title).trim(),
-      titleAm: titleAm ? String(titleAm).trim() : '',
+      title: normalizedTitle,
+      titleAm: normalizedTitleAm,
       slug,
       category: category ? String(category).trim() : 'MAKING BALEZAF',
       categoryAm: categoryAm ? String(categoryAm).trim() : '',
       excerpt: excerpt ? String(excerpt).trim() : null,
       excerptAm: excerptAm ? String(excerptAm).trim() : null,
-      content: String(content),
-      contentAm: contentAm ? String(contentAm) : null,
+      content: normalizedContent,
+      contentAm: normalizedContentAm || null,
       imageUrl: imageUrl ? String(imageUrl).trim() : null,
       isPublished: isPublished !== undefined ? Boolean(isPublished) : true,
       authorId: user.userId,

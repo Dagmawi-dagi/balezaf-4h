@@ -81,8 +81,9 @@ function sanitizeLang(input: any) {
 
 export function toAboutSectionData(input: any) {
   const rawContent = input?.content && typeof input.content === 'object' ? input.content : input
-  const variant: AboutSectionVariant =
-    input?.variant === 'principles' ? 'principles' : 'process'
+  // The About page now always renders the Principles layout, so ignore any
+  // legacy layout value and store every section as principles.
+  const variant: AboutSectionVariant = 'principles'
 
   return {
     variant,
@@ -187,7 +188,7 @@ export async function getAboutSectionDefaults(): Promise<any[]> {
   if (lifecycleEn || lifecycleAm) {
     sections.push({
       id: 'default-process',
-      variant: 'process',
+      variant: 'principles',
       sortOrder: 1,
       isPublished: true,
       content: {

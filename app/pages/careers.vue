@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useLanguage } from '~/composables/useLanguage'
+
+const { t } = useLanguage()
 
 interface Vacancy {
   id: string
@@ -316,12 +319,12 @@ onMounted(() => {
     <main class="py-12 px-4 sm:px-6 lg:px-8">
       <!-- Hero Intro -->
       <section class="mx-auto max-w-4xl text-center mb-10">
-        <p class="eyebrow">Join Our Team</p>
+        <p class="eyebrow">{{ t.careersPage.eyebrow }}</p>
         <h1 class="mt-3 font-serif text-4xl sm:text-5xl font-bold tracking-tight text-[#173b2b]">
-          Build the next chapter of <em class="font-normal text-[#547959]">Ethiopian spirits.</em>
+          {{ t.careersPage.title }} <em class="font-normal text-[#547959]">{{ t.careersPage.titleItalic }}</em>
         </h1>
         <p class="mt-4 text-base sm:text-lg leading-relaxed text-[#66816b] max-w-2xl mx-auto">
-          We are a dedicated team producing award-winning gins, vodkas, and craft liqueurs. Explore our open positions below.
+          {{ t.careersPage.desc }}
         </p>
       </section>
 

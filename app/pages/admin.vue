@@ -40,7 +40,7 @@ const {
   fetchServerTestimonials,
 } = useTestimonials()
 
-const { user, loading: authLoading, initialized: authInitialized, fetchUser, login, logout } = useAuth()
+const { user, loading: authLoading, initialized: authInitialized, fetchUser, login, logout, updateAvatar } = useAuth()
 const { contactSettings, refreshSiteSettings, saveContactSettings } = useSiteSettings()
 
 const siteSettingsForm = reactive({
@@ -112,6 +112,58 @@ async function handleAdminLogout() {
   notify('Signed out successfully.')
 }
 
+const isProfileModalOpen = ref(false)
+const profileAvatar = ref('')
+const profileFileInput = ref<HTMLInputElement | null>(null)
+const isUploadingProfileImg = ref(false)
+const isSavingProfile = ref(false)
+
+function openProfileModal() {
+  profileAvatar.value = user.value?.avatar || ''
+  isProfileModalOpen.value = true
+}
+
+function closeProfileModal() {
+  isProfileModalOpen.value = false
+  if (profileFileInput.value) profileFileInput.value.value = ''
+}
+
+async function handleProfileImageUpload(event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0]
+  if (!file) return
+  isUploadingProfileImg.value = true
+  try {
+    const dataUrl = await processImageFile(file)
+    profileAvatar.value = dataUrl
+    notify('Profile photo attached. Save to apply.')
+  } catch (err) {
+    console.error(err)
+    alert('Failed to process uploaded image.')
+  } finally {
+    isUploadingProfileImg.value = false
+    if (profileFileInput.value) profileFileInput.value.value = ''
+  }
+}
+
+function removeProfileAvatar() {
+  profileAvatar.value = ''
+  if (profileFileInput.value) profileFileInput.value.value = ''
+}
+
+async function saveProfileAvatar() {
+  isSavingProfile.value = true
+  try {
+    const res = await updateAvatar(profileAvatar.value || null)
+    if (!res.success) throw new Error(res.error || 'Could not update profile picture.')
+    notify(profileAvatar.value ? 'Profile picture updated.' : 'Profile picture removed.')
+    isProfileModalOpen.value = false
+  } catch (error) {
+    frontEndErrorFeedback().err(error)
+  } finally {
+    isSavingProfile.value = false
+  }
+}
+
 const activeTab = ref('Products')
 const tabs = [
   'Products',
@@ -123,8 +175,8 @@ const tabs = [
   'Applications',
   'Orders',
   'Contacts',
-  'Community Page',
-  'About Lifecycle',
+  'Community',
+  'About-us',
   'Site Settings',
   'Languages (JSON)',
 ]
@@ -140,6 +192,22 @@ function notify(msg: string) {
   setTimeout(() => {
     showToast.value = false
   }, 2800)
+}
+
+type LanguagePair = { en: string; am: string; label: string }
+
+/**
+ * Bilingual forms may be submitted with only one language filled in, but at
+ * least one side of each required pair must contain a value.
+ */
+function requireAtLeastOneLanguage(data: Record<string, any>, pairs: LanguagePair[]) {
+  for (const pair of pairs) {
+    const en = String(data?.[pair.en] ?? '').trim()
+    const am = String(data?.[pair.am] ?? '').trim()
+    if (!en && !am) {
+      throw new Error(`${pair.label} is required in English or Amharic.`)
+    }
+  }
 }
 
 // Client-side image compression helper (max 960px width, 82% quality)
@@ -205,6 +273,8 @@ const filteredProducts = computed(() => {
 const editingProduct = ref<ProductItem | null>(null)
 const isProductModalOpen = ref(false)
 const productLang = ref<'en' | 'am'>("en")
+const productEnCondition = () => productLang.value === 'en'
+const productAmCondition = () => productLang.value === 'am'
 const isNewProduct = ref(false)
 
 const productForm = reactive<ProductItem>({
@@ -372,12 +442,20 @@ async function saveProductChangesVueform(FD: any, form$: any) {
   }
 
   try {
+    requireAtLeastOneLanguage(d, [
+      { en: 'name', am: 'nameAm', label: 'Product name' },
+      { en: 'category', am: 'categoryAm', label: 'Category' },
+      { en: 'abv', am: 'abvAm', label: 'ABV' },
+      { en: 'volume', am: 'volumeAm', label: 'Volume' },
+      { en: 'note', am: 'noteAm', label: 'Card note / description' },
+    ])
+
     if (isNewProduct.value) {
       await addProduct(payload)
-      frontEndErrorFeedback().success(`Created "${d.name}"!`)
+      frontEndErrorFeedback().success(`Created "${d.name || d.nameAm}"!`)
     } else if (editingProduct.value) {
       await updateProduct(editingProduct.value.id, payload)
-      frontEndErrorFeedback().success(`Updated "${d.name}"!`)
+      frontEndErrorFeedback().success(`Updated "${d.name || d.nameAm}"!`)
     }
     isProductModalOpen.value = false
   } catch (error) {
@@ -420,6 +498,8 @@ async function toggleFlagship(prod: any) {
 // ----------------------------------------------------
 const isEventModalOpen = ref(false)
 const eventLang = ref<'en' | 'am'>("en")
+const eventEnCondition = () => eventLang.value === 'en'
+const eventAmCondition = () => eventLang.value === 'am'
 const isNewEvent = ref(false)
 const editingEventId = ref<string | null>(null)
 const eventFileInput = ref<HTMLInputElement | null>(null)
@@ -542,12 +622,19 @@ async function saveEventChangesVueform(FD: any, form$: any) {
   }
 
   try {
+    requireAtLeastOneLanguage(d, [
+      { en: 'title', am: 'titleAm', label: 'Event title' },
+      { en: 'date', am: 'dateAm', label: 'Event date' },
+      { en: 'place', am: 'placeAm', label: 'Event location' },
+      { en: 'text', am: 'textAm', label: 'Event description' },
+    ])
+
     if (isNewEvent.value) {
       await addEvent(payload)
-      frontEndErrorFeedback().success(`Created event "${d.title}"!`)
+      frontEndErrorFeedback().success(`Created event "${d.title || d.titleAm}"!`)
     } else if (editingEventId.value) {
       await updateEvent(editingEventId.value, payload)
-      frontEndErrorFeedback().success(`Updated event "${d.title}"!`)
+      frontEndErrorFeedback().success(`Updated event "${d.title || d.titleAm}"!`)
     }
     isEventModalOpen.value = false
   } catch (error) {
@@ -848,6 +935,8 @@ const blogPosts = ref<BlogPostItem[]>([
 
 const isBlogModalOpen = ref(false)
 const blogLang = ref<'en' | 'am'>("en")
+const blogEnCondition = () => blogLang.value === 'en'
+const blogAmCondition = () => blogLang.value === 'am'
 const isNewBlog = ref(false)
 const editingBlogId = ref<string | null>(null)
 const blogFileInput = ref<HTMLInputElement | null>(null)
@@ -910,16 +999,26 @@ const blogFormValues = computed(() => ({
 
 async function saveBlogChangesVueform(FD: any, form$: any) {
   const d = form$.data
-  blogForm.title = d.title || ''
-  blogForm.titleAm = d.titleAm || ''
-  blogForm.category = d.category || 'MAKING BALEZAF'
-  blogForm.categoryAm = d.categoryAm || ''
-  blogForm.author = d.author || 'Distillery Team'
-  blogForm.date = d.date || blogForm.date
-  blogForm.status = d.status || 'Published'
-  blogForm.text = d.text || ''
-  blogForm.textAm = d.textAm || ''
-  await saveBlogChanges()
+
+  try {
+    requireAtLeastOneLanguage(d, [
+      { en: 'title', am: 'titleAm', label: 'Story title' },
+      { en: 'text', am: 'textAm', label: 'Story content' },
+    ])
+
+    blogForm.title = d.title || ''
+    blogForm.titleAm = d.titleAm || ''
+    blogForm.category = d.category || 'MAKING BALEZAF'
+    blogForm.categoryAm = d.categoryAm || ''
+    blogForm.author = d.author || 'Distillery Team'
+    blogForm.date = d.date || blogForm.date
+    blogForm.status = d.status || 'Published'
+    blogForm.text = d.text || ''
+    blogForm.textAm = d.textAm || ''
+    await saveBlogChanges()
+  } catch (error) {
+    frontEndErrorFeedback().err(error)
+  }
 }
 
 async function handleBlogImageUpload(event: Event) {
@@ -945,7 +1044,6 @@ function removeBlogImage() {
 }
 
 async function saveBlogChanges() {
-  if (!blogForm.title.trim()) return
   try {
     if (isNewBlog.value) {
       const res: any = await $fetch('/api/blogs', {
@@ -962,7 +1060,7 @@ async function saveBlogChanges() {
         },
       })
       if (res && res.success) {
-        notify(`Created story "${blogForm.title}"!`)
+        notify(`Created story "${blogForm.title || blogForm.titleAm}"!`)
         await fetchBackendData()
         isBlogModalOpen.value = false
         return
@@ -982,7 +1080,7 @@ async function saveBlogChanges() {
         },
       })
       if (res && res.success) {
-        notify(`Updated story "${blogForm.title}"!`)
+        notify(`Updated story "${blogForm.title || blogForm.titleAm}"!`)
         await fetchBackendData()
         isBlogModalOpen.value = false
         return
@@ -995,12 +1093,12 @@ async function saveBlogChanges() {
   // Fallback to local
   if (isNewBlog.value) {
     blogPosts.value.unshift({ ...blogForm })
-    notify(`Created story "${blogForm.title}"!`)
+    notify(`Created story "${blogForm.title || blogForm.titleAm}"!`)
   } else {
     const idx = blogPosts.value.findIndex((p) => p.id === editingBlogId.value)
     if (idx !== -1) {
       blogPosts.value[idx] = { ...blogForm }
-      notify(`Updated story "${blogForm.title}"!`)
+      notify(`Updated story "${blogForm.title || blogForm.titleAm}"!`)
     }
   }
   saveBlogToStorage()
@@ -1354,6 +1452,7 @@ const orderSearch = ref('')
 const unreadOrdersCount = ref(0)
 const unreadApplicationsCount = ref(0)
 const unreadContactsCount = ref(0)
+const communityStoryCount = ref(0)
 const latestOrderAlert = ref<InquiryItem | null>(null)
 const latestApplicationAlert = ref<ApplicationItem | null>(null)
 
@@ -1361,6 +1460,7 @@ watch(activeTab, (tab) => {
   if (tab === 'Orders') unreadOrdersCount.value = 0
   if (tab === 'Applications') unreadApplicationsCount.value = 0
   if (tab === 'Contacts') unreadContactsCount.value = 0
+  if (tab === 'Community') refreshCommunityStoryCount()
   if (tab === 'Site Settings') syncSiteSettingsForm()
 })
 
@@ -1838,6 +1938,17 @@ async function fetchInquiries() {
 // ----------------------------------------------------
 // 6. BACKEND DATA SYNC
 // ----------------------------------------------------
+async function refreshCommunityStoryCount() {
+  try {
+    const res: any = await $fetch('/api/community?all=true')
+    if (res?.success && Array.isArray(res.data)) {
+      communityStoryCount.value = res.data.length
+    }
+  } catch (err) {
+    console.warn('Could not load community story count:', err)
+  }
+}
+
 async function fetchBackendData() {
   try {
     // 1. Fetch live Blog posts
@@ -1890,6 +2001,9 @@ async function fetchBackendData() {
     await refreshEvents()
     await refreshSiteSettings()
     syncSiteSettingsForm()
+
+    // 6. Community story count for the sidebar badge
+    await refreshCommunityStoryCount()
   } catch (err) {
     console.warn('Could not sync with backend API, using cached:', err)
   }
@@ -2036,7 +2150,7 @@ usePageSeo({
     <!-- 3. Authenticated Admin Workspace -->
     <div v-else class="flex min-h-screen">
       <!-- Admin Compact Sidebar -->
-      <aside class="relative hidden w-56 shrink-0 flex-col justify-between overflow-hidden border-r border-[#1e4835] bg-[#173b2b] p-4 text-white md:flex">
+      <aside class="fixed inset-y-0 left-0 z-40 hidden w-56 shrink-0 flex-col justify-between overflow-y-auto overscroll-contain border-r border-[#1e4835] bg-[#173b2b] p-4 text-white md:flex">
         <AmbientPattern />
         <div class="relative">
           <!-- Brand Logo -->
@@ -2108,6 +2222,12 @@ usePageSeo({
               >
                 {{ unreadContactsCount > 0 ? `${unreadContactsCount} new` : openContactCount }}
               </span>
+              <span
+                v-else-if="tab === 'Community'"
+                class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold"
+              >
+                {{ communityStoryCount }}
+              </span>
             </button>
           </nav>
         </div>
@@ -2123,7 +2243,7 @@ usePageSeo({
       </aside>
 
       <!-- Main Workspace -->
-      <main class="flex-1 flex flex-col min-w-0">
+      <main class="flex min-w-0 flex-1 flex-col md:ml-56">
         <!-- Compact Top App Bar -->
         <header class="flex h-14 items-center justify-between border-b border-[#dce8d7] bg-white px-5 sm:px-6">
           <div class="flex items-center gap-3">
@@ -2149,9 +2269,26 @@ usePageSeo({
               <span class="text-[10px] text-gray-500">↗</span>
             </NuxtLink>
             <div class="flex items-center gap-2">
-              <div class="flex h-7 px-2.5 items-center justify-center rounded-md bg-[#dcebd8] text-[11px] font-bold text-[#173b2b]">
-                {{ user?.fullName || 'Admin' }}
-              </div>
+              <button
+                type="button"
+                class="flex items-center gap-2 rounded-md border border-[#cddfc9] bg-white py-0.5 pl-0.5 pr-2.5 text-[11px] font-semibold text-[#173b2b] transition hover:bg-[#edf5e9]"
+                title="Edit profile picture"
+                @click="openProfileModal"
+              >
+                <img
+                  v-if="user?.avatar"
+                  :src="user.avatar"
+                  alt="Profile picture"
+                  class="h-6 w-6 rounded-full border border-[#cddfc9] object-cover"
+                />
+                <span
+                  v-else
+                  class="flex h-6 w-6 items-center justify-center rounded-full bg-[#dcebd8] text-[10px] font-bold text-[#173b2b]"
+                >
+                  {{ (user?.fullName || 'A').charAt(0).toUpperCase() }}
+                </span>
+                <span class="hidden max-w-[130px] truncate sm:inline">{{ user?.fullName || 'Admin' }}</span>
+              </button>
               <button
                 type="button"
                 class="rounded-md border border-red-200 px-2.5 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50 transition"
@@ -3566,12 +3703,12 @@ usePageSeo({
           <!-- ============================================== -->
           <!-- 10. LANGUAGES (LOCALES JSON) TAB               -->
           <!-- ============================================== -->
-          <AdminCommunityEditor v-else-if="activeTab === 'Community Page'" @notify="notify" />
+          <AdminCommunityEditor v-else-if="activeTab === 'Community'" @notify="notify" @changed="refreshCommunityStoryCount" />
 
           <!-- ============================================== -->
           <!-- 11. ABOUT LIFECYCLE & PRINCIPLES EDITOR        -->
           <!-- ============================================== -->
-          <AdminLifecycleEditor v-else-if="activeTab === 'About Lifecycle'" @notify="notify" />
+          <AdminLifecycleEditor v-else-if="activeTab === 'About-us'" @notify="notify" />
 
           <AdminLocaleEditor v-else-if="activeTab === 'Languages (JSON)'" @notify="notify" />
         </div>
@@ -3919,147 +4056,172 @@ usePageSeo({
 
           <div class="flex-1 overflow-y-auto p-4 sm:p-5 text-xs">
             <ClientOnly>
-              <div class="mb-3 flex justify-end"><AdminLangToggle v-model="productLang" /></div>
-                <Vueform :endpoint="saveProductChangesVueform" :default="productFormValues" :key="editingProduct?.id || 'new-prod'">
+              <div class="mb-3 flex items-center justify-between gap-2">
+                <p class="text-[10px] text-[#6e8a72]">Fill in English or Amharic — at least one is required.</p>
+                <AdminLangToggle v-model="productLang" />
+              </div>
+              <Vueform :endpoint="saveProductChangesVueform" :default="productFormValues" :key="editingProduct?.id || 'new-prod'">
+                <!-- English fields -->
                 <TextElement
                   name="name"
                   label="Spirit Name *"
                   placeholder="e.g. Balezaf Dry Gin"
-                  :rules="['required']"
                   :columns="{ container: 6 }"
+                  :conditions="[productEnCondition]"
                 />
                 <TextElement
                   name="category"
                   label="Category *"
                   placeholder="e.g. London Dry Gin"
-                  :rules="['required']"
                   :columns="{ container: 6 }"
+                  :conditions="[productEnCondition]"
                 />
                 <TextElement
                   name="abv"
                   label="ABV (%) *"
                   placeholder="e.g. 40% Vol."
-                  :rules="['required']"
-                  :columns="{ container: 4 }"
+                  :columns="{ container: 6 }"
+                  :conditions="[productEnCondition]"
                 />
                 <TextElement
                   name="volume"
                   label="Volume *"
                   placeholder="e.g. 750ml"
-                  :rules="['required']"
-                  :columns="{ container: 4 }"
-                />
-                <SelectElement
-                  name="imageKey"
-                  label="Bottle Image"
-                  :items="availableImageKeys.map(k => ({ value: k, label: k.toUpperCase() }))"
-                  :columns="{ container: 4 }"
+                  :columns="{ container: 6 }"
+                  :conditions="[productEnCondition]"
                 />
                 <TextElement
                   name="tagline"
                   label="Tagline"
                   placeholder="Short hero tagline..."
+                  :conditions="[productEnCondition]"
                 />
                 <TextareaElement
                   name="note"
                   label="Card Note / Description *"
                   placeholder="Distinctive tasting summary for catalogue cards..."
                   :rows="2"
-                  :rules="['required']"
+                  :conditions="[productEnCondition]"
                 />
                 <StaticElement
                   name="tasting_heading"
                   tag="h4"
                   content="Tasting Specs"
                   size="sm"
+                  :conditions="[productEnCondition]"
                 />
                 <TextElement
                   name="aroma"
                   label="Aroma (Nose)"
                   placeholder="Wild juniper, fresh lime..."
                   :columns="{ container: 6 }"
+                  :conditions="[productEnCondition]"
                 />
                 <TextElement
                   name="palate"
                   label="Palate (Taste)"
                   placeholder="Zesty citrus, herbal pine..."
                   :columns="{ container: 6 }"
+                  :conditions="[productEnCondition]"
                 />
                 <TextElement
                   name="finish"
                   label="Finish"
                   placeholder="Crisp, lingering dry finish..."
                   :columns="{ container: 6 }"
+                  :conditions="[productEnCondition]"
                 />
                 <TextElement
                   name="serving"
                   label="Perfect Serve"
                   placeholder="Serve over ice with tonic..."
                   :columns="{ container: 6 }"
+                  :conditions="[productEnCondition]"
                 />
-                <StaticElement
-                  name="amharic_heading"
-                  tag="h4"
-                  content="Amharic Translation · አማርኛ"
-                  size="sm"
-                />
+
+                <!-- Amharic fields -->
                 <TextElement
                   name="nameAm"
                   label="Spirit Name (አማርኛ)"
                   placeholder="ለምሳሌ ባለዛፍ ደረቅ ጂን"
                   :columns="{ container: 6 }"
+                  :conditions="[productAmCondition]"
                 />
                 <TextElement
                   name="categoryAm"
                   label="Category (አማርኛ)"
                   placeholder="ለምሳሌ የለንደን ደረቅ ጂን"
                   :columns="{ container: 6 }"
+                  :conditions="[productAmCondition]"
                 />
                 <TextElement
                   name="abvAm"
                   label="ABV (አማርኛ)"
                   placeholder="ለምሳሌ 40% Vol."
                   :columns="{ container: 6 }"
+                  :conditions="[productAmCondition]"
                 />
                 <TextElement
                   name="volumeAm"
                   label="Volume (አማርኛ)"
                   placeholder="ለምሳሌ 750ml"
                   :columns="{ container: 6 }"
+                  :conditions="[productAmCondition]"
                 />
                 <TextElement
                   name="taglineAm"
                   label="Tagline (አማርኛ)"
                   placeholder="አጭር የመግቢያ መስመር..."
+                  :conditions="[productAmCondition]"
                 />
                 <TextareaElement
                   name="noteAm"
                   label="Card Note / Description (አማርኛ)"
                   placeholder="ለካታሎግ ካርዶች የጣዕም ማጠቃለያ..."
                   :rows="2"
+                  :conditions="[productAmCondition]"
+                />
+                <StaticElement
+                  name="tasting_heading_am"
+                  tag="h4"
+                  content="Tasting Specs · አማርኛ"
+                  size="sm"
+                  :conditions="[productAmCondition]"
                 />
                 <TextElement
                   name="aromaAm"
                   label="Aroma (አማርኛ)"
                   placeholder="የዱር ጁኒፐር፣ ትኩስ ሎሚ..."
                   :columns="{ container: 6 }"
+                  :conditions="[productAmCondition]"
                 />
                 <TextElement
                   name="palateAm"
                   label="Palate (አማርኛ)"
                   placeholder="የሲትረስ ጣዕም፣ የዕፅዋት መዓዛ..."
                   :columns="{ container: 6 }"
+                  :conditions="[productAmCondition]"
                 />
                 <TextElement
                   name="finishAm"
                   label="Finish (አማርኛ)"
                   placeholder="ንጹህ የሚቆይ ደረቅ መጨረሻ..."
                   :columns="{ container: 6 }"
+                  :conditions="[productAmCondition]"
                 />
                 <TextElement
                   name="servingAm"
                   label="Perfect Serve (አማርኛ)"
                   placeholder="ከበረዶ እና ቶኒክ ጋር ያቅርቡ..."
+                  :columns="{ container: 6 }"
+                  :conditions="[productAmCondition]"
+                />
+
+                <!-- Shared fields -->
+                <SelectElement
+                  name="imageKey"
+                  label="Bottle Image"
+                  :items="availableImageKeys.map(k => ({ value: k, label: k.toUpperCase() }))"
                   :columns="{ container: 6 }"
                 />
                 <CheckboxElement
@@ -4149,80 +4311,88 @@ usePageSeo({
             </div>
 
             <ClientOnly>
-              <div class="mb-3 flex justify-end"><AdminLangToggle v-model="eventLang" /></div>
-                <Vueform :endpoint="saveEventChangesVueform" :default="eventFormValues" :key="editingEventId ? `edit-evt-${editingEventId}` : 'new-evt'">
+              <div class="mb-3 flex items-center justify-between gap-2">
+                <p class="text-[10px] text-[#6e8a72]">Fill in English or Amharic — at least one is required.</p>
+                <AdminLangToggle v-model="eventLang" />
+              </div>
+              <Vueform :endpoint="saveEventChangesVueform" :default="eventFormValues" :key="editingEventId ? `edit-evt-${editingEventId}` : 'new-evt'">
+                <!-- English fields -->
                 <TextElement
                   name="title"
                   label="Event Title *"
                   placeholder="e.g. Balezaf Tasting Table"
-                  :rules="['required']"
+                  :conditions="[eventEnCondition]"
                 />
                 <TextElement
                   name="category"
                   label="Category"
                   placeholder="e.g. UPCOMING EVENT"
                   :columns="{ container: 6 }"
-                />
-                <SelectElement
-                  name="status"
-                  label="Status"
-                  :items="['Published', 'Draft', 'Archived']"
-                  :columns="{ container: 6 }"
+                  :conditions="[eventEnCondition]"
                 />
                 <TextElement
                   name="date"
                   label="Date *"
                   placeholder="e.g. 18 May 2026"
-                  :rules="['required']"
                   :columns="{ container: 6 }"
+                  :conditions="[eventEnCondition]"
                 />
                 <TextElement
                   name="place"
                   label="Location / Venue *"
                   placeholder="e.g. Balezaf House · Addis Ababa"
-                  :rules="['required']"
                   :columns="{ container: 6 }"
+                  :conditions="[eventEnCondition]"
                 />
                 <TextareaElement
                   name="text"
                   label="Event Description *"
                   placeholder="Describe the tasting, launch, or cultural gathering..."
                   :rows="3"
-                  :rules="['required']"
+                  :conditions="[eventEnCondition]"
                 />
-                <StaticElement
-                  name="amharic_heading"
-                  tag="h4"
-                  content="Amharic Translation · አማርኛ"
-                  size="sm"
-                />
+
+                <!-- Amharic fields -->
                 <TextElement
                   name="titleAm"
                   label="Event Title (አማርኛ)"
                   placeholder="ለምሳሌ የባለዛፍ የቀምሳ ጠረጴዛ"
+                  :conditions="[eventAmCondition]"
                 />
                 <TextElement
                   name="categoryAm"
                   label="Category (አማርኛ)"
                   placeholder="ለምሳሌ የሚመጣ ዝግጅት"
                   :columns="{ container: 6 }"
+                  :conditions="[eventAmCondition]"
                 />
                 <TextElement
                   name="dateAm"
                   label="Date (አማርኛ)"
                   placeholder="ለምሳሌ 18 ግንቦት 2026"
                   :columns="{ container: 6 }"
+                  :conditions="[eventAmCondition]"
                 />
                 <TextElement
                   name="placeAm"
                   label="Location / Venue (አማርኛ)"
                   placeholder="ለምሳሌ ባለዛፍ ቤት · አዲስ አበባ"
+                  :conditions="[eventAmCondition]"
                 />
                 <TextareaElement
                   name="textAm"
                   label="Event Description (አማርኛ)"
                   placeholder="ቀምሳውን፣ ማስጀመሪያውን ወይም ባህላዊ ስብሰባውን ይግለጹ..."
                   :rows="3"
+                  :conditions="[eventAmCondition]"
+                />
+
+                <!-- Shared fields -->
+                <SelectElement
+                  name="status"
+                  label="Status"
+                  :items="['Published', 'Draft', 'Archived']"
+                  :columns="{ container: 6 }"
                 />
                 <ButtonElement
                   name="submit"
@@ -4550,20 +4720,55 @@ usePageSeo({
             </div>
 
             <ClientOnly>
-              <div class="mb-3 flex justify-end"><AdminLangToggle v-model="blogLang" /></div>
-                <Vueform :endpoint="saveBlogChangesVueform" :default="blogFormValues" :key="editingBlogId ? `edit-blog-${editingBlogId}` : 'new-blog'">
+              <div class="mb-3 flex items-center justify-between gap-2">
+                <p class="text-[10px] text-[#6e8a72]">Fill in English or Amharic — at least one is required.</p>
+                <AdminLangToggle v-model="blogLang" />
+              </div>
+              <Vueform :endpoint="saveBlogChangesVueform" :default="blogFormValues" :key="editingBlogId ? `edit-blog-${editingBlogId}` : 'new-blog'">
+                <!-- English fields -->
                 <TextElement
                   name="title"
                   label="Story Title *"
                   placeholder="e.g. Highland Botanicals..."
-                  :rules="['required']"
+                  :conditions="[blogEnCondition]"
                 />
                 <SelectElement
                   name="category"
                   label="Category"
                   :items="['MAKING BALEZAF', 'SERVE NOTES', 'PEOPLE & PLACE', 'HERITAGE']"
                   :columns="{ container: 6 }"
+                  :conditions="[blogEnCondition]"
                 />
+                <TextareaElement
+                  name="text"
+                  label="Story Content / Excerpt *"
+                  placeholder="Write the journal story content here..."
+                  :rows="4"
+                  :conditions="[blogEnCondition]"
+                />
+
+                <!-- Amharic fields -->
+                <TextElement
+                  name="titleAm"
+                  label="Story Title (አማርኛ)"
+                  placeholder="ለምሳሌ የከፍተኛው ተራራ እጽዋት..."
+                  :conditions="[blogAmCondition]"
+                />
+                <TextElement
+                  name="categoryAm"
+                  label="Category (አማርኛ)"
+                  placeholder="ለምሳሌ ባለዛፍን ማዘጋጀት"
+                  :conditions="[blogAmCondition]"
+                />
+                <TextareaElement
+                  name="textAm"
+                  label="Story Content / Excerpt (አማርኛ)"
+                  placeholder="የጆርናል ታሪኩን ይጻፉ..."
+                  :rows="4"
+                  :conditions="[blogAmCondition]"
+                />
+
+                <!-- Shared fields -->
                 <SelectElement
                   name="status"
                   label="Status"
@@ -4582,35 +4787,6 @@ usePageSeo({
                   placeholder="e.g. 12 April 2026"
                   :rules="['required']"
                   :columns="{ container: 6 }"
-                />
-                <TextareaElement
-                  name="text"
-                  label="Story Content / Excerpt *"
-                  placeholder="Write the journal story content here..."
-                  :rows="4"
-                  :rules="['required']"
-                />
-                <StaticElement
-                  name="amharic_heading"
-                  tag="h4"
-                  content="Amharic Translation · አማርኛ"
-                  size="sm"
-                />
-                <TextElement
-                  name="titleAm"
-                  label="Story Title (አማርኛ)"
-                  placeholder="ለምሳሌ የከፍተኛው ተራራ እጽዋት..."
-                />
-                <TextElement
-                  name="categoryAm"
-                  label="Category (አማርኛ)"
-                  placeholder="ለምሳሌ ባለዛፍን ማዘጋጀት"
-                />
-                <TextareaElement
-                  name="textAm"
-                  label="Story Content / Excerpt (አማርኛ)"
-                  placeholder="የጆርናል ታሪኩን ይጻፉ..."
-                  :rows="4"
                 />
                 <ButtonElement
                   name="submit"
@@ -4886,6 +5062,114 @@ usePageSeo({
                 @click="handleImport"
               >
                 Apply JSON
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- ============================================== -->
+    <!-- MODAL: MY PROFILE / PROFILE PICTURE            -->
+    <!-- ============================================== -->
+    <Teleport to="body">
+      <div
+        v-if="isProfileModalOpen"
+        class="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-4"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-xs" @click="closeProfileModal"></div>
+
+        <div class="relative z-10 w-full max-w-sm overflow-hidden rounded-xl border border-[#cddfc9] bg-white text-[#173b2b] shadow-2xl">
+          <div class="flex items-center justify-between border-b border-[#e5efe2] bg-[#f8faf6] px-5 py-3">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-[#547959]">Account</p>
+              <h2 class="text-sm font-bold text-[#173b2b]">My Profile</h2>
+            </div>
+            <button
+              type="button"
+              class="flex h-7 w-7 items-center justify-center rounded-md text-xs text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+              @click="closeProfileModal"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div class="space-y-4 p-5 text-xs">
+            <div class="flex flex-col items-center gap-3">
+              <div class="relative">
+                <img
+                  v-if="profileAvatar"
+                  :src="profileAvatar"
+                  alt="Profile picture preview"
+                  class="h-24 w-24 rounded-full border-4 border-[#edf4eb] object-cover"
+                />
+                <div
+                  v-else
+                  class="flex h-24 w-24 items-center justify-center rounded-full border-4 border-[#edf4eb] bg-[#dcebd8] text-2xl font-bold text-[#173b2b]"
+                >
+                  {{ (user?.fullName || 'A').charAt(0).toUpperCase() }}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  class="rounded-md border border-[#cddfc9] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#173b2b] hover:bg-[#edf5e9]"
+                  :disabled="isUploadingProfileImg"
+                  @click="profileFileInput?.click()"
+                >
+                  📷 {{ isUploadingProfileImg ? 'Processing…' : profileAvatar ? 'Change Photo' : 'Upload Photo' }}
+                </button>
+                <button
+                  v-if="profileAvatar"
+                  type="button"
+                  class="rounded-md px-2.5 py-1.5 text-[11px] font-semibold text-red-600 hover:bg-red-50"
+                  @click="removeProfileAvatar"
+                >
+                  Remove
+                </button>
+              </div>
+              <input
+                ref="profileFileInput"
+                type="file"
+                accept="image/*"
+                class="hidden"
+                @change="handleProfileImageUpload"
+              />
+            </div>
+
+            <div class="space-y-2 rounded-lg border border-[#dce8d7] bg-[#fbfdfa] p-3">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-[#547959]">Name</p>
+                <p class="mt-0.5 font-semibold text-[#173b2b]">{{ user?.fullName || '—' }}</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-[#547959]">Email</p>
+                <p class="mt-0.5 break-all text-[#355944]">{{ user?.email || '—' }}</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-[#547959]">Role</p>
+                <p class="mt-0.5 text-[#355944]">{{ user?.role || '—' }}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 border-t border-gray-100 pt-3">
+              <button
+                type="button"
+                class="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-100"
+                @click="closeProfileModal"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                class="rounded-md bg-[#173b2b] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#2b593a] disabled:cursor-not-allowed disabled:opacity-60"
+                :disabled="isSavingProfile || isUploadingProfileImg"
+                @click="saveProfileAvatar"
+              >
+                {{ isSavingProfile ? 'Saving…' : 'Save Photo' }}
               </button>
             </div>
           </div>

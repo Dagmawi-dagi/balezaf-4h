@@ -139,7 +139,7 @@ function startAutoRotate() {
   if (autoRotateTimer) clearInterval(autoRotateTimer)
   autoRotateTimer = setInterval(() => {
     if (isAutoRotating.value) nextBottle()
-  }, 3600)
+  }, 2600)
 }
 
 function stopAutoRotate() {

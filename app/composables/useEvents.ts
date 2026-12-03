@@ -18,17 +18,20 @@ export interface EventItem {
   sortOrder?: number
 }
 
-/** Applies Amharic event fields with an English fallback. */
+/** Applies the selected language with a fallback to the other language. */
 export function localizeEvent(event: EventItem, isAmharic: boolean): EventItem {
-  if (!isAmharic) return event
-  const pick = (am: string | undefined, en: string) => (am && am.trim() ? am : en)
+  const pick = (primary?: string, fallback?: string) =>
+    primary && primary.trim() ? primary : (fallback || '')
+  const localized = (en?: string, am?: string) =>
+    isAmharic ? pick(am, en) : pick(en, am)
+
   return {
     ...event,
-    title: pick(event.titleAm, event.title),
-    date: pick(event.dateAm, event.date),
-    place: pick(event.placeAm, event.place),
-    category: pick(event.categoryAm, event.category),
-    text: pick(event.textAm, event.text),
+    title: localized(event.title, event.titleAm),
+    date: localized(event.date, event.dateAm),
+    place: localized(event.place, event.placeAm),
+    category: localized(event.category, event.categoryAm),
+    text: localized(event.text, event.textAm),
   }
 }
 

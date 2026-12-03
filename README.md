@@ -1,25 +1,23 @@
 # Balezaf Alcohol & Liquors Factory PLC
 
-Company website and content/admin portal for Balezaf Alcohol & Liquors Factory PLC, an Ethiopian spirits producer based in Addis Ababa.
-
-The site presents the product range, distillery story, journal, events, and careers, and includes an admin workspace for managing blog posts, job vacancies, applications, testimonials, products, events, and customer inquiries.
+Company website and admin workspace for an Ethiopian spirits producer based in Addis Ababa. The public site presents products, the distillery story, community work, journal posts, events, and careers. The `/admin` workspace manages all of that content plus customer inquiries and job applications.
 
 ## Stack
 
-- **Nuxt 4 / Vue 3** with SSR
-- **Tailwind CSS 4**
+- **Nuxt 4 / Vue 3** with SSR and Nitro server routes
+- **Tailwind CSS 4** for styling
 - **Vueform** for forms
 - **PostgreSQL** with **Prisma 6**
-- **JWT + bcrypt** authentication
-- **Nitro** server API routes under `server/api`
+- **JWT + bcrypt** authentication (HttpOnly cookie `balezaf_token`)
+- **WebSocket** (`/_ws`) for real-time admin notifications
+
+This repository uses **npm** only. `package-lock.json` is the single lockfile, and `.npmrc` sets `legacy-peer-deps` for the Nuxt/Vueform dependency graph.
 
 ## Requirements
 
 - Node.js 20+
 - npm 10+
 - PostgreSQL 14+
-
-This repository uses **npm** exclusively. `package-lock.json` is the single lockfile; do not add a second package-manager lockfile. The committed `.npmrc` enables `legacy-peer-deps` so a clean `npm install` resolves the Nuxt/Vueform dependency graph.
 
 ## Local setup
 
@@ -28,189 +26,153 @@ npm install
 cp .env.example .env
 ```
 
-Set at least these values in `.env`:
+Set these in `.env`:
 
 ```env
 DATABASE_URL="postgresql://user:password@localhost:5432/balezaf?schema=public"
 JWT_SECRET="a-long-random-secret"
-NUXT_PUBLIC_SITE_URL="https://your-domain.example"
+NUXT_PUBLIC_SITE_URL="http://localhost:3000"   # public origin in production
 ```
 
-`NUXT_PUBLIC_SITE_URL` is optional locally but should be set in production so canonical links, Open Graph URLs, `robots.txt`, and `sitemap.xml` use the public domain.
+Optional:
 
-Then prepare the database:
+```env
+UPLOAD_DIR="/var/lib/balezaf/uploads"   # defaults to ./.data/uploads
+ADMIN_EMAIL="admin@balezaf.et"
+ADMIN_PASSWORD="a-long-random-password"
+SEED_DEMO_INQUIRIES=true                # force demo inquiries on/off
+```
+
+Prepare the database and start the app:
 
 ```bash
-npx prisma generate
-npx prisma migrate deploy   # fresh databases
-npx prisma db push          # only for an existing schema during development
-npm run prisma:seed         # optional demo content
+npm run prisma:generate
+npm run prisma:migrate      # prisma migrate deploy
+npm run prisma:seed         # optional demo content + admin account
 npm run dev
 ```
 
 The site runs at `http://127.0.0.1:3000`; the admin workspace is at `/admin`.
 
-## Admin account
-
-The seed script creates an admin from these optional environment variables:
-
-```env
-ADMIN_EMAIL="admin@balezaf.et"
-ADMIN_PASSWORD="a-long-random-password"
-```
-
-If `ADMIN_PASSWORD` is omitted, the seed uses a development-only default and prints a warning. Do not use the default in production.
-
-The seed also creates realistic demo inquiries (home, contact, and order sources across all workflow states) so the admin **Inquiries** tab is populated for demos. They are skipped automatically when `NODE_ENV=production`; force or suppress them with:
-
-```env
-SEED_DEMO_INQUIRIES=true   # include demo inquiries in production
-SEED_DEMO_INQUIRIES=false  # always skip demo inquiries
-```
-
-Reset an existing password with:
+If `ADMIN_PASSWORD` is omitted, the seed uses a development-only default and prints a warning. Reset a password with:
 
 ```bash
 npm run admin:reset-password -- admin@balezaf.et "a-new-long-password"
 ```
 
-New admin/editor accounts can be created through `POST /api/auth/register` while authenticated as an admin.
-
-## Applicant file uploads
-
-Applicant files are stored on the server’s filesystem by default:
+## Project structure
 
 ```text
-./.data/uploads
+app/
+  pages/          Public routes (index, about, products, events, news, blog,
+                  community, careers, contact, order, post-vacancy) and admin.vue
+  components/     Shared UI, public sections, and admin editors
+  composables/    Client data/auth patterns (useProducts, useEvents, useAuth, ...)
+  locales/        en.json and am.json translation defaults
+  data/           Bundled fallback/seed content (products, events, testimonials, community)
+  assets/         Product images and global CSS
+server/
+  api/            REST endpoints grouped by resource
+  routes/         robots.txt, sitemap.xml, and the /_ws socket
+  utils/          Prisma, auth/JWT, uploads, content mapping, site settings
+prisma/
+  schema.prisma   Database models
+  migrations/     Migration history
+  seed.ts         Demo/admin seeding
+public/           Favicons, fonts, static images
 ```
 
-Override this with `UPLOAD_DIR`. Files are **not** publicly served. Admin users download them through the authenticated route:
+Data flows in one direction: **page → composable → API route → Prisma → PostgreSQL**, with admin editors writing back through the same composables.
 
-```text
-GET /api/uploads/:fileId
-```
+## Feature development workflow
 
-Limits:
+Use this path when adding or changing a content feature.
 
-- 5 files per application
-- 10 MB per file
-- 25 MB total per application
-- Allowed types: PDF, DOC, DOCX, JPG, JPEG, PNG, WEBP
+1. **Model it in Prisma** — add fields/models to `prisma/schema.prisma`, then create a migration:
 
-For a serverless deployment (for example Vercel), replace the local storage helper with S3-compatible object storage. Local disk writes are not durable on serverless platforms.
+   ```bash
+   npx prisma migrate dev --name <feature_name>
+   npm run prisma:generate
+   ```
 
-## Database
+   Use bilingual pairs (`title` / `titleAm`, etc.) for user-facing text and `sortOrder` / `isPublished` where the admin needs ordering or drafts.
 
-The Prisma schema is in `prisma/schema.prisma`.
+2. **Add server mapping helpers** — normalize and validate request bodies in `server/utils/content.ts` or a resource-specific util (for example `community.ts`, `about-sections.ts`). Trim, clamp lengths, and default missing values here.
 
-```bash
-npx prisma migrate dev --name <name>   # create a migration during development
-npx prisma migrate deploy              # apply migrations in production
-npx prisma studio                      # inspect data
-```
+3. **Create the API routes** in `server/api/<resource>/`:
+   - `index.get.ts` — list; return published rows publicly, all rows when `?all=true` and the caller is an admin.
+   - `index.post.ts` — create; call `requireAdmin`, validate, return `{ success, data }`.
+   - `[id].put.ts` / `[id].delete.ts` — update/delete.
+   - `reset.post.ts` — restore bundled defaults when the feature has seed JSON.
+
+   Guard admin-only routes with `requireAdmin(event)` from `server/utils/auth.ts`. Validate that at least one language is filled on both client and server.
+
+4. **Add a composable** in `app/composables/use<Feature>.ts`:
+   - Wrap `useAsyncData` for SSR-friendly reads.
+   - Fall back to `app/data/<feature>.json` if the API is unreachable.
+   - Expose `refresh`, `add*`, `update*`, `delete*`, and optionally `reset*`.
+   - Include a `localize*` helper that picks Amharic with an English fallback.
+
+5. **Build the public UI** in `app/pages/` and `app/components/`. Render through the composable so admin edits appear without a redeploy. Use `usePageSeo` for title, description, canonical URL, and Open Graph tags.
+
+6. **Wire up the admin editor**:
+   - Add the tab name to `tabs` in `app/pages/admin.vue` and render its editor with `v-else-if="activeTab === '<Tab>'"`.
+   - Use the existing `Admin*Editor.vue` pattern: list rows, create/edit modal, English/አማርኛ toggle (`AdminLangToggle.vue`), and at-least-one-language validation.
+   - Emit `notify` for toasts and `changed` when counts need refreshing.
+   - Keep destructive actions behind `confirm()`.
+
+7. **Seed defaults** — put initial content in `app/data/<feature>.json`, import it in `prisma/seed.ts`, and expose a reset route so admins can restore it. Some resources also seed lazily on first read.
+
+8. **Verify** — run `npm run build`. The build covers type checking, SSR, and Nitro route compilation.
+
+### Quick example: adding a "Partners" feature
+
+`Partners` table in `schema.prisma` → `server/api/partners/` CRUD → `usePartners.ts` → `/partners` page → `AdminPartnersEditor.vue` + a `Partners` tab in `admin.vue` → `app/data/partners.json` + seed.
+
+## Localization
+
+- Translation defaults live in `app/locales/en.json` and `app/locales/am.json`.
+- Admin overrides are stored in the `site_settings` table and deep-merged over the bundled defaults by `useLanguage`.
+- Editors are available under **Languages (JSON)** in the admin workspace.
+- Database content uses paired columns (`title` / `titleAm`) or bilingual JSON (`content.en` / `content.am`). The UI always falls back to the other language when one is empty.
+
+## Admin workspace
+
+The sidebar is fixed to the left and scrolls independently. Tabs:
+
+**Products · Testimonials · Overview · Events · Blog posts · Job vacancies · Applications · Orders · Contacts · Community · About-us · Site Settings · Languages (JSON)**
+
+- **Community** shows the live story count in the sidebar. Story cards are managed in `AdminCommunityEditor.vue`.
+- **About-us** manages the About page sections in `AdminLifecycleEditor.vue`. Sections always use the **Principles** layout (highlights + metrics); there is no layout selector.
+- **Orders**, **Contacts**, and **Applications** show live unread badges and receive WebSocket notifications.
+
+## Inquiries and real-time notifications
+
+Public contact, home, and order submissions go to `POST /api/inquiries` and are stored in PostgreSQL. Admin sessions connect to `/_ws`, which requires the `balezaf_token` cookie. New inquiries appear immediately with a toast, and admins can enable browser notifications and an alert tone per device.
+
+The event bus is in-process memory, so multiple app instances would need a shared adapter such as Redis.
+
+## Applicant uploads
+
+Files are stored on disk at `./.data/uploads` by default (`UPLOAD_DIR` overrides this). They are not publicly served; admins download them through `GET /api/uploads/:fileId`.
+
+Limits: 5 files per application, 10 MB per file, 25 MB total. Allowed types: PDF, DOC, DOCX, JPG, JPEG, PNG, WEBP. Serverless deployments should replace local disk storage with S3-compatible storage.
+
+## Authentication
+
+- `POST /api/auth/login` sets the HttpOnly `balezaf_token` cookie.
+- `GET /api/auth/me` returns the current user, including `avatar`.
+- `PUT /api/auth/profile` updates name, password, and profile picture.
+- `POST /api/auth/register` creates admin/editor accounts and requires an admin session.
+- `POST /api/auth/logout` clears the cookie.
 
 ## Production
 
 ```bash
 npm install
 npm run build
-```
-
-Start the server with the required environment variables exported:
-
-```bash
-set -a
-source .env
-set +a
+set -a && source .env && set +a
 node .output/server/index.mjs
 ```
 
-The built server does **not** load `.env` automatically. Make sure the deployment platform injects `DATABASE_URL`, `JWT_SECRET`, and `UPLOAD_DIR` (if used).
-
-## Project layout
-
-```text
-app/
-  pages/          Public pages and /admin
-  components/     Header, footer, product and hero components
-  composables/    Auth, products, events, testimonials, language, feedback
-  locales/        English and Amharic translations
-  data/           Seed content (products, events, testimonials)
-server/
-  api/            Auth, blog, vacancy, application, upload, content APIs
-  routes/         Nitro routes, including the real-time `/_ws` socket
-  utils/          Prisma, JWT, auth, upload storage, inquiry broadcast
-prisma/
-  schema.prisma   Database models
-  migrations/     Database migration history
-  seed.ts         Demo data
-```
-
-## Customer inquiries and real-time notifications
-
-Contact-page, home-page, and order-form submissions are stored in PostgreSQL and shown in the admin **Inquiries** tab. Public submissions use `POST /api/inquiries`; listing, updates, and deletion require an admin session.
-
-The admin workspace connects to a WebSocket at `/_ws` while an administrator is signed in. When a new inquiry is saved, connected admin sessions receive an immediate toast notification and the inquiry is added to the table without a page refresh. The socket requires the `balezaf_token` admin cookie and rejects unauthenticated upgrade requests.
-
-Admins can also:
-
-- Enable browser notifications and an alert tone for new inquiries (per device, stored in `localStorage`).
-- Assign an inquiry to a person or team and keep internal follow-up notes.
-- Mark an inquiry as responded, which records `repliedAt`.
-- Filter by status and source, and export the filtered list to CSV.
-
-Real-time events are held in process memory, so they work on a single server instance. Running multiple app instances requires a shared pub/sub adapter such as Redis.
-
-## Events, SEO, and discovery
-
-Published events are managed in the admin **Events** tab and appear on the public `/events` page, the journal, and the home page. The site also provides:
-
-- `robots.txt` with the admin and API paths disallowed
-- `sitemap.xml` covering the main public pages
-- Canonical URLs and Open Graph/Twitter metadata through `usePageSeo`
-- JSON-LD structured data for the events listing
-
-Set `NUXT_PUBLIC_SITE_URL` so all generated URLs point at the production domain.
-
-## Page content management
-
-The public **Community** page and the **Manufacturing Lifecycle** / **Objective, Vision & Purpose** tabs on the About page are managed from the admin workspace, so edits appear on the live site without a redeploy.
-
-### Community Page (`/admin` → Community Page)
-
-The Community page is a database-backed list of **Initiative Story Cards**, following the same pattern as Blog posts and Events:
-
-- **Table** (`prisma/schema.prisma`): `community_stories` — one row per story card, with bilingual title, badge, location, description, image, impact statistics, `sortOrder`, and `isPublished`.
-- **API**:
-  - `GET /api/community` — public list of published story cards
-  - `GET /api/community?all=true` — admin view, including unpublished cards
-  - `POST /api/community` — create a story card
-  - `PUT|DELETE /api/community/:id` — update/delete a story card
-  - `POST /api/community/reset` — restore the bundled defaults
-- **Defaults**: `app/data/community.json`. The table is seeded from this file the first time the list is requested (or via `npm run prisma:seed`).
-
-Admins can create as many story cards as needed, and edit, reorder, or remove them. Each field is edited per language with the English / አማርኛ toggle, and **Save All Changes** writes both languages to the database.
-
-The community hero copy (eyebrow, title, description, CTA labels) is edited from **Languages (JSON)** in the admin workspace. The hero statistics are hard-coded in `app/pages/community.vue`.
-
-### About Page Sections (`/admin` → About Lifecycle)
-
-The tabbed sections on the About page are database-backed and fully dynamic. Each row is one **heading + tabs + content card** section:
-
-- **Table** (`prisma/schema.prisma`): `about_sections` — bilingual `content` JSON, a `variant` (`process` or `principles`), `sortOrder`, and `isPublished`.
-- **API**:
-  - `GET /api/about-sections` — public list of published sections
-  - `GET /api/about-sections?all=true` — admin view, including drafts
-  - `POST /api/about-sections` — create a section
-  - `PUT|DELETE /api/about-sections/:id` — update/delete a section
-  - `POST /api/about-sections/reset` — restore the defaults
-- **Defaults**: generated from the current locale bundle (`about.lifecycle` and `about.pillars`) the first time the table is populated, so existing content is preserved. `npm run prisma:seed` also seeds it.
-
-Admins can create **as many sections as needed**, and edit, reorder, or remove them. Each section has:
-
-- Section heading (eyebrow, title, italic title, subtitle)
-- Card and navigation labels (stage/standards heading, previous/next, "of", blueprint title/description, link label + URL)
-- Any number of tabs (step, tab label, category, title, summary, description, tag, bullet list, and metrics)
-- A layout variant: **Process** (standards + technical metric strip) or **Principles** (highlights + per-tab metrics)
-
-Each field is edited per language with the English / አማርኛ toggle. Tabs, ordering, and layout are shared between languages. The public `/about` page renders every published section in order.
+The built server does not load `.env` automatically — inject `DATABASE_URL`, `JWT_SECRET`, `NUXT_PUBLIC_SITE_URL`, and `UPLOAD_DIR` from the platform. Set `NUXT_PUBLIC_SITE_URL` so canonical links, `robots.txt`, and `sitemap.xml` use the public domain.

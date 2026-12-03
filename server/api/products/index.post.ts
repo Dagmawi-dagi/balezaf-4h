@@ -8,8 +8,11 @@ export default defineEventHandler(async (event) => {
   const body = await readBody(event)
   const data = toProductData(body)
 
-  if (!data.name) {
-    throw createError({ statusCode: 400, statusMessage: 'Product name is required.' })
+  if (!data.name && !data.nameAm) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Product name is required in English or Amharic.',
+    })
   }
 
   const requestedId = body?.id ? String(body.id).trim() : ''

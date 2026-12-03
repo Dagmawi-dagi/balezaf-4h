@@ -44,6 +44,9 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'en' },
       title: 'Balezaf Alcohol & Liquors Factory PLC',
       link: [
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
         { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/dm-sans-latin.woff2', crossorigin: 'anonymous' },
         { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/playfair-latin.woff2', crossorigin: 'anonymous' },
         { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/playfair-italic-latin.woff2', crossorigin: 'anonymous' },
@@ -53,6 +56,7 @@ export default defineNuxtConfig({
           name: 'description',
           content: 'Authentic Ethiopian spirits, signature gins, vodkas, and craft liqueurs distilled in Addis Ababa.',
         },
+        { name: 'theme-color', content: '#173b2b' },
       ],
     },
   },

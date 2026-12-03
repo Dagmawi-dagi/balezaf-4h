@@ -11,8 +11,8 @@ export interface ContactSettings {
 }
 
 export const DEFAULT_CONTACT_SETTINGS: ContactSettings = {
-  primaryPhone: '+251 914 300 007',
-  secondaryPhone: '+251 914 705 089',
+  primaryPhone: '+251 911 220 344',
+  secondaryPhone: '+251 914 705 766',
   email: 'balezafalcohol@gmail.com',
   address: 'Addis Ababa, Ethiopia',
   addressAm: 'አዲስ አበባ፣ ኢትዮጵያ',

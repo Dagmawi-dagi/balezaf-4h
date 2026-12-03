@@ -39,7 +39,8 @@ function clone<T>(value: T): T {
 function applyToForm(section: AboutSection) {
   const data = clone(section)
   form.id = data.id
-  form.variant = data.variant
+  // The About page always uses the Principles layout now.
+  form.variant = 'principles'
   form.sortOrder = data.sortOrder
   form.isPublished = data.isPublished
   form.content = data.content
@@ -236,11 +237,8 @@ async function handleReset() {
         >
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="rounded bg-[#edf4eb] px-2 py-0.5 text-[10px] font-semibold text-[#285736]">
-                {{ section.variant === 'principles' ? 'Principles layout' : 'Process layout' }}
-              </span>
               <span class="text-[11px] text-[#6d8a71]">
-                · {{ section.content.en.tabs.length }} tabs
+                {{ section.content.en.tabs.length }} tabs
               </span>
               <span
                 class="rounded px-1.5 py-0.5 text-[9px] font-bold"
@@ -349,18 +347,11 @@ async function handleReset() {
               v-if="activeLang === 'am'"
               class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-800"
             >
-              You are editing the Amharic copy. Tabs, order, and layout are shared between languages.
+              You are editing the Amharic copy. Tabs and order are shared between languages.
             </div>
 
-            <!-- Layout + status -->
+            <!-- Status -->
             <div class="grid gap-3 sm:grid-cols-2">
-              <label class="block">
-                <span class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#547959]">Section Layout</span>
-                <select v-model="form.variant" class="w-full rounded-md border border-[#d4e2d0] bg-white px-2.5 py-1.5 text-xs">
-                  <option value="process">Process (specs + technical metrics)</option>
-                  <option value="principles">Principles (highlights + metrics)</option>
-                </select>
-              </label>
               <label class="block">
                 <span class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#547959]">Status</span>
                 <select v-model="form.isPublished" class="w-full rounded-md border border-[#d4e2d0] bg-white px-2.5 py-1.5 text-xs">
@@ -397,26 +388,9 @@ async function handleReset() {
             <section class="rounded-lg border border-[#dce8d7] bg-[#fbfdfa] p-3">
               <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#547959]">Card &amp; Navigation Labels</h3>
               <div class="mt-2 grid gap-2.5 sm:grid-cols-2">
-                <label v-if="form.variant === 'process'" class="block">
-                  <span class="mb-1 block text-[10px] font-bold uppercase text-[#547959]">Stage Label</span>
-                  <input v-model="activeContent.stageLabel" type="text" class="w-full rounded-md border border-[#d4e2d0] bg-white px-2 py-1 text-xs" />
-                </label>
                 <label class="block">
-                  <span class="mb-1 block text-[10px] font-bold uppercase text-[#547959]">
-                    {{ form.variant === 'process' ? 'Standards Heading' : 'Highlights Heading' }}
-                  </span>
-                  <input
-                    v-if="form.variant === 'process'"
-                    v-model="activeContent.standardsHeading"
-                    type="text"
-                    class="w-full rounded-md border border-[#d4e2d0] bg-white px-2 py-1 text-xs"
-                  />
-                  <input
-                    v-else
-                    v-model="activeContent.highlightsHeading"
-                    type="text"
-                    class="w-full rounded-md border border-[#d4e2d0] bg-white px-2 py-1 text-xs"
-                  />
+                  <span class="mb-1 block text-[10px] font-bold uppercase text-[#547959]">Highlights Heading</span>
+                  <input v-model="activeContent.highlightsHeading" type="text" class="w-full rounded-md border border-[#d4e2d0] bg-white px-2 py-1 text-xs" />
                 </label>
                 <label class="block">
                   <span class="mb-1 block text-[10px] font-bold uppercase text-[#547959]">Previous Button</span>
@@ -445,33 +419,6 @@ async function handleReset() {
                 <label class="block sm:col-span-2">
                   <span class="mb-1 block text-[10px] font-bold uppercase text-[#547959]">Blueprint Description</span>
                   <textarea v-model="activeContent.blueprintDesc" rows="2" class="w-full resize-y rounded-md border border-[#d4e2d0] bg-white px-2 py-1 text-xs"></textarea>
-                </label>
-              </div>
-
-              <div v-if="form.variant === 'process'" class="mt-3 grid gap-2.5 border-t border-[#edf3eb] pt-2 sm:grid-cols-2">
-                <label class="block">
-                  <span class="mb-1 block text-[10px] font-bold uppercase text-[#547959]">Metric 1 Label</span>
-                  <input v-model="activeContent.validationLabel" type="text" class="w-full rounded-md border border-[#d4e2d0] bg-white px-2 py-1 text-xs" />
-                </label>
-                <label class="block">
-                  <span class="mb-1 block text-[10px] font-bold uppercase text-[#547959]">Metric 1 Value</span>
-                  <input v-model="activeContent.validationValue" type="text" class="w-full rounded-md border border-[#d4e2d0] bg-white px-2 py-1 text-xs" />
-                </label>
-                <label class="block">
-                  <span class="mb-1 block text-[10px] font-bold uppercase text-[#547959]">Metric 2 Label</span>
-                  <input v-model="activeContent.atmosphereLabel" type="text" class="w-full rounded-md border border-[#d4e2d0] bg-white px-2 py-1 text-xs" />
-                </label>
-                <label class="block">
-                  <span class="mb-1 block text-[10px] font-bold uppercase text-[#547959]">Metric 2 Value</span>
-                  <input v-model="activeContent.atmosphereValue" type="text" class="w-full rounded-md border border-[#d4e2d0] bg-white px-2 py-1 text-xs" />
-                </label>
-                <label class="block">
-                  <span class="mb-1 block text-[10px] font-bold uppercase text-[#547959]">Metric 3 Label</span>
-                  <input v-model="activeContent.retentionLabel" type="text" class="w-full rounded-md border border-[#d4e2d0] bg-white px-2 py-1 text-xs" />
-                </label>
-                <label class="block">
-                  <span class="mb-1 block text-[10px] font-bold uppercase text-[#547959]">Metric 3 Value</span>
-                  <input v-model="activeContent.retentionValue" type="text" class="w-full rounded-md border border-[#d4e2d0] bg-white px-2 py-1 text-xs" />
                 </label>
               </div>
             </section>
@@ -538,7 +485,7 @@ async function handleReset() {
                     </label>
                     <label class="block sm:col-span-2">
                       <span class="mb-1 block text-[10px] font-bold uppercase text-[#547959]">
-                        {{ form.variant === 'process' ? 'Standards (one per line)' : 'Highlights (one per line)' }}
+                        Highlights (one per line)
                       </span>
                       <textarea
                         :value="bulletsText(tabIdx)"

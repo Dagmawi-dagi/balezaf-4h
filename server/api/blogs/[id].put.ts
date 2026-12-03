@@ -38,6 +38,25 @@ export default defineEventHandler(async (event) => {
     isPublished,
   } = body || {}
 
+  const nextTitle = title !== undefined ? String(title).trim() : existing.title
+  const nextTitleAm = titleAm !== undefined ? String(titleAm).trim() : existing.titleAm
+  const nextContent = content !== undefined ? String(content) : existing.content
+  const nextContentAm = contentAm !== undefined ? String(contentAm) : (existing.contentAm || '')
+
+  if (!nextTitle && !nextTitleAm) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Story title is required in English or Amharic.',
+    })
+  }
+
+  if (!nextContent && !nextContentAm) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Story content is required in English or Amharic.',
+    })
+  }
+
   const updated = await prisma.blogPost.update({
     where: { id },
     data: {

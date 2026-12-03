@@ -53,7 +53,7 @@ export default defineEventHandler(async (event) => {
 
   return {
     success: true,
-    user: tokenPayload,
+    user: { ...tokenPayload, avatar: user.avatar || null },
     token,
   }
 })

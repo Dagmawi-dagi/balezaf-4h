@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, watch } from 'vue'
+import AmbientPattern from '~/components/AmbientPattern.vue'
 import { useLanguage } from '~/composables/useLanguage'
 
 const { t } = useLanguage()
@@ -104,6 +105,8 @@ onBeforeUnmount(() => {
             class="relative z-10 flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-[2rem] border border-[#dce8d7] bg-[#fffdf9] text-[#173b2b] shadow-[0_25px_60px_-15px_rgba(23,59,43,0.35)] md:flex-row"
             @click.stop
           >
+
+
             <!-- Close Button (Top right on mobile, top right on desktop) -->
             <button
               type="button"
@@ -126,6 +129,8 @@ onBeforeUnmount(() => {
               class="relative flex shrink-0 items-center justify-center overflow-hidden bg-gradient-to-b from-[#143d2a] via-[#1a4a34] to-[#123624] p-8 md:w-[44%]"
             >
               <!-- Dynamic radial glow matching product color -->
+                          <!-- Subtle ambient dot pattern behind the modal content -->
+            <AmbientPattern color="#07bf9b" />
               <div
                 class="absolute h-56 w-56 rounded-full blur-[70px] opacity-70"
                 :style="{ backgroundColor: product.glowColor || 'rgba(129,171,113,0.45)' }"
@@ -157,7 +162,7 @@ onBeforeUnmount(() => {
             </div>
 
             <!-- Right Content Column: Detailed Product Profile -->
-            <div class="flex flex-1 flex-col justify-between overflow-y-auto p-6 sm:p-8">
+            <div class="relative z-10 flex flex-1 flex-col justify-between overflow-y-auto p-6 sm:p-8">
               <div>
                 <!-- Metadata unboxed strip -->
                 <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#54715a]">

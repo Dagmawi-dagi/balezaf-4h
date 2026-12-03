@@ -19,8 +19,11 @@ export default defineEventHandler(async (event) => {
   const body = await readBody(event)
   const data = toProductData({ ...existing, ...body })
 
-  if (!data.name) {
-    throw createError({ statusCode: 400, statusMessage: 'Product name is required.' })
+  if (!data.name && !data.nameAm) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Product name is required in English or Amharic.',
+    })
   }
 
   const product = await prisma.product.update({

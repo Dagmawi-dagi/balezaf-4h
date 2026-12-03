@@ -30,6 +30,7 @@ interface NewsItem {
   textAm?: string
   place?: string
   fullContent?: string
+  isUpcoming?: boolean
 }
 
 const fallbackImage = '/images/blog-bg.webp'
@@ -86,13 +87,34 @@ function formatDate(isoString: string, amharic = false): string {
   }
 }
 
+function pickLocalized(primary?: string, fallback?: string): string {
+  return primary && primary.trim() ? primary : (fallback || '')
+}
+
+function parseEventTimestamp(date?: string): number | null {
+  if (!date) return null
+  const parsed = new Date(date)
+  return Number.isNaN(parsed.getTime()) ? null : parsed.getTime()
+}
+
+/**
+ * An event counts as upcoming when its date is today or later. Unparseable
+ * dates are treated as upcoming so they are never hidden by mistake.
+ */
+function isEventUpcoming(event: { date?: string; dateAm?: string }): boolean {
+  const timestamp = parseEventTimestamp(event.date) ?? parseEventTimestamp(event.dateAm)
+  if (timestamp === null) return true
+  const endOfToday = new Date()
+  endOfToday.setHours(23, 59, 59, 999)
+  return timestamp >= endOfToday.getTime()
+}
+
 function localizeDefaultPost(post: NewsItem, amharic: boolean): NewsItem {
-  if (!amharic) return post
   return {
     ...post,
-    category: post.categoryAm || post.category,
-    title: post.titleAm || post.title,
-    text: post.textAm || post.text,
+    category: amharic ? pickLocalized(post.categoryAm, post.category) : pickLocalized(post.category, post.categoryAm),
+    title: amharic ? pickLocalized(post.titleAm, post.title) : pickLocalized(post.title, post.titleAm),
+    text: amharic ? pickLocalized(post.textAm, post.text) : pickLocalized(post.text, post.textAm),
   }
 }
 
@@ -121,15 +143,16 @@ const posts = computed<NewsItem[]>(() => {
   }
 
   return raw.map((p: any) => {
-    const content = (amharic && p.contentAm) || p.content || ''
+    const content = amharic ? pickLocalized(p.contentAm, p.content) : pickLocalized(p.content, p.contentAm)
+    const excerpt = amharic ? pickLocalized(p.excerptAm, p.excerpt) : pickLocalized(p.excerpt, p.excerptAm)
     return {
       id: p.id,
       kind: 'News' as const,
-      category: (amharic && p.categoryAm) || p.category || 'MAKING BALEZAF',
-      title: (amharic && p.titleAm) || p.title,
+      category: (amharic ? pickLocalized(p.categoryAm, p.category) : pickLocalized(p.category, p.categoryAm)) || 'MAKING BALEZAF',
+      title: amharic ? pickLocalized(p.titleAm, p.title) : pickLocalized(p.title, p.titleAm),
       date: formatDate(p.createdAt, amharic),
       image: p.imageUrl || '',
-      text: (amharic && p.excerptAm) || p.excerpt || `${content.slice(0, 140)}...`,
+      text: excerpt || `${content.slice(0, 140)}...`,
       fullContent: content,
     }
   })
@@ -137,30 +160,53 @@ const posts = computed<NewsItem[]>(() => {
 
 const { events: eventRecords, loading: eventsLoading } = useEvents()
 
-const publishedEvents = computed<NewsItem[]>(() =>
-  (eventRecords.value || [])
+const allEvents = computed<NewsItem[]>(() => {
+  const upcomingLabel = t.value.news.kindUpcomingEvent
+  const pastLabel = t.value.news.kindPastEvent
+
+  return (eventRecords.value || [])
     .filter((event) => event.status !== 'Draft')
     .map((event) => {
       const localized = localizeEvent(event, isAmharic.value)
+      const upcoming = isEventUpcoming(event)
+      const rawCategory = (localized.category || '').trim()
+      const usesDefaultUpcomingLabel =
+        !rawCategory ||
+        /^upcoming event$/i.test(rawCategory) ||
+        rawCategory === upcomingLabel ||
+        rawCategory === 'የሚመጣ ዝግጅት'
+
       return {
         id: localized.id,
         kind: 'Event' as const,
-        category: localized.category || 'UPCOMING EVENT',
+        category: usesDefaultUpcomingLabel
+          ? (upcoming ? upcomingLabel : pastLabel)
+          : rawCategory,
         title: localized.title,
         date: localized.date,
         image: localized.image || '',
         place: localized.place,
         text: localized.text,
+        isUpcoming: upcoming,
       }
     })
+})
+
+// "Upcoming events" only lists events that have not happened yet.
+const publishedEvents = computed<NewsItem[]>(() =>
+  allEvents.value.filter((event) => event.isUpcoming)
+)
+const pastEvents = computed<NewsItem[]>(() =>
+  allEvents.value.filter((event) => !event.isUpcoming)
 )
 
-const activeFilter = ref<'all' | 'news' | 'events'>('all')
+const activeFilter = ref<'all' | 'news' | 'events' | 'past'>('all')
 
 const newsFeed = computed(() => {
   if (activeFilter.value === 'news') return posts.value
   if (activeFilter.value === 'events') return publishedEvents.value
-  return [...posts.value, ...publishedEvents.value]
+  if (activeFilter.value === 'past') return pastEvents.value
+  return [...posts.value, ...allEvents.value]
 })
 
 const selectedItem = ref<NewsItem | null>(null)
@@ -236,7 +282,7 @@ useHead({
               :class="activeFilter === 'all' ? 'bg-[#173b2b] text-white shadow-sm' : 'border border-[#cddfc9] bg-white text-[#355944] hover:bg-[#edf5e9]'"
               @click="activeFilter = 'all'"
             >
-              {{ t.news.filterAll }} ({{ posts.length + publishedEvents.length }})
+              {{ t.news.filterAll }} ({{ posts.length + allEvents.length }})
             </button>
             <button
               type="button"
@@ -254,10 +300,18 @@ useHead({
             >
               {{ t.news.filterEvents }} ({{ publishedEvents.length }})
             </button>
+            <button
+              type="button"
+              class="rounded-full px-5 py-2 text-xs font-semibold transition"
+              :class="activeFilter === 'past' ? 'bg-[#173b2b] text-white shadow-sm' : 'border border-[#cddfc9] bg-white text-[#355944] hover:bg-[#edf5e9]'"
+              @click="activeFilter = 'past'"
+            >
+              {{ t.news.filterPastEvents }} ({{ pastEvents.length }})
+            </button>
           </div>
         </div>
 
-        <div v-if="eventsLoading && activeFilter === 'events'" class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div v-if="eventsLoading && (activeFilter === 'events' || activeFilter === 'past')" class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           <div v-for="n in 3" :key="n" class="h-96 animate-pulse rounded-3xl border border-[#dfe9da] bg-[#f3f7ef]"></div>
         </div>
 
@@ -265,7 +319,7 @@ useHead({
           v-else-if="newsFeed.length === 0"
           class="mt-10 rounded-3xl border border-[#dfe9da] bg-[#f3f7ef] p-12 text-center"
         >
-          <p class="font-serif text-2xl">{{ activeFilter === 'events' ? t.news.emptyEvents : t.news.emptyStories }}</p>
+          <p class="font-serif text-2xl">{{ activeFilter === 'events' ? t.news.emptyEvents : activeFilter === 'past' ? t.news.emptyPastEvents : t.news.emptyStories }}</p>
         </div>
 
         <div v-else class="mt-12 grid gap-x-7 gap-y-10 md:grid-cols-2 lg:grid-cols-3">

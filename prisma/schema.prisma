@@ -48,6 +48,7 @@ model User {
   email        String     @unique
   passwordHash String
   fullName     String
+  avatar       String?    @db.Text
   role         Role       @default(ADMIN)
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt

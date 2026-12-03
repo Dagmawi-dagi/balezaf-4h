@@ -8,10 +8,10 @@ export default defineEventHandler(async (event) => {
   const body = await readBody(event)
   const data = toEventData(body)
 
-  if (!data.title || !data.date || !data.text) {
+  if ((!data.title && !data.titleAm) || (!data.date && !data.dateAm) || (!data.text && !data.textAm)) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Event title, date, and description are required.',
+      statusMessage: 'Event title, date, and description are required in English or Amharic.',
     })
   }
 

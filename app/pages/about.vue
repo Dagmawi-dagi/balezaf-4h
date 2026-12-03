@@ -2,7 +2,6 @@
 import { computed } from 'vue'
 import AmbientPattern from '~/components/AmbientPattern.vue'
 import AboutPrinciplesSection from '~/components/AboutPrinciplesSection.vue'
-import AboutProcessSection from '~/components/AboutProcessSection.vue'
 import { useAboutSections } from '~/composables/useAboutSections'
 import { useLanguage } from '~/composables/useLanguage'
 import { useTestimonials } from '~/composables/useTestimonials'
@@ -18,12 +17,11 @@ usePageSeo({
 })
 
 // DB-backed tabbed sections (heading + tabs + content card). Admins can add as
-// many as needed from the About Lifecycle tab in the admin workspace.
+// many as needed from the About-us tab in the admin workspace.
 const { sections: aboutSectionRecords } = useAboutSections()
 const aboutSections = computed(() =>
   aboutSectionRecords.value.map((section) => ({
     id: section.id,
-    variant: section.variant,
     ...(isAmharic.value ? section.content.am : section.content.en),
   }))
 )
@@ -177,8 +175,7 @@ const milestones = computed(() =>
       <!-- ============================================== -->
       <!-- 2. DYNAMIC TABBED SECTIONS (DB-BACKED)         -->
       <!-- ============================================== -->
-      <component
-        :is="section.variant === 'principles' ? AboutPrinciplesSection : AboutProcessSection"
+      <AboutPrinciplesSection
         v-for="section in aboutSections"
         :key="section.id"
         :section="section"

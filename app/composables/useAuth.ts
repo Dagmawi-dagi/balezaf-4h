@@ -5,6 +5,7 @@ export interface UserState {
   email: string
   role: string
   fullName: string
+  avatar?: string | null
 }
 
 export function useAuth() {
@@ -22,6 +23,7 @@ export function useAuth() {
           email: res.user.email,
           role: res.user.role,
           fullName: res.user.fullName,
+          avatar: res.user.avatar || null,
         }
       } else {
         user.value = null
@@ -42,7 +44,13 @@ export function useAuth() {
         body: { email, password },
       })
       if (res && res.success && res.user) {
-        user.value = res.user
+        user.value = {
+          userId: res.user.userId || res.user.id,
+          email: res.user.email,
+          role: res.user.role,
+          fullName: res.user.fullName,
+          avatar: res.user.avatar || null,
+        }
         return { success: true }
       }
       return { success: false, error: 'Login failed' }
@@ -64,6 +72,33 @@ export function useAuth() {
     }
   }
 
+  async function updateAvatar(avatar: string | null): Promise<{ success: boolean; error?: string }> {
+    try {
+      const res: any = await $fetch('/api/auth/profile', {
+        method: 'PUT',
+        body: { avatar },
+      })
+      if (res?.success && res.user) {
+        user.value = {
+          userId: res.user.id,
+          email: res.user.email,
+          role: res.user.role,
+          fullName: res.user.fullName,
+          avatar: res.user.avatar || null,
+        }
+        return { success: true }
+      }
+      return { success: false, error: 'Could not update profile picture.' }
+    } catch (err: any) {
+      const msg =
+        err?.data?.statusMessage ||
+        err?.data?.message ||
+        err?.message ||
+        'Could not update profile picture.'
+      return { success: false, error: msg }
+    }
+  }
+
   return {
     user,
     loading,
@@ -71,5 +106,6 @@ export function useAuth() {
     fetchUser,
     login,
     logout,
+    updateAvatar,
   }
 }
