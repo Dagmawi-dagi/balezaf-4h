@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import AdminCommunityEditor from '~/components/AdminCommunityEditor.vue'
 import AdminLifecycleEditor from '~/components/AdminLifecycleEditor.vue'
+import AdminTimelineEditor from '~/components/AdminTimelineEditor.vue'
 import AdminLocaleEditor from '~/components/AdminLocaleEditor.vue'
 import AmbientPattern from '~/components/AmbientPattern.vue'
 import { type ProductItem, useProducts } from '~/composables/useProducts'
@@ -177,6 +178,7 @@ const tabs = [
   'Contacts',
   'Community',
   'About-us',
+  'Timeline',
   'Site Settings',
   'Languages (JSON)',
 ]
@@ -1588,7 +1590,7 @@ function showInquiryBrowserNotification(inquiry: InquiryItem) {
     const notification = new Notification(title, {
       body,
       tag: inquiry.id,
-      icon: '/favicon.ico',
+      icon: '/favicon-192x192.png',
     })
     notification.onclick = () => {
       window.focus()
@@ -1608,7 +1610,7 @@ function showApplicationBrowserNotification(app: ApplicationItem) {
     const notification = new Notification(`New Application: ${role}`, {
       body: `${app.fullName} applied for ${role}${app.phoneNumber || app.phone ? ` · ${app.phoneNumber || app.phone}` : ''}`,
       tag: app.id,
-      icon: '/favicon.ico',
+      icon: '/favicon-192x192.png',
     })
     notification.onclick = () => {
       window.focus()
@@ -3709,6 +3711,11 @@ usePageSeo({
           <!-- 11. ABOUT LIFECYCLE & PRINCIPLES EDITOR        -->
           <!-- ============================================== -->
           <AdminLifecycleEditor v-else-if="activeTab === 'About-us'" @notify="notify" />
+
+          <!-- ============================================== -->
+          <!-- 12. ABOUT TIMELINE MILESTONES EDITOR           -->
+          <!-- ============================================== -->
+          <AdminTimelineEditor v-else-if="activeTab === 'Timeline'" @notify="notify" />
 
           <AdminLocaleEditor v-else-if="activeTab === 'Languages (JSON)'" @notify="notify" />
         </div>

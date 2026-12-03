@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import AmbientPattern from '~/components/AmbientPattern.vue'
 import AboutPrinciplesSection from '~/components/AboutPrinciplesSection.vue'
 import { useAboutSections } from '~/composables/useAboutSections'
+import { useAboutTimeline } from '~/composables/useAboutTimeline'
 import { useLanguage } from '~/composables/useLanguage'
 import { useTestimonials } from '~/composables/useTestimonials'
 
@@ -26,64 +27,10 @@ const aboutSections = computed(() =>
   }))
 )
 
-// Timeline Milestones
-const milestones = computed(() =>
-  isAmharic.value
-    ? [
-        {
-          year: '2012',
-          title: 'መመስረት እና የፋብሪካው ጅማሮ',
-          description: 'ባለዛፍ ብሔራዊ አልኮልና መጠጥ ፋብሪካ በአዲስ አበባ ዘመናዊ የማምረቻ ማዕከሉን በመመስረት በኢትዮጵያ የላቀ የማጣራት ቴክኖሎጂን አስጀመረ።',
-        },
-        {
-          year: '2016',
-          title: 'የማሸጊያ አውቶሜሽን እና የመጋዘን ማስፋፊያ',
-          description: 'ፈጣን አውቶማቲክ የአውሮፓ የማሸጊያ መስመር ተተከለ፤ የክልል ፍላጎትን ለማሟላትም ሁለተኛ የሙቀት መቆጣጠሪያ ያለው መጋዘን ተከፈተ።',
-        },
-        {
-          year: '2020',
-          title: 'የባለዛፍ ልዩ መጠጦች መጀመር',
-          description: 'ዋና ቀማሚዎቻችን የኢትዮጵያ እጽዋትን ከዘመናዊ ጥበብ ጋር ያዋሃዱትን ድራይ ጂን፣ ፕሪሚየም ቮድካ እና ዘቢብ ለገበያ አቀረቡ።',
-        },
-        {
-          year: '2024',
-          title: 'ዘላቂ የውሃ ቁጠባ እና አረንጓዴ ፕሮጀክት',
-          description: 'የንፁህ ውሃ ፍጆታን በ65% የሚቀንስ ዝግ የውሃ መልሶ መጠቀሚያ ስርዓት በመትከል የተረፈ-ምርትን ወደ ተፈጥሮ ማዳበሪያ መቀየር ተጀመረ።',
-        },
-        {
-          year: 'አሁን',
-          title: 'ሀገር አቀፍ ስርጭት እና የላቀ ጥራት',
-          description: 'በየቀኑ ከ10 በላይ ልዩ መጠጦችን በማምረት የኢትዮጵያን ታላላቅ ሆቴሎች፣ ላውንጆች እና የችርቻሮ መደብሮች በከፍተኛ ጥራት እናቀርባለን።',
-        },
-      ]
-    : [
-        {
-          year: '2012',
-          title: 'Foundation & Commissioning',
-          description: 'Balezaf Biherawi Alcohol & Liquor Factory establishes its manufacturing campus in Addis Ababa, pioneering modern commercial distillation infrastructure in Ethiopia.',
-        },
-        {
-          year: '2016',
-          title: 'Bottling Automation & Warehouse Expansion',
-          description: 'Installed high-speed automated European bottling and capping equipment and opened a second temperature-regulated warehouse to support growing regional demand.',
-        },
-        {
-          year: '2020',
-          title: 'Launch of the Balezaf Craft Series',
-          description: 'Master distillers introduce the Balezaf spirits portfolio (Dry Gin, Premium Vodka, Zebib), bringing Ethiopian botanicals and modern mixology together.',
-        },
-        {
-          year: '2024',
-          title: 'Closed-Loop Sustainability Initiative',
-          description: 'Completed a major sustainability retrofitting: installed a closed-loop condenser water recycling system reducing fresh water usage by 65%, and began upcycling spent botanicals.',
-        },
-        {
-          year: 'Present',
-          title: 'National Distribution & Beyond',
-          description: 'Over 10 spirits produced daily, powering Ethiopia’s finest hotels, bars, restaurants, and retail spaces with an uncompromising standard of craft and consistency.',
-        },
-      ]
-)
+// DB-backed timeline milestones. Admins can add, edit, reorder and publish
+// entries from the Timeline tab in the admin workspace.
+const { localize: localizeTimeline } = useAboutTimeline()
+const milestones = computed(() => localizeTimeline(isAmharic.value))
 </script>
 
 <template>
@@ -277,8 +224,8 @@ const milestones = computed(() =>
 
         <div class="relative ml-4 mt-16 space-y-12 border-l-2 border-[#dce8d7] sm:ml-32 md:ml-48">
           <div
-            v-for="m in milestones"
-            :key="m.year"
+            v-for="(m, index) in milestones"
+            :key="`${m.year}-${index}`"
             class="group relative pl-8 sm:pl-12"
           >
             <!-- Timeline Marker Bullet -->

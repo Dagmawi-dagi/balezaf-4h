@@ -140,10 +140,11 @@ Use this path when adding or changing a content feature.
 
 The sidebar is fixed to the left and scrolls independently. Tabs:
 
-**Products · Testimonials · Overview · Events · Blog posts · Job vacancies · Applications · Orders · Contacts · Community · About-us · Site Settings · Languages (JSON)**
+**Products · Testimonials · Overview · Events · Blog posts · Job vacancies · Applications · Orders · Contacts · Community · About-us · Timeline · Site Settings · Languages (JSON)**
 
 - **Community** shows the live story count in the sidebar. Story cards are managed in `AdminCommunityEditor.vue`.
 - **About-us** manages the About page sections in `AdminLifecycleEditor.vue`. Sections always use the **Principles** layout (highlights + metrics); there is no layout selector.
+- **Timeline** manages the About page milestone timeline in `AdminTimelineEditor.vue`. Entries support bilingual year/title/description, arrow-button reordering, drafts, and a reset to defaults.
 - **Orders**, **Contacts**, and **Applications** show live unread badges and receive WebSocket notifications.
 
 ## Inquiries and real-time notifications

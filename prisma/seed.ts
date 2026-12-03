@@ -310,7 +310,17 @@ async function main() {
     console.log('ℹ️ Skipped About page sections (already present).')
   }
 
-  // 9. Demo inquiries (skipped in production unless explicitly enabled)
+  // 9. About page timeline milestones
+  const timelineCount = await prisma.aboutTimelineEntry.count()
+  if (timelineCount === 0) {
+    const { ensureAboutTimelineSeeded } = await import('../server/utils/about-timeline')
+    await ensureAboutTimelineSeeded()
+    console.log(`✅ Seeded ${await prisma.aboutTimelineEntry.count()} About timeline entries.`)
+  } else {
+    console.log('ℹ️ Skipped About timeline entries (already present).')
+  }
+
+  // 10. Demo inquiries (skipped in production unless explicitly enabled)
   const shouldSeedInquiries =
     process.env.SEED_DEMO_INQUIRIES === 'true' ||
     (process.env.SEED_DEMO_INQUIRIES !== 'false' && process.env.NODE_ENV !== 'production')
