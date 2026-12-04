@@ -211,3 +211,23 @@ NUXT_PUBLIC_SITE_URL=https://your-domain.example
 Run `npm install`, `npm run prisma:migrate`, and `npm run build`, then restart the Node.js app. If Plesk does not expose the variables to SSH, create a `.env` file with the same keys for the CLI commands; the running app reads Plesk's process environment and falls back to that `.env` file.
 
 Plesk log location for the 500: **Logs** in the Node.js panel, or `~/.npm/_logs` for install failures. A `JWT_SECRET` is required in production, and the database user needs rights on the `BALF` database and `public` schema.
+
+#### Troubleshooting `P1010`
+
+`P1010: User was denied access on the database ...` is an authorization rejection from PostgreSQL's `pg_hba.conf`, not necessarily a wrong database name. The name Prisma prints can be the user or host parsed from the server message, so run:
+
+```bash
+npm run db:info
+```
+
+If the Prisma connection fails, the script retries with `psql` and prints the raw `FATAL:` line, which names the actual authentication method (for example `Ident authentication failed for user ...`).
+
+If that method is `ident`, `peer`, `pam`, `ldap`, `gssapi`, or `cert`, change the matching `pg_hba.conf` rules for `127.0.0.1/32` and `::1/128` to `scram-sha-256`, then reload:
+
+```sql
+SELECT pg_reload_conf();
+ALTER ROLE "BALF_user" WITH LOGIN PASSWORD 'new-password';
+GRANT CONNECT ON DATABASE "BALF" TO "BALF_user";
+```
+
+Also try `DB_HOST=127.0.0.1` instead of `localhost` when IPv6 is not configured for PostgreSQL.
