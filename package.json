@@ -15,7 +15,12 @@
     "prisma:seed": "tsx prisma/seed.ts",
     "admin:reset-password": "tsx prisma/reset-password.ts",
     "start": "node .output/server/index.mjs",
-    "db:info": "tsx scripts/db-info.ts"
+    "db:info": "tsx scripts/db-info.ts",
+    "db:dev:init": "bash scripts/dev-db.sh init",
+    "db:dev:start": "bash scripts/dev-db.sh start",
+    "db:dev:stop": "bash scripts/dev-db.sh stop",
+    "db:dev:status": "bash scripts/dev-db.sh status",
+    "db:dev:setup": "bash scripts/dev-db.sh init && npm run prisma:migrate && npm run prisma:seed"
   },
   "dependencies": {
     "@prisma/client": "^6.4.1",

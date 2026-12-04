@@ -29,11 +29,11 @@ cp .env.example .env
 Set these in `.env` (the separate format is also what Plesk/hosting panels expose):
 
 ```env
-DB_HOST="localhost"
-DB_PORT="3306"
-DB_NAME="BALF"
-DB_USER="BALF"
-DB_PASSWORD="your-database-password"
+DB_HOST="127.0.0.1"
+DB_PORT="3307"            # project-local dev database; use 3306 for a system/server MySQL
+DB_NAME="balezaf"
+DB_USER="balezaf"
+DB_PASSWORD="balezaf_dev"
 
 JWT_SECRET="a-long-random-secret"
 NUXT_PUBLIC_SITE_URL="http://localhost:3000"   # public origin in production
@@ -42,7 +42,7 @@ NUXT_PUBLIC_SITE_URL="http://localhost:3000"   # public origin in production
 A single `DATABASE_URL` is still supported as a fallback:
 
 ```env
-# DATABASE_URL="mysql://BALF:password@localhost:3306/BALF"
+# DATABASE_URL="mysql://balezaf:balezaf_dev@127.0.0.1:3307/balezaf"
 ```
 
 Optional:
@@ -54,7 +54,32 @@ ADMIN_PASSWORD="a-long-random-password"
 SEED_DEMO_INQUIRIES=true                # force demo inquiries on/off
 ```
 
-Prepare the database and start the app:
+### Local MySQL development
+
+No system MySQL credentials? Run a project-local, user-owned MySQL-compatible (MariaDB) instance. It uses port `3307`, keeps data in `~/tmp/balezaf-mysql`, and is created from `.env`. The same data directory can be shared by `npm run dev`; it is separate from any system MySQL on `3306`.
+
+```bash
+npm install
+cp .env.example .env        # then edit DB_* as above; local dev defaults are in the generated .env
+
+npm run db:dev:setup        # init local DB + run prisma migrate deploy + seed
+npm run db:dev:start        # (re)start the local DB later
+npm run db:dev:stop         # stop it
+npm run db:dev:status       # check status
+npm run db:info             # verify Prisma can connect
+```
+
+`npm run db:dev:setup` creates the `balezaf` database, a `balezaf` user, applies `prisma/migrations`, and seeds demo content. The seeded local admin is `admin@balezaf.et` / `BalezafDev123!` (override with `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `.env`, then reseed or run `npm run admin:reset-password`).
+
+Then start the app:
+
+```bash
+npm run dev
+```
+
+To use your own MySQL 8 / MariaDB server instead, point `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` at it and run `npm run prisma:migrate && npm run prisma:seed`. You can also override the local DB location with `DEV_DB_DATA_DIR`.
+
+### Prepare the database and start the app
 
 ```bash
 npm run prisma:generate
