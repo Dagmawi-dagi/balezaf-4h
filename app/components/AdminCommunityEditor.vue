@@ -236,13 +236,7 @@ async function handleReset() {
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          class="rounded-md border border-gray-200 px-2.5 py-1 text-[11px] text-gray-500 hover:bg-gray-100"
-          @click="handleReset"
-        >
-          Reset Defaults
-        </button>
+        
         <button
           type="button"
           class="rounded-md bg-[#173b2b] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#2b593a]"

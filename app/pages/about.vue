@@ -162,7 +162,7 @@ const milestones = computed(() => localizeTimeline(isAmharic.value))
                 <!-- Staff Image Container -->
                 <div class="relative h-72 w-full overflow-hidden bg-[#173b2b] sm:h-80">
                   <img
-                    :src="member.image"
+                    :src="member.image || '/images/blog-bg.webp'"
                     :alt="member.name + ' - ' + member.role"
                     class="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                     loading="lazy"

@@ -295,28 +295,9 @@ const groupedState = reactive({ activeRawTab: 'en' as 'en' | 'am' })
           </button>
         </div>
 
-        <button
-          type="button"
-          class="rounded-md border border-[#cddfc9] bg-white px-2.5 py-1 text-xs font-medium text-[#173b2b] hover:bg-[#edf5e9]"
-          @click="downloadLocaleJson('en')"
-        >
-          Export en.json
-        </button>
-        <button
-          type="button"
-          class="rounded-md border border-[#cddfc9] bg-white px-2.5 py-1 text-xs font-medium text-[#173b2b] hover:bg-[#edf5e9]"
-          @click="downloadLocaleJson('am')"
-        >
-          Export am.json
-        </button>
-        <button
-          type="button"
-          class="rounded-md border border-gray-200 px-2.5 py-1 text-[11px] text-gray-500 hover:bg-gray-100"
-          :disabled="saving"
-          @click="handleResetDefaults"
-        >
-          Reset Defaults
-        </button>
+        
+        
+        
         <button
           type="button"
           class="rounded-md bg-[#173b2b] px-4 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#2b593a] disabled:opacity-60"
@@ -448,15 +429,7 @@ const groupedState = reactive({ activeRawTab: 'en' as 'en' | 'am' })
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <label class="cursor-pointer rounded-md border border-[#cddfc9] bg-white px-2.5 py-1 text-xs font-medium text-[#173b2b] hover:bg-[#edf5e9]">
-              Import {{ groupedState.activeRawTab }}.json
-              <input
-                type="file"
-                accept=".json,application/json"
-                class="hidden"
-                @change="handleLocaleFileImport(groupedState.activeRawTab, $event)"
-              />
-            </label>
+            
             <button
               type="button"
               class="rounded-md border border-[#cddfc9] bg-white px-2.5 py-1 text-xs font-medium text-[#173b2b] hover:bg-[#edf5e9]"

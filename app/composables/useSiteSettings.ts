@@ -1,6 +1,9 @@
 import { computed } from 'vue'
 
 export interface ContactSettings {
+  phoneNumbers?: string[]
+  emails?: string[]
+  addresses?: { address: string; addressAm: string }[]
   primaryPhone: string
   secondaryPhone: string
   email: string
@@ -22,7 +25,7 @@ export const DEFAULT_CONTACT_SETTINGS: ContactSettings = {
 
 export function formatTelHref(phone: string): string {
   const cleaned = String(phone || '').replace(/[^\d+]/g, '')
-  return cleaned ? `tel:${cleaned}` : 'tel:+251914300007'
+  return cleaned ? `tel:${cleaned}` : 'tel:0111560299'
 }
 
 export function useSiteSettings() {
@@ -45,7 +48,10 @@ export function useSiteSettings() {
     }
   )
 
-  const contactSettings = computed<ContactSettings>(() => data.value || DEFAULT_CONTACT_SETTINGS)
+  const contactSettings = computed<ContactSettings>(() => ({
+    ...(data.value || DEFAULT_CONTACT_SETTINGS),
+    phoneNumbers: Array.isArray(data.value?.phoneNumbers) ? data.value.phoneNumbers : [data.value?.primaryPhone, data.value?.secondaryPhone, '', ''],
+  }))
 
   async function saveContactSettings(updated: Partial<ContactSettings>): Promise<boolean> {
     const res: any = await $fetch('/api/site-settings', {

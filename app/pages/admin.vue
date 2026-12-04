@@ -45,6 +45,9 @@ const { user, loading: authLoading, initialized: authInitialized, fetchUser, log
 const { contactSettings, refreshSiteSettings, saveContactSettings } = useSiteSettings()
 
 const siteSettingsForm = reactive({
+  phoneNumbers: ['', '', '', ''],
+  emails: ['', '', '', ''],
+  addresses: Array.from({ length: 4 }, () => ({ address: '', addressAm: '' })),
   primaryPhone: '',
   secondaryPhone: '',
   email: '',
@@ -56,13 +59,29 @@ const siteSettingsForm = reactive({
 const savingSiteSettings = ref(false)
 
 function syncSiteSettingsForm() {
-  Object.assign(siteSettingsForm, contactSettings.value)
+  Object.assign(siteSettingsForm, contactSettings.value, {
+    phoneNumbers: Array.from({ length: 4 }, (_, i) => contactSettings.value.phoneNumbers?.[i] || [contactSettings.value.primaryPhone, contactSettings.value.secondaryPhone, '', ''][i] || ''),
+    emails: Array.from({ length: 4 }, (_, i) => contactSettings.value.emails?.[i] || (i === 0 ? contactSettings.value.email : '') || ''),
+    addresses: Array.from({ length: 4 }, (_, i) => ({
+      address: contactSettings.value.addresses?.[i]?.address || (i === 0 ? contactSettings.value.address : '') || '',
+      addressAm: contactSettings.value.addresses?.[i]?.addressAm || (i === 0 ? contactSettings.value.addressAm : '') || '',
+    })),
+  })
 }
 
 async function handleSaveSiteSettings() {
   savingSiteSettings.value = true
   try {
-    await saveContactSettings({ ...siteSettingsForm })
+    await saveContactSettings({
+      ...siteSettingsForm,
+      primaryPhone: siteSettingsForm.phoneNumbers.find(Boolean) || siteSettingsForm.primaryPhone,
+      secondaryPhone: siteSettingsForm.phoneNumbers.filter(Boolean)[1] || '',
+      emails: siteSettingsForm.emails,
+      email: siteSettingsForm.emails.find(Boolean) || siteSettingsForm.email,
+      addresses: siteSettingsForm.addresses,
+      address: siteSettingsForm.addresses[0]?.address || '',
+      addressAm: siteSettingsForm.addresses[0]?.addressAm || '',
+    })
     notify('Saved contact phone numbers, email, and site settings!')
   } catch (err) {
     frontEndErrorFeedback().err(err)
@@ -167,20 +186,12 @@ async function saveProfileAvatar() {
 
 const activeTab = ref('Products')
 const sidebarGroups = [
-  {
-    title: 'Catalogue',
-    tabs: ['Products', 'Testimonials', 'Events'],
-  },
-  {
-    title: 'Content',
-    tabs: ['Blog posts', 'Community', 'About-us', 'Timeline', 'Site Settings', 'Languages (JSON)'],
-  },
-  {
-    title: 'Operations',
-    tabs: ['Job vacancies', 'Applications', 'Orders', 'Contacts'],
-  },
+  { title: 'About-us', tabs: ['Timeline', 'About-us'] },
+  { title: 'Careers', tabs: ['Job vacancies', 'Applications'] },
+  { title: 'Settings', tabs: ['Languages (JSON)', 'Site Settings'] },
 ]
-const tabs = sidebarGroups.flatMap((group) => group.tabs)
+const standaloneTabs = ['Products', 'Testimonials', 'Events', 'Blog posts', 'Orders', 'Contacts', 'Community']
+const tabs = [...sidebarGroups.flatMap((group) => group.tabs), ...standaloneTabs]
 const viewMode = ref<'table' | 'grid'>('table')
 const searchQuery = ref('')
 
@@ -835,7 +846,7 @@ async function saveTestimonialVueform(FD: any, form$: any) {
         quote: d.quote || '',
         quoteAm: d.quoteAm || '',
         highlights,
-        image: testimonialForm.image || '/images/staff-distiller.webp',
+        image: testimonialForm.image || '/images/blog-bg.webp',
       }
 
       if (isNewTestimonial.value) {
@@ -2151,9 +2162,9 @@ usePageSeo({
     <!-- 3. Authenticated Admin Workspace -->
     <div v-else class="flex min-h-screen">
       <!-- Admin Compact Sidebar -->
-      <aside class="fixed inset-y-0 left-0 z-40 hidden w-56 shrink-0 flex-col justify-between overflow-y-auto overscroll-contain border-r border-[#1e4835] bg-[#173b2b] p-4 text-white md:flex">
+      <aside class="fixed inset-y-0 left-0 z-40 hidden w-56 shrink-0 flex-col justify-between overflow-y-auto overscroll-contain border-r border-[#1e4835] bg-[#173b2b] p-4 pt-0 text-white md:flex">
         <AmbientPattern />
-        <div class="sticky top-0 z-50 -mx-4 -mt-4 border-b border-white/10 bg-[#173b2b] px-4 pt-4 pb-3">
+        <div class="sticky top-0 z-50 -mx-4 border-b border-white/10 bg-[#173b2b] px-4 pt-4 pb-3">
           <!-- Brand Logo -->
           <NuxtLink to="/" class="flex items-center gap-2.5 px-2 py-1.5">
             <div class="flex h-7 w-7 items-center justify-center rounded-md bg-[#c6dfbc] font-serif font-bold text-xs text-[#173b2b]">
@@ -2177,7 +2188,9 @@ usePageSeo({
             >
               <summary class="flex cursor-pointer list-none items-center justify-between rounded-md px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#8ebb84] hover:bg-white/10 hover:text-white">
                 <span>{{ group.title }}</span>
-                <span class="rounded bg-white/10 px-1.5 py-0.5 text-[10px]">{{ group.tabs.length }}</span>
+                <span class="flex items-center gap-1.5">
+                  <span class="text-[11px] leading-none" aria-hidden="true">▼</span>
+                </span>
               </summary>
 
               <div class="mt-1 space-y-1">
@@ -2246,6 +2259,24 @@ usePageSeo({
                 </button>
               </div>
             </details>
+
+            <button
+              v-for="tab in standaloneTabs"
+              :key="tab"
+              type="button"
+              class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-xs font-medium transition"
+              :class="activeTab === tab ? 'bg-[#2b593a] text-white shadow-xs font-semibold' : 'text-[#bcd5b9] hover:bg-white/10 hover:text-white'"
+              @click="activeTab = tab"
+            >
+              <span>{{ tab }}</span>
+              <span v-if="tab === 'Products'" class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold">{{ products.length }}</span>
+              <span v-else-if="tab === 'Testimonials'" class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold">{{ allTestimonials.length }}</span>
+              <span v-else-if="tab === 'Events'" class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold">{{ events.length }}</span>
+              <span v-else-if="tab === 'Blog posts'" class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold">{{ blogPosts.length }}</span>
+              <span v-else-if="tab === 'Orders'" class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold">{{ newOrderCount }}</span>
+              <span v-else-if="tab === 'Contacts'" class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold">{{ openContactCount }}</span>
+              <span v-else-if="tab === 'Community'" class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold">{{ communityStoryCount }}</span>
+            </button>
           </nav>
 
         <div class="relative border-t border-white/10 pt-3">
@@ -2428,38 +2459,11 @@ usePageSeo({
                   </button>
                 </div>
 
-                <button
-                  type="button"
-                  class="inline-flex items-center gap-1 rounded-md border border-[#cddfc9] bg-white px-2.5 py-1 text-xs font-medium text-[#173b2b] transition hover:bg-[#edf5e9]"
-                  title="Export products.json file"
-                  @click="downloadJsonFile"
-                >
-                  <svg class="h-3.5 w-3.5 text-[#35653c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                  </svg>
-                  <span>Export JSON</span>
-                </button>
+                
 
-                <button
-                  type="button"
-                  class="inline-flex items-center gap-1 rounded-md border border-[#cddfc9] bg-white px-2.5 py-1 text-xs font-medium text-[#173b2b] transition hover:bg-[#edf5e9]"
-                  title="Import JSON into catalogue"
-                  @click="showImportModal = true"
-                >
-                  <svg class="h-3.5 w-3.5 text-[#35653c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                  </svg>
-                  <span>Import JSON</span>
-                </button>
+                
 
-                <button
-                  type="button"
-                  class="rounded-md border border-gray-200 px-2 py-1 text-[11px] text-gray-500 hover:bg-gray-100"
-                  title="Reset to default factory catalogue"
-                  @click="handleResetDefaults"
-                >
-                  Reset Factory
-                </button>
+                
 
                 <button
                   type="button"
@@ -2622,14 +2626,7 @@ usePageSeo({
               </div>
 
               <div class="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  class="rounded-md border border-[#cddfc9] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#55715a] hover:bg-[#edf5e9] transition"
-                  title="Download all testimonials as a JSON backup file"
-                  @click="downloadTestimonialsJson"
-                >
-                  📥 Export JSON
-                </button>
+                
                 <button
                   type="button"
                   class="rounded-md border border-[#cddfc9] bg-white px-3 py-1.5 text-xs font-semibold text-[#173b2b] hover:bg-[#edf5e9] transition"
@@ -3195,13 +3192,7 @@ usePageSeo({
                 >
                   {{ inquirySoundEnabled ? 'Sound on' : 'Sound off' }}
                 </button>
-                <button
-                  type="button"
-                  class="rounded-md border border-[#cddfc9] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#173b2b] transition hover:bg-[#edf5e9]"
-                  @click="exportOrdersCsv()"
-                >
-                  Export CSV
-                </button>
+                
               </div>
             </div>
 
@@ -3363,13 +3354,7 @@ usePageSeo({
                 >
                   {{ inquirySoundEnabled ? 'Sound on' : 'Sound off' }}
                 </button>
-                <button
-                  type="button"
-                  class="rounded-md border border-[#cddfc9] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#173b2b] transition hover:bg-[#edf5e9]"
-                  @click="exportContactsCsv()"
-                >
-                  Export CSV
-                </button>
+                
               </div>
             </div>
 
@@ -3486,57 +3471,49 @@ usePageSeo({
               </p>
 
               <form class="mt-4 grid gap-4 sm:grid-cols-2" @submit.prevent="handleSaveSiteSettings">
-                <label class="block">
-                  <span class="mb-1 block text-[11px] font-semibold text-[#173b2b]">Primary Phone Number *</span>
+                <label v-for="i in 4" :key="i" class="block">
+                  <span class="mb-1 block text-[11px] font-semibold text-[#173b2b]">Phone Number {{ i }}{{ i === 1 ? ' *' : '' }}</span>
                   <input
-                    v-model="siteSettingsForm.primaryPhone"
+                    v-model="siteSettingsForm.phoneNumbers[i - 1]"
                     type="text"
-                    required
-                    placeholder="+251 914 300 007"
+                    :required="i === 1"
+                    placeholder="0111560299"
                     class="admin-input"
                   />
                 </label>
 
-                <label class="block">
-                  <span class="mb-1 block text-[11px] font-semibold text-[#173b2b]">Secondary Phone Number (Optional)</span>
+                <label v-for="i in 4" :key="`email-${i}`" class="block">
+                  <span class="mb-1 block text-[11px] font-semibold text-[#173b2b]">Email {{ i }}{{ i === 1 ? ' *' : '' }}</span>
                   <input
-                    v-model="siteSettingsForm.secondaryPhone"
-                    type="text"
-                    placeholder="+251 914 705 089"
-                    class="admin-input"
-                  />
-                </label>
-
-                <label class="block sm:col-span-2">
-                  <span class="mb-1 block text-[11px] font-semibold text-[#173b2b]">Contact Email Address *</span>
-                  <input
-                    v-model="siteSettingsForm.email"
+                    v-model="siteSettingsForm.emails[i - 1]"
                     type="email"
-                    required
+                    :required="i === 1"
                     placeholder="balezafalcohol@gmail.com"
                     class="admin-input"
                   />
                 </label>
 
-                <label class="block">
-                  <span class="mb-1 block text-[11px] font-semibold text-[#173b2b]">Location / Address (English)</span>
-                  <input
-                    v-model="siteSettingsForm.address"
-                    type="text"
-                    placeholder="Addis Ababa, Ethiopia"
-                    class="admin-input"
-                  />
-                </label>
+                <template v-for="i in 4" :key="`address-${i}`">
+                  <label class="block">
+                    <span class="mb-1 block text-[11px] font-semibold text-[#173b2b]">Location / Address {{ i }} (English)</span>
+                    <input
+                      v-model="siteSettingsForm.addresses[i - 1].address"
+                      type="text"
+                      placeholder="Addis Ababa, Ethiopia"
+                      class="admin-input"
+                    />
+                  </label>
 
-                <label class="block">
-                  <span class="mb-1 block text-[11px] font-semibold text-[#173b2b]">Location / Address (Amharic)</span>
-                  <input
-                    v-model="siteSettingsForm.addressAm"
-                    type="text"
-                    placeholder="አዲስ አበባ፣ ኢትዮጵያ"
-                    class="admin-input"
-                  />
-                </label>
+                  <label class="block">
+                    <span class="mb-1 block text-[11px] font-semibold text-[#173b2b]">Location / Address {{ i }} (Amharic)</span>
+                    <input
+                      v-model="siteSettingsForm.addresses[i - 1].addressAm"
+                      type="text"
+                      placeholder="አዲስ አበባ፣ ኢትዮጵያ"
+                      class="admin-input"
+                    />
+                  </label>
+                </template>
 
                 <label class="block">
                   <span class="mb-1 block text-[11px] font-semibold text-[#173b2b]">Business Hours (English)</span>
@@ -4881,76 +4858,6 @@ usePageSeo({
     </Teleport>
 
     <!-- ============================================== -->
-    <!-- MODAL 5: IMPORT PRODUCTS JSON                  -->
-    <!-- ============================================== -->
-    <Teleport to="body">
-      <div
-        v-if="showImportModal"
-        class="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-4"
-        role="dialog"
-        aria-modal="true"
-      >
-        <div class="absolute inset-0 bg-black/50 backdrop-blur-xs" @click="showImportModal = false"></div>
-
-        <div class="relative z-10 w-full max-w-md rounded-xl border border-[#cddfc9] bg-white text-[#173b2b] shadow-2xl p-5">
-          <div class="flex items-center justify-between border-b border-[#e5efe2] pb-2.5">
-            <h3 class="text-sm font-bold text-[#173b2b]">Import Products JSON</h3>
-            <button
-              type="button"
-              class="flex h-6 w-6 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-700 text-xs"
-              @click="showImportModal = false"
-            >
-              ✕
-            </button>
-          </div>
-
-          <div class="mt-3.5 space-y-3 text-xs">
-            <div>
-              <label class="block text-[11px] font-semibold text-[#284f37] mb-1">Upload products.json file:</label>
-              <input
-                type="file"
-                accept=".json,application/json"
-                class="block w-full text-xs text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-[#173b2b] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-[#2b593a]"
-                @change="handleFileUpload"
-              />
-            </div>
-
-            <div class="relative flex items-center py-0.5">
-              <div class="flex-grow border-t border-gray-200"></div>
-              <span class="mx-2 shrink text-[10px] text-gray-400 uppercase tracking-wider">or paste JSON</span>
-              <div class="flex-grow border-t border-gray-200"></div>
-            </div>
-
-            <div>
-              <label class="block text-[11px] font-semibold text-[#284f37] mb-1">Paste JSON Array:</label>
-              <textarea
-                v-model="importJsonText"
-                rows="4"
-                class="admin-input font-mono text-[11px]"
-                placeholder='[ { "id": "gin", "name": "Balezaf Dry Gin", ... } ]'
-              ></textarea>
-            </div>
-
-            <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
-              <button
-                type="button"
-                class="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-100"
-                @click="showImportModal = false"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                class="rounded-md bg-[#173b2b] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#2b593a]"
-                @click="handleImport"
-              >
-                Apply JSON
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </Teleport>
 
     <!-- ============================================== -->
     <!-- MODAL: MY PROFILE / PROFILE PICTURE            -->

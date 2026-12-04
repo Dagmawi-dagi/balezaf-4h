@@ -35,7 +35,7 @@ const stories = computed(() =>
     location: isAmharic.value ? story.locationAm : story.locationEn,
     title: isAmharic.value ? story.titleAm : story.titleEn,
     description: isAmharic.value ? story.descriptionAm : story.descriptionEn,
-    image: story.image || '/images/reforestation.webp',
+    image: story.image || '/images/blog-bg.webp',
     stats: (story.stats || [])
       .map((stat) => ({
         value: isAmharic.value ? stat.valueAm : stat.valueEn,
@@ -104,7 +104,7 @@ const stories = computed(() =>
             >
               <div class="relative h-72 w-full overflow-hidden bg-[#173b2b] sm:h-84">
                 <img
-                  :src="story.image || '/images/reforestation.webp'"
+                  :src="story.image || '/images/blog-bg.webp'"
                   :alt="story.title"
                   class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   loading="lazy"

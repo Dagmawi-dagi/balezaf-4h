@@ -1,10 +1,18 @@
 import enDefault from '../../app/locales/en.json'
 import amDefault from '../../app/locales/am.json'
 
+export interface ContactAddress {
+  address: string
+  addressAm: string
+}
+
 export interface ContactSettings {
+  phoneNumbers: string[]
   primaryPhone: string
   secondaryPhone: string
+  emails: string[]
   email: string
+  addresses: ContactAddress[]
   address: string
   addressAm: string
   businessHours: string
@@ -12,9 +20,17 @@ export interface ContactSettings {
 }
 
 export const DEFAULT_CONTACT_SETTINGS: ContactSettings = {
-  primaryPhone: '+251 914 300 007',
-  secondaryPhone: '+251 914 705 089',
+  phoneNumbers: ['0111560299', '0111573150', '0111266156', ''],
+  primaryPhone: '0111560299',
+  secondaryPhone: '0111573150',
+  emails: ['balezafalcohol@gmail.com', '', '', ''],
   email: 'balezafalcohol@gmail.com',
+  addresses: [
+    { address: 'Addis Ababa, Ethiopia', addressAm: 'አዲስ አበባ፣ ኢትዮጵያ' },
+    { address: '', addressAm: '' },
+    { address: '', addressAm: '' },
+    { address: '', addressAm: '' },
+  ],
   address: 'Addis Ababa, Ethiopia',
   addressAm: 'አዲስ አበባ፣ ኢትዮጵያ',
   businessHours: 'Mon – Sat: 8:30 AM – 6:00 PM',
@@ -55,14 +71,29 @@ export function sanitizeContactSettings(input: any): ContactSettings {
     return str ? str.slice(0, maxLen) : fallback
   }
 
+  const phoneNumbers = Array.isArray(input?.phoneNumbers) ? input.phoneNumbers : []
+  const phones = Array.from({ length: 4 }, (_, i) => clean(phoneNumbers[i], '', 50))
+
   return {
-    primaryPhone: clean(input?.primaryPhone, DEFAULT_CONTACT_SETTINGS.primaryPhone, 50),
+    phoneNumbers: phones,
+    primaryPhone: phones[0] || clean(input?.primaryPhone, DEFAULT_CONTACT_SETTINGS.primaryPhone, 50) || DEFAULT_CONTACT_SETTINGS.primaryPhone,
     secondaryPhone: typeof input?.secondaryPhone === 'string'
       ? input.secondaryPhone.trim().slice(0, 50)
       : DEFAULT_CONTACT_SETTINGS.secondaryPhone,
-    email: clean(input?.email, DEFAULT_CONTACT_SETTINGS.email, 160),
-    address: clean(input?.address, DEFAULT_CONTACT_SETTINGS.address, 160),
-    addressAm: clean(input?.addressAm, DEFAULT_CONTACT_SETTINGS.addressAm, 160),
+    emails: (() => {
+      const list = Array.isArray(input?.emails) ? input.emails : [input?.email]
+      return Array.from({ length: 4 }, (_, i) => clean(list[i], '', 160))
+    })(),
+    email: (Array.isArray(input?.emails) ? input.emails : [input?.email]).map((v: unknown) => clean(v, '', 160)).find(Boolean) || clean(input?.email, DEFAULT_CONTACT_SETTINGS.email, 160),
+    addresses: (() => {
+      const list = Array.isArray(input?.addresses) ? input.addresses : [{ address: input?.address, addressAm: input?.addressAm }]
+      return Array.from({ length: 4 }, (_, i) => ({
+        address: clean(list[i]?.address ?? list[i]?.en, list[i]?.address === '' || list[i]?.addressAm === '' ? '' : (i === 0 ? DEFAULT_CONTACT_SETTINGS.address : ''), 160),
+        addressAm: clean(list[i]?.addressAm ?? list[i]?.am, list[i]?.addressAm === '' || list[i]?.address === '' ? '' : (i === 0 ? DEFAULT_CONTACT_SETTINGS.addressAm : ''), 160),
+      }))
+    })(),
+    address: (Array.isArray(input?.addresses) ? input.addresses : [{ address: input?.address }]).map((v: any) => clean(v?.address ?? v?.en ?? v, '', 160)).find(Boolean) || clean(input?.address, DEFAULT_CONTACT_SETTINGS.address, 160),
+    addressAm: (Array.isArray(input?.addresses) ? input.addresses : [{ addressAm: input?.addressAm }]).map((v: any) => clean(v?.addressAm ?? v?.am, '', 160)).find(Boolean) || clean(input?.addressAm, DEFAULT_CONTACT_SETTINGS.addressAm, 160),
     businessHours: clean(input?.businessHours, DEFAULT_CONTACT_SETTINGS.businessHours, 120),
     businessHoursAm: clean(input?.businessHoursAm, DEFAULT_CONTACT_SETTINGS.businessHoursAm, 120),
   }
