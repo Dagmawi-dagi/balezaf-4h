@@ -1,6 +1,8 @@
-import 'dotenv/config'
-import { defineConfig } from 'prisma/config'
+import { loadEnv } from './server/utils/env'
 import { buildDatabaseUrl } from './server/utils/database-url'
+import { defineConfig } from 'prisma/config'
+
+loadEnv()
 
 function resolveDatabaseUrl(): string | undefined {
   try {
@@ -13,6 +15,33 @@ function resolveDatabaseUrl(): string | undefined {
 }
 
 const databaseUrl = resolveDatabaseUrl()
+const command = process.argv.slice(2).join(' ')
+
+if (!databaseUrl) {
+  const isGenerate = process.argv.some((arg) => arg === 'generate')
+
+  if (!isGenerate) {
+    throw new Error(
+      [
+        'Database connection is not configured for the Prisma CLI.',
+        'Create a .env file in the project root (next to package.json) containing:',
+        '  DB_HOST=localhost',
+        '  DB_PORT=5432',
+        '  DB_NAME=BALF',
+        '  DB_USER=BALF_user',
+        '  DB_PASSWORD=your-database-password',
+        '  DB_SCHEMA=public',
+        'or set DATABASE_URL. Plesk panel environment variables are not always',
+        'visible to SSH/CLI commands, so keep a .env file in the application root.',
+      ].join('\n')
+    )
+  }
+
+  console.warn(
+    `[prisma] Database connection is not configured${command ? ` for "${command}"` : ''}. ` +
+      'Copy .env.example to .env in the project root for migrate/seed commands.'
+  )
+}
 
 // Prisma validates `env("DATABASE_URL")` in the schema before applying the
 // config datasource override, so expose the assembled URL for the CLI too.
