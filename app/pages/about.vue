@@ -11,9 +11,9 @@ const { t, isAmharic } = useLanguage()
 const { employeeTestimonials: staffTeam } = useTestimonials()
 
 usePageSeo({
-  title: 'About Balezaf Biherawi | Modern Distillation & Ethiopian Craft',
+  title: 'About Balezaf Biherawi | Ethiopian Distilling Since 1948',
   description:
-    'Discover Balezaf Biherawi Alcohol & Liquor Factory: modern beverage engineering, sustainable distillation, Ethiopian highland botanicals, and world-class spirits manufacturing.',
+    'Founded in Addis Ababa in 1948, Balezaf Biherawi Alcohol & Liquor Factory turns local molasses into pure alcohol, trusted spirits and dependable supply for Ethiopian industry and hospitality.',
   path: '/about',
 })
 
@@ -58,7 +58,15 @@ const milestones = computed(() => localizeTimeline(isAmharic.value))
             </h1>
 
             <p class="mt-8 max-w-2xl text-lg leading-relaxed text-[#d8e7d4] sm:text-xl">
-              {{ t.about.desc }}
+              {{ isAmharic
+                ? 'ባለዛፍ ብሔራዊ አልኮልና መጠጥ ፋብሪካ በ1948 በአዲስ አበባ ተመስርቶ ከኢትዮጵያ ትላልቅ የአልኮልና የመጠጥ አምራቾች አንዱ ሆኗል። ታሪካችን በአካባቢ ጥሬ እቃዎች ላይ ተመስርቶ አስተማማኝና ጥራት ያለው አልኮልና መጠጥ ማምረት ነው።'
+                : 'Balezaf Biherawi Alcohol & Liquor Factory was founded in Addis Ababa in 1948 and has grown into one of Ethiopia’s largest portable-alcohol and liquor producers. Our story is built on a simple idea: turn local raw materials into dependable, high-quality alcohol and spirits.' }}
+            </p>
+
+            <p class="mt-4 max-w-2xl text-sm leading-relaxed text-[#c6dfbc] sm:text-base">
+              {{ isAmharic
+                ? 'ከትንሽ ማጣሪያ የጀመረው ስራ ዛሬ የኢትዮጵያን የባህል እውቀት ከዘመናዊ የጥራት ቁጥጥር ጋር ያዋህዳል። እያንዳንዱ ምርት በላብራቶሪ ይመረመራል፤ በኬሚስቶች፣ በመሃንዲሶችና በምርት ሰራተኞች ቡድን ይመረታል።'
+                : 'What began as a local distillery now combines Ethiopian know-how with modern quality control. Every batch is checked in the laboratory and produced by a team of chemists, engineers and line operators who take pride in consistency.' }}
             </p>
 
             <div class="mt-10 flex flex-wrap items-center gap-4 text-xs font-semibold">
@@ -80,39 +88,39 @@ const milestones = computed(() => localizeTimeline(isAmharic.value))
           <!-- Quick Stat Strip Along Hero Bottom -->
           <div class="mt-20 grid grid-cols-2 gap-6 border-t border-white/15 pt-8 sm:grid-cols-4 lg:gap-10">
             <div>
-              <span class="block font-serif text-3xl font-bold text-white sm:text-4xl">1</span>
+              <span class="block font-serif text-3xl font-bold text-white sm:text-4xl">1948</span>
               <span class="mt-1 block text-xs uppercase tracking-wider text-[#9fc495]">
-                {{ isAmharic ? 'የማምረቻ ማዕከል' : 'Production Campus' }}
+                {{ isAmharic ? 'የተመሰረተበት' : 'Founded in Addis Ababa' }}
               </span>
               <p class="mt-0.5 text-xs text-[#c6dfbc]/75">
-                {{ isAmharic ? 'አዲስ አበባ ኢንዱስትሪ ዞን' : 'Addis Ababa Industrial Zone' }}
+                {{ isAmharic ? 'ከሰባት አስርት ዓመታት በላይ የማጣራት ወግ' : 'Seven decades of local distillation' }}
               </p>
             </div>
             <div>
-              <span class="block font-serif text-3xl font-bold text-white sm:text-4xl">80+</span>
+              <span class="block font-serif text-3xl font-bold text-white sm:text-4xl">250+</span>
               <span class="mt-1 block text-xs uppercase tracking-wider text-[#9fc495]">
-                {{ isAmharic ? 'መሃንዲሶች እና ባለሙያዎች' : 'Distillery Engineers' }}
+                {{ isAmharic ? 'የቡድን አባላት' : 'Team Members' }}
               </span>
               <p class="mt-0.5 text-xs text-[#c6dfbc]/75">
-                {{ isAmharic ? 'ዋና ቀማሚዎችና ቴክኒሻኖች' : 'Master distillers & technicians' }}
+                {{ isAmharic ? 'ኬሚስቶች፣ መሃንዲሶችና የምርት ሰራተኞች' : 'Chemists, engineers & production staff' }}
               </p>
             </div>
             <div>
-              <span class="block font-serif text-3xl font-bold text-white sm:text-4xl">2</span>
+              <span class="block font-serif text-3xl font-bold text-white sm:text-4xl">6,000</span>
               <span class="mt-1 block text-xs uppercase tracking-wider text-[#9fc495]">
-                {{ isAmharic ? 'የስርጭት መጋዘኖች' : 'Logistics Hubs' }}
+                {{ isAmharic ? 'በሰዓት ጠርሙሶች' : 'Bottles per Hour' }}
               </span>
               <p class="mt-0.5 text-xs text-[#c6dfbc]/75">
-                {{ isAmharic ? 'ዘመናዊ የሙቀት መቆጣጠሪያ መጋዘኖች' : 'Warehousing & cold storage' }}
+                {{ isAmharic ? 'የመታጠብ፣ የመሙላትና የመዝጋት አቅም' : 'Washing, filling & capping capacity' }}
               </p>
             </div>
             <div>
-              <span class="block font-serif text-3xl font-bold text-white sm:text-4xl">10+</span>
+              <span class="block font-serif text-3xl font-bold text-white sm:text-4xl">14</span>
               <span class="mt-1 block text-xs uppercase tracking-wider text-[#9fc495]">
-                {{ isAmharic ? 'የተለያዩ መጠጦች' : 'Spirits Manufactured' }}
+                {{ isAmharic ? 'የምርት መስመሮች' : 'Product Lines' }}
               </span>
               <p class="mt-0.5 text-xs text-[#c6dfbc]/75">
-                {{ isAmharic ? 'ልዩ መጠጦች እና ንፁህ አልኮል' : 'Craft spirits to industrial ethyl' }}
+                {{ isAmharic ? 'ከንፁህ አልኮል እስከ የተጠናቀቁ መጠጦች' : 'Pure alcohol to finished spirits' }}
               </p>
             </div>
           </div>

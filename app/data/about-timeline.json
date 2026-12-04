@@ -1,11 +1,19 @@
 [
   {
+    "yearEn": "1948",
+    "yearAm": "1948",
+    "titleEn": "Foundation in Addis Ababa",
+    "titleAm": "በአዲስ አበባ መመስረት",
+    "descriptionEn": "Balezaf Biherawi Alcohol & Liquor Factory is founded in Addis Ababa, beginning a tradition of local distillation that would grow into one of Ethiopia's largest portable-alcohol and liquor producers.",
+    "descriptionAm": "ባለዛፍ ብሔራዊ አልኮልና መጠጥ ፋብሪካ በአዲስ አበባ ተመስርቶ ከኢትዮጵያ ትላልቅ የአልኮልና የመጠጥ አምራቾች አንዱ የሆነውን የአካባቢ ማጣራት ወግ ጀመረ።"
+  },
+  {
     "yearEn": "2012",
     "yearAm": "2012",
-    "titleEn": "Foundation & Commissioning",
-    "titleAm": "መመስረት እና የፋብሪካው ጅማሮ",
-    "descriptionEn": "Balezaf Biherawi Alcohol & Liquor Factory establishes its manufacturing campus in Addis Ababa, pioneering modern commercial distillation infrastructure in Ethiopia.",
-    "descriptionAm": "ባለዛፍ ብሔራዊ አልኮልና መጠጥ ፋብሪካ በአዲስ አበባ ዘመናዊ የማምረቻ ማዕከሉን በመመስረት በኢትዮጵያ የላቀ የማጣራት ቴክኖሎጂን አስጀመረ።"
+    "titleEn": "Modern Manufacturing Campus",
+    "titleAm": "ዘመናዊ የማምረቻ ማዕከል",
+    "descriptionEn": "The Addis Ababa manufacturing campus is modernized, strengthening distillation, laboratory and bottling capacity for national distribution.",
+    "descriptionAm": "የአዲስ አበባ የማምረቻ ማዕከል ተዘመነ፤ የማጣራት፣ የላብራቶሪ እና የማሸጊያ አቅም ተጠናክሮ ለሀገር አቀፍ ስርጭት ተዘጋጀ።"
   },
   {
     "yearEn": "2016",
@@ -14,6 +22,14 @@
     "titleAm": "የማሸጊያ አውቶሜሽን እና የመጋዘን ማስፋፊያ",
     "descriptionEn": "Installed high-speed automated European bottling and capping equipment and opened a second temperature-regulated warehouse to support growing regional demand.",
     "descriptionAm": "ፈጣን አውቶማቲክ የአውሮፓ የማሸጊያ መስመር ተተከለ፤ የክልል ፍላጎትን ለማሟላትም ሁለተኛ የሙቀት መቆጣጠሪያ ያለው መጋዘን ተከፈተ።"
+  },
+  {
+    "yearEn": "2018",
+    "yearAm": "2018",
+    "titleEn": "6,000 Bottles per Hour",
+    "titleAm": "በሰዓት 6,000 ጠርሙሶች",
+    "descriptionEn": "Documented production reaches 6,000 bottles per hour, with roughly 40,000 bottles washed each day across 14 product lines, from 25%–43% spirits to 96.8% pure alcohol.",
+    "descriptionAm": "የምርት አቅም በሰዓት 6,000 ጠርሙስ ደርሶ፣ በየቀኑ ወደ 40,000 ጠርሙሶች ይታጠባሉ፤ በ14 የምርት መስመሮች ከ25%–43% አልኮል ያላቸው መጠጦችና 96.8% ንፁህ አልኮል ይመረታሉ።"
   },
   {
     "yearEn": "2020",
@@ -26,17 +42,17 @@
   {
     "yearEn": "2024",
     "yearAm": "2024",
-    "titleEn": "Closed-Loop Sustainability Initiative",
-    "titleAm": "ዘላቂ የውሃ ቁጠባ እና አረንጓዴ ፕሮጀክት",
-    "descriptionEn": "Completed a major sustainability retrofitting: installed a closed-loop condenser water recycling system reducing fresh water usage by 65%, and began upcycling spent botanicals.",
-    "descriptionAm": "የንፁህ ውሃ ፍጆታን በ65% የሚቀንስ ዝግ የውሃ መልሶ መጠቀሚያ ስርዓት በመትከል የተረፈ-ምርትን ወደ ተፈጥሮ ማዳበሪያ መቀየር ተጀመረ።"
+    "titleEn": "Cleaner Production & Water Recovery",
+    "titleAm": "ንፁህ ምርትና የውሃ መልሶ መጠቀም",
+    "descriptionEn": "Invested in water recovery, waste reduction and more efficient utilities, continuing a long-term effort to reduce the environmental footprint of distillation.",
+    "descriptionAm": "የውሃ መልሶ መጠቀም፣ ቆሻሻ መቀነስና የበለጠ ቀልጣፋ የኃይል አገልግሎት ላይ ኢንቨስት በማድረግ የማጣራት ሂደት የአካባቢ ተጽዕኖን ለመቀነስ ቀጠለ።"
   },
   {
     "yearEn": "Present",
     "yearAm": "አሁን",
-    "titleEn": "National Distribution & Beyond",
-    "titleAm": "ሀገር አቀፍ ስርጭት እና የላቀ ጥራት",
-    "descriptionEn": "Over 10 spirits produced daily, powering Ethiopia’s finest hotels, bars, restaurants, and retail spaces with an uncompromising standard of craft and consistency.",
-    "descriptionAm": "በየቀኑ ከ10 በላይ ልዩ መጠጦችን በማምረት የኢትዮጵያን ታላላቅ ሆቴሎች፣ ላውንጆች እና የችርቻሮ መደብሮች በከፍተኛ ጥራት እናቀርባለን።"
+    "titleEn": "National Distribution & Community Supply",
+    "titleAm": "ሀገር አቀፍ ስርጭትና የማህበረሰብ አቅርቦት",
+    "descriptionEn": "Balezaf supplies pure alcohol to liquor factories and finished spirits to hotels, bars, restaurants and rural communities, alongside denatured alcohol for salons, hospitals and pharmacies.",
+    "descriptionAm": "ባለዛፍ ለመጠጥ ፋብሪካዎች ንፁህ አልኮል፣ ለሆቴሎች፣ ለባሮች፣ ለሬስቶራንቶችና ለገጠር ማህበረሰቦች የተጠናቀቁ መጠጦች፣ እንዲሁም ለሳሎኖች፣ ለሆስፒታሎችና ለፋርማሲዎች ዲኔቸርድ አልኮል ያቀርባል።"
   }
 ]

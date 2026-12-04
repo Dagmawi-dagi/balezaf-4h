@@ -173,7 +173,7 @@
   "about": {
     "eyebrow": "Our Manufacturing Standard",
     "badgeCompany": "Balezaf Biherawi Alcohol & Liquor Factory",
-    "badgeEst": "Est. 2012 · Addis Ababa",
+    "badgeEst": "Est. 1948 · Addis Ababa",
     "title": "Precision manufacturing.",
     "titleItalic": "Ethiopian character.",
     "desc": "We engineer world-class spirits at the intersection of modern fractional distillation, advanced analytical chemistry, and centuries of indigenous Ethiopian botanical wisdom.",
@@ -384,9 +384,9 @@
     },
     "trajectory": {
       "eyebrow": "Our Journey",
-      "title": "More than a decade",
-      "titleItalic": "of dedicated craft.",
-      "desc": "From our first manufacturing campus in Addis Ababa to national distribution and modern spirits innovation."
+      "title": "Seven decades",
+      "titleItalic": "of Ethiopian craft.",
+      "desc": "From a 1948 founding in Addis Ababa to national distribution, modern spirits and dependable supply for Ethiopian industry and hospitality."
     }
   },
   "community": {
