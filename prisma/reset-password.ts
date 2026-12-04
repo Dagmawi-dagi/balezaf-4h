@@ -1,7 +1,8 @@
 import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import { buildDatabaseUrl } from '../server/utils/database-url'
 
-const prisma = new PrismaClient()
+const prisma = new PrismaClient({ datasourceUrl: buildDatabaseUrl() })
 
 async function main() {
   const [emailArg, passwordArg] = process.argv.slice(2)

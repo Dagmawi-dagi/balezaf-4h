@@ -2,8 +2,9 @@ import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { buildDatabaseUrl } from '../server/utils/database-url'
 
-const prisma = new PrismaClient()
+const prisma = new PrismaClient({ datasourceUrl: buildDatabaseUrl() })
 
 function readJson<T>(relativePath: string): T {
   return JSON.parse(readFileSync(path.resolve(process.cwd(), relativePath), 'utf-8')) as T

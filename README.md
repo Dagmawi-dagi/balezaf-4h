@@ -26,12 +26,24 @@ npm install
 cp .env.example .env
 ```
 
-Set these in `.env`:
+Set these in `.env` (the separate format is also what Plesk/hosting panels expose):
 
 ```env
-DATABASE_URL="postgresql://user:password@localhost:5432/balezaf?schema=public"
+DB_HOST="localhost"
+DB_PORT="5432"
+DB_NAME="BALF"
+DB_USER="BALF_user"
+DB_PASSWORD="your-database-password"
+DB_SCHEMA="public"
+
 JWT_SECRET="a-long-random-secret"
 NUXT_PUBLIC_SITE_URL="http://localhost:3000"   # public origin in production
+```
+
+A single `DATABASE_URL` is still supported and takes precedence:
+
+```env
+# DATABASE_URL="postgresql://BALF_user:password@localhost:5432/BALF?schema=public"
 ```
 
 Optional:
@@ -171,9 +183,27 @@ Limits: 5 files per application, 10 MB per file, 25 MB total. Allowed types: PDF
 
 ```bash
 npm install
+npm run prisma:generate
+npm run prisma:migrate
 npm run build
-set -a && source .env && set +a
 node .output/server/index.mjs
 ```
 
-The built server does not load `.env` automatically — inject `DATABASE_URL`, `JWT_SECRET`, `NUXT_PUBLIC_SITE_URL`, and `UPLOAD_DIR` from the platform. Set `NUXT_PUBLIC_SITE_URL` so canonical links, `robots.txt`, and `sitemap.xml` use the public domain.
+The built server does not load `.env` automatically — inject the variables from the platform. With separate database values, set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and optionally `DB_SCHEMA` instead of `DATABASE_URL`. A full `DATABASE_URL` still works and takes precedence.
+
+### Plesk
+
+In **Node.js → Environment variables**, add:
+
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=BALF
+DB_USER=BALF_user
+DB_PASSWORD=your-database-password
+DB_SCHEMA=public
+JWT_SECRET=a-long-random-secret
+NUXT_PUBLIC_SITE_URL=https://your-domain.example
+```
+
+Run `npm run prisma:migrate` and `npm run build` with the same variables available. If Plesk does not expose them to SSH, create a `.env` file with the same keys for the CLI commands; the running app reads Plesk's process environment.
