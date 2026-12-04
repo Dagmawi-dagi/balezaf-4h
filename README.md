@@ -176,7 +176,11 @@ Use this path when adding or changing a content feature.
 
 The sidebar is fixed to the left and scrolls independently. Tabs:
 
-**Products · Testimonials · Overview · Events · Blog posts · Job vacancies · Applications · Orders · Contacts · Community · About-us · Timeline · Site Settings · Languages (JSON)**
+**Catalogue:** Products · Testimonials · Events
+
+**Content:** Blog posts · Community · About-us · Timeline · Site Settings · Languages (JSON)
+
+**Operations:** Job vacancies · Applications · Orders · Contacts
 
 - **Community** shows the live story count in the sidebar. Story cards are managed in `AdminCommunityEditor.vue`.
 - **About-us** manages the About page sections in `AdminLifecycleEditor.vue`. Sections always use the **Principles** layout (highlights + metrics); there is no layout selector.
@@ -234,37 +238,3 @@ NUXT_PUBLIC_SITE_URL=https://your-domain.example
 Run `npm install`, `npm run prisma:migrate`, and `npm run build`, then restart the Node.js app. If Plesk does not expose the variables to SSH, create a `.env` file with the same keys for the CLI commands; the running app reads Plesk's process environment and falls back to that `.env` file.
 
 Plesk log location for the 500: **Logs** in the Node.js panel, or `~/.npm/_logs` for install failures. A `JWT_SECRET` is required in production, and the database user needs full rights on the `BALF` database (Plesk grants this when you attach the user to the database).
-
-#### Troubleshooting the database connection
-
-Run the diagnostic first:
-
-```bash
-npm run db:info
-```
-
-It prints the resolved host, port, database, and user, then tries the Prisma connection. On failure it retries with the `mysql` client so the raw server message is visible.
-
-Common MySQL errors:
-
-**`P1000: Authentication failed` or `ERROR 1045 (28000): Access denied`**
-
-The user name or password is wrong. In **Plesk → Databases → BALF → Users**, reset the password and make sure the user is attached to `BALF`. Put the same value in `.env` and in **Node.js → Environment variables**.
-
-**`P1001: Can't reach database server` or `ECONNREFUSED`**
-
-MySQL is not listening on that host/port. Confirm the port (`3306` by default) and try `DB_HOST=127.0.0.1` instead of `localhost`.
-
-**`P1003: Database does not exist`**
-
-Create the database in **Plesk → Databases**, then set `DB_NAME` to the exact name (case-sensitive on some setups).
-
-**`P1010` / `P1014` on MySQL**
-
-Usually means the database name and user name are mismatched or the user has no privileges. `npm run db:info` shows both values. The database name is the container (for example `BALF`), while the user is the login (often also `BALF` in Plesk).
-
-**Migration fails with a provider mismatch**
-
-This project's migration history is MySQL-only. If you are reusing an old PostgreSQL database directory, remove the database (or the old `_prisma_migrations` table) and run `npm run prisma:migrate` again. The baseline migration creates all tables from scratch.
-
-> Moving an existing PostgreSQL deployment to MySQL? Back up the PostgreSQL data first. `prisma migrate deploy` creates empty MySQL tables; copy content across with a script or re-seed with `npm run prisma:seed`.

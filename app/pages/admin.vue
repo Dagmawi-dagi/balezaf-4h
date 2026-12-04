@@ -166,22 +166,21 @@ async function saveProfileAvatar() {
 }
 
 const activeTab = ref('Products')
-const tabs = [
-  'Products',
-  'Testimonials',
-  'Overview',
-  'Events',
-  'Blog posts',
-  'Job vacancies',
-  'Applications',
-  'Orders',
-  'Contacts',
-  'Community',
-  'About-us',
-  'Timeline',
-  'Site Settings',
-  'Languages (JSON)',
+const sidebarGroups = [
+  {
+    title: 'Catalogue',
+    tabs: ['Products', 'Testimonials', 'Events'],
+  },
+  {
+    title: 'Content',
+    tabs: ['Blog posts', 'Community', 'About-us', 'Timeline', 'Site Settings', 'Languages (JSON)'],
+  },
+  {
+    title: 'Operations',
+    tabs: ['Job vacancies', 'Applications', 'Orders', 'Contacts'],
+  },
 ]
+const tabs = sidebarGroups.flatMap((group) => group.tabs)
 const viewMode = ref<'table' | 'grid'>('table')
 const searchQuery = ref('')
 
@@ -2154,7 +2153,7 @@ usePageSeo({
       <!-- Admin Compact Sidebar -->
       <aside class="fixed inset-y-0 left-0 z-40 hidden w-56 shrink-0 flex-col justify-between overflow-y-auto overscroll-contain border-r border-[#1e4835] bg-[#173b2b] p-4 text-white md:flex">
         <AmbientPattern />
-        <div class="relative">
+        <div class="sticky top-0 z-50 -mx-4 -mt-4 border-b border-white/10 bg-[#173b2b] px-4 pt-4 pb-3">
           <!-- Brand Logo -->
           <NuxtLink to="/" class="flex items-center gap-2.5 px-2 py-1.5">
             <div class="flex h-7 w-7 items-center justify-center rounded-md bg-[#c6dfbc] font-serif font-bold text-xs text-[#173b2b]">
@@ -2166,73 +2165,88 @@ usePageSeo({
             </div>
           </NuxtLink>
 
+          </div>
+
           <!-- Nav Items -->
-          <nav class="mt-6 space-y-1">
-            <button
-              v-for="tab in tabs"
-              :key="tab"
-              type="button"
-              class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-xs font-medium transition"
-              :class="activeTab === tab ? 'bg-[#2b593a] text-white shadow-xs font-semibold' : 'text-[#bcd5b9] hover:bg-white/10 hover:text-white'"
-              @click="activeTab = tab"
+          <nav class="mt-4 space-y-2">
+            <details
+              v-for="group in sidebarGroups"
+              :key="group.title"
+              class="rounded-md border border-white/10 bg-white/5 px-1 py-1"
+              :open="group.tabs.includes(activeTab)"
             >
-              <span>{{ tab }}</span>
-              <span
-                v-if="tab === 'Products'"
-                class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold"
-              >
-                {{ products.length }}
-              </span>
-              <span
-                v-else-if="tab === 'Events'"
-                class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold"
-              >
-                {{ events.length }}
-              </span>
-              <span
-                v-else-if="tab === 'Blog posts'"
-                class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold"
-              >
-                {{ blogPosts.length }}
-              </span>
-              <span
-                v-else-if="tab === 'Job vacancies'"
-                class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold"
-              >
-                {{ jobVacancies.length }}
-              </span>
-              <span
-                v-else-if="tab === 'Applications'"
-                class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold"
-                :class="unreadApplicationsCount > 0 ? 'bg-amber-400 text-[#173b2b]' : 'bg-white/20'"
-              >
-                <span v-if="unreadApplicationsCount > 0" class="h-1.5 w-1.5 rounded-full bg-[#173b2b] animate-ping"></span>
-                {{ unreadApplicationsCount > 0 ? `${unreadApplicationsCount} new` : applications.length }}
-              </span>
-              <span
-                v-else-if="tab === 'Orders'"
-                class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold"
-                :class="unreadOrdersCount > 0 || newOrderCount > 0 ? 'bg-emerald-300 text-[#173b2b]' : 'bg-white/20'"
-              >
-                <span v-if="unreadOrdersCount > 0" class="h-1.5 w-1.5 rounded-full bg-[#173b2b] animate-ping"></span>
-                {{ unreadOrdersCount > 0 ? `${unreadOrdersCount} new` : newOrderCount }}
-              </span>
-              <span
-                v-else-if="tab === 'Contacts'"
-                class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold"
-                :class="unreadContactsCount > 0 ? 'bg-amber-400 text-[#173b2b]' : 'bg-white/20'"
-              >
-                {{ unreadContactsCount > 0 ? `${unreadContactsCount} new` : openContactCount }}
-              </span>
-              <span
-                v-else-if="tab === 'Community'"
-                class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold"
-              >
-                {{ communityStoryCount }}
-              </span>
-            </button>
+              <summary class="flex cursor-pointer list-none items-center justify-between rounded-md px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#8ebb84] hover:bg-white/10 hover:text-white">
+                <span>{{ group.title }}</span>
+                <span class="rounded bg-white/10 px-1.5 py-0.5 text-[10px]">{{ group.tabs.length }}</span>
+              </summary>
+
+              <div class="mt-1 space-y-1">
+                <button
+                  v-for="tab in group.tabs"
+                  :key="tab"
+                  type="button"
+                  class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-xs font-medium transition"
+                  :class="activeTab === tab ? 'bg-[#2b593a] text-white shadow-xs font-semibold' : 'text-[#bcd5b9] hover:bg-white/10 hover:text-white'"
+                  @click="activeTab = tab"
+                >
+                  <span>{{ tab }}</span>
+                  <span
+                    v-if="tab === 'Products'"
+                    class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold"
+                  >
+                    {{ products.length }}
+                  </span>
+                  <span
+                    v-else-if="tab === 'Events'"
+                    class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold"
+                  >
+                    {{ events.length }}
+                  </span>
+                  <span
+                    v-else-if="tab === 'Blog posts'"
+                    class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold"
+                  >
+                    {{ blogPosts.length }}
+                  </span>
+                  <span
+                    v-else-if="tab === 'Job vacancies'"
+                    class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold"
+                  >
+                    {{ jobVacancies.length }}
+                  </span>
+                  <span
+                    v-else-if="tab === 'Applications'"
+                    class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold"
+                    :class="unreadApplicationsCount > 0 ? 'bg-amber-400 text-[#173b2b]' : 'bg-white/20'"
+                  >
+                    <span v-if="unreadApplicationsCount > 0" class="h-1.5 w-1.5 rounded-full bg-[#173b2b] animate-ping"></span>
+                    {{ unreadApplicationsCount > 0 ? `${unreadApplicationsCount} new` : applications.length }}
+                  </span>
+                  <span
+                    v-else-if="tab === 'Orders'"
+                    class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold"
+                    :class="unreadOrdersCount > 0 || newOrderCount > 0 ? 'bg-emerald-300 text-[#173b2b]' : 'bg-white/20'"
+                  >
+                    <span v-if="unreadOrdersCount > 0" class="h-1.5 w-1.5 rounded-full bg-[#173b2b] animate-ping"></span>
+                    {{ unreadOrdersCount > 0 ? `${unreadOrdersCount} new` : newOrderCount }}
+                  </span>
+                  <span
+                    v-else-if="tab === 'Contacts'"
+                    class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold"
+                    :class="unreadContactsCount > 0 ? 'bg-amber-400 text-[#173b2b]' : 'bg-white/20'"
+                  >
+                    {{ unreadContactsCount > 0 ? `${unreadContactsCount} new` : openContactCount }}
+                  </span>
+                  <span
+                    v-else-if="tab === 'Community'"
+                    class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold"
+                  >
+                    {{ communityStoryCount }}
+                  </span>
+                </button>
+              </div>
+            </details>
           </nav>
-        </div>
 
         <div class="relative border-t border-white/10 pt-3">
           <NuxtLink
@@ -2783,144 +2797,6 @@ usePageSeo({
                     </button>
                   </div>
                 </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- ============================================== -->
-          <!-- 2. OVERVIEW TAB (Standard Metrics Dashboard)   -->
-          <!-- ============================================== -->
-          <div v-else-if="activeTab === 'Overview'" class="space-y-4">
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              <div class="rounded-xl border border-[#dce8d7] bg-white p-4 shadow-2xs">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#6e8a72]">Spirits Catalogue</span>
-                <div class="mt-1 flex items-baseline justify-between">
-                  <strong class="font-serif text-2xl font-bold text-[#173b2b]">{{ products.length }}</strong>
-                  <button class="text-[11px] font-semibold text-[#35653c] hover:underline" @click="activeTab = 'Products'">
-                    View →
-                  </button>
-                </div>
-              </div>
-
-              <div class="rounded-xl border border-[#dce8d7] bg-white p-4 shadow-2xs">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#6e8a72]">Testimonials</span>
-                <div class="mt-1 flex items-baseline justify-between">
-                  <strong class="font-serif text-2xl font-bold text-[#173b2b]">{{ allTestimonials.length }}</strong>
-                  <button class="text-[11px] font-semibold text-[#35653c] hover:underline" @click="activeTab = 'Testimonials'">
-                    View →
-                  </button>
-                </div>
-              </div>
-
-              <div class="rounded-xl border border-[#dce8d7] bg-white p-4 shadow-2xs">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#6e8a72]">Published Events</span>
-                <div class="mt-1 flex items-baseline justify-between">
-                  <strong class="font-serif text-2xl font-bold text-[#173b2b]">{{ events.length }}</strong>
-                  <button class="text-[11px] font-semibold text-[#35653c] hover:underline" @click="activeTab = 'Events'">
-                    View →
-                  </button>
-                </div>
-              </div>
-
-              <div class="rounded-xl border border-[#dce8d7] bg-white p-4 shadow-2xs">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#6e8a72]">Journal Stories</span>
-                <div class="mt-1 flex items-baseline justify-between">
-                  <strong class="font-serif text-2xl font-bold text-[#173b2b]">{{ blogPosts.length }}</strong>
-                  <button class="text-[11px] font-semibold text-[#35653c] hover:underline" @click="activeTab = 'Blog posts'">
-                    View →
-                  </button>
-                </div>
-              </div>
-
-              <div class="rounded-xl border border-[#dce8d7] bg-white p-4 shadow-2xs">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#6e8a72]">Open Careers</span>
-                <div class="mt-1 flex items-baseline justify-between">
-                  <strong class="font-serif text-2xl font-bold text-[#173b2b]">{{ jobVacancies.length }}</strong>
-                  <button class="text-[11px] font-semibold text-[#35653c] hover:underline" @click="activeTab = 'Job vacancies'">
-                    View →
-                  </button>
-                </div>
-              </div>
-
-              <div class="rounded-xl border border-[#dce8d7] bg-white p-4 shadow-2xs">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#6e8a72]">New Orders</span>
-                <div class="mt-1 flex items-baseline justify-between">
-                  <strong class="font-serif text-2xl font-bold text-[#173b2b]">{{ newOrderCount }}</strong>
-                  <button class="text-[11px] font-semibold text-[#35653c] hover:underline" @click="activeTab = 'Orders'">
-                    View →
-                  </button>
-                </div>
-              </div>
-
-              <div class="rounded-xl border border-[#dce8d7] bg-white p-4 shadow-2xs">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#6e8a72]">New Contacts</span>
-                <div class="mt-1 flex items-baseline justify-between">
-                  <strong class="font-serif text-2xl font-bold text-[#173b2b]">{{ openContactCount }}</strong>
-                  <button class="text-[11px] font-semibold text-[#35653c] hover:underline" @click="activeTab = 'Contacts'">
-                    View →
-                  </button>
-                </div>
-              </div>
-
-              <div class="rounded-xl border border-[#dce8d7] bg-white p-4 shadow-2xs">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#6e8a72]">Pending Applications</span>
-                <div class="mt-1 flex items-baseline justify-between">
-                  <strong class="font-serif text-2xl font-bold text-[#173b2b]">{{ pendingApplicationCount }}</strong>
-                  <button class="text-[11px] font-semibold text-[#35653c] hover:underline" @click="activeTab = 'Applications'">
-                    View →
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Quick Creation Bar -->
-            <div class="rounded-xl border border-[#dce8d7] bg-white p-4 shadow-2xs">
-              <h2 class="text-xs font-bold uppercase tracking-wider text-[#547959]">Quick Creation Modals</h2>
-              <p class="mt-0.5 text-xs text-[#6e8a72]">Create items directly without leaving the dashboard:</p>
-
-              <div class="mt-3 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  class="rounded-md bg-[#173b2b] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-[#2b593a]"
-                  @click="openProductAddModal"
-                >
-                  + New Product
-                </button>
-                <button
-                  type="button"
-                  class="rounded-md border border-[#cddfc9] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#173b2b] hover:bg-[#edf5e9]"
-                  @click="openTestimonialCreateModal('customer')"
-                >
-                  + Customer Review
-                </button>
-                <button
-                  type="button"
-                  class="rounded-md border border-[#cddfc9] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#173b2b] hover:bg-[#edf5e9]"
-                  @click="openTestimonialCreateModal('employee')"
-                >
-                  + Staff Testimony
-                </button>
-                <button
-                  type="button"
-                  class="rounded-md border border-[#cddfc9] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#173b2b] hover:bg-[#edf5e9]"
-                  @click="openEventCreateModal"
-                >
-                  + New Event
-                </button>
-                <button
-                  type="button"
-                  class="rounded-md border border-[#cddfc9] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#173b2b] hover:bg-[#edf5e9]"
-                  @click="openBlogCreateModal"
-                >
-                  + New Story
-                </button>
-                <button
-                  type="button"
-                  class="rounded-md border border-[#cddfc9] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#173b2b] hover:bg-[#edf5e9]"
-                  @click="openJobCreateModal"
-                >
-                  + New Vacancy
-                </button>
               </div>
             </div>
           </div>
