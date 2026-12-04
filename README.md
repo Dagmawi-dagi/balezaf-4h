@@ -189,9 +189,11 @@ npm run build
 node .output/server/index.mjs
 ```
 
-The built server does not load `.env` automatically — inject the variables from the platform. With separate database values, set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and optionally `DB_SCHEMA`. `DATABASE_URL` is used only when the separate values are missing. The server also loads a `.env` file from the project root if one is present, without overriding platform variables.
+The server reads `.env` from the project root at startup, but never overrides variables already injected by the platform. With separate database values, set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and optionally `DB_SCHEMA`. `DATABASE_URL` is used only when the separate values are missing.
 
 ### Plesk
+
+Set **Node.js → Application root** to the project directory (the one containing `package.json`). Set **Document root** to the same directory, and **Application startup file** to `.output/server/index.mjs` (or run `npm start`).
 
 In **Node.js → Environment variables**, add:
 
@@ -206,4 +208,6 @@ JWT_SECRET=a-long-random-secret
 NUXT_PUBLIC_SITE_URL=https://your-domain.example
 ```
 
-Run `npm run prisma:migrate` and `npm run build` with the same variables available. If Plesk does not expose them to SSH, create a `.env` file with the same keys for the CLI commands; the running app reads Plesk's process environment.
+Run `npm install`, `npm run prisma:migrate`, and `npm run build`, then restart the Node.js app. If Plesk does not expose the variables to SSH, create a `.env` file with the same keys for the CLI commands; the running app reads Plesk's process environment and falls back to that `.env` file.
+
+Plesk log location for the 500: **Logs** in the Node.js panel, or `~/.npm/_logs` for install failures. A `JWT_SECRET` is required in production, and the database user needs rights on the `BALF` database and `public` schema.

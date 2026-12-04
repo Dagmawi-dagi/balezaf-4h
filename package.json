@@ -13,7 +13,8 @@
     "prisma:push": "prisma db push",
     "prisma:migrate": "prisma migrate deploy",
     "prisma:seed": "tsx prisma/seed.ts",
-    "admin:reset-password": "tsx prisma/reset-password.ts"
+    "admin:reset-password": "tsx prisma/reset-password.ts",
+    "start": "node .output/server/index.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.4.1",
