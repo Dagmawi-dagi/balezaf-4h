@@ -189,7 +189,7 @@ const socialLinks = [
               Distillery Location in Addis Ababa
             </p>
             <a
-              href="https://www.openstreetmap.org/?mlat=9.00&amp;mlon=38.76#map=14/9.00/38.76"
+              href="https://www.google.com/maps?q=9.038472991023255,38.74526287353448"
               target="_blank"
               rel="noopener noreferrer"
               class="text-[11px] font-semibold text-[#81ab71] transition hover:text-[#c6dfbc]"
@@ -204,9 +204,11 @@ const socialLinks = [
           >
             <iframe
               title="Balezaf Alcohol Liquors Factory PLC location map"
-              src="https://www.openstreetmap.org/export/embed.html?bbox=38.68%2C8.92%2C38.84%2C9.09&amp;layer=mapnik&amp;marker=9.00%2C38.76"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2985.991199337305!2d38.74526287353448!3d9.038472991023255!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x164b8f59d1ba363f%3A0x65e63546f4781146!2sBalezaf%20Alcohol%20Factory%20Store!5e1!3m2!1sen!2set!4v1796388846553!5m2!1sen!2set"
               class="h-52 w-full border-0 sm:h-56"
+              allowfullscreen=""
               loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
             ></iframe>
 
             <!-- Quick Map Info Floating Strip -->
