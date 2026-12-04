@@ -94,9 +94,6 @@ function getBottleTransform(index: number) {
     scale = isCenter ? 1.22 : Math.max(0.72, 0.96 - absDiff * 0.09)
   }
 
-  // Soft blur so bottles remain recognizable even behind the active bottle
-  const blur = isCenter ? 0 : Math.min(absDiff * (isMobile.value ? 1.2 : 1.6), isMobile.value ? 3.0 : 4.2)
-
   // High opacity so all bottles are clearly seen rotating together in the cluster
   const opacity = isCenter ? 1 : Math.max(isMobile.value ? 0.48 : 0.38, 0.94 - absDiff * (isMobile.value ? 0.14 : 0.18))
 
@@ -106,9 +103,9 @@ function getBottleTransform(index: number) {
 
   return {
     transform: `translate3d(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px, ${z.toFixed(1)}px) scale(${scale.toFixed(2)}) rotate(${rotateDeg.toFixed(1)}deg)`,
-    filter: `blur(${blur.toFixed(1)}px)`,
     opacity: opacity.toFixed(2),
     zIndex,
+    willChange: 'transform, opacity',
     cursor: isCenter ? 'default' : 'pointer',
   }
 }
@@ -195,7 +192,7 @@ onUnmounted(() => {
       <div
         v-for="(bottle, index) in bottles"
         :key="bottle.id"
-        class="absolute bottom-2 left-1/2 origin-bottom transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)]"
+        class="absolute bottom-2 left-1/2 origin-bottom transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.25,1,0.5,1)]"
         :style="getBottleTransform(index)"
         :title="`Select ${bottle.name}`"
         @click="selectBottle(index)"

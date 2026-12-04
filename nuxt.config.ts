@@ -7,7 +7,6 @@ export default defineNuxtConfig({
     host: '127.0.0.1',
     port: 3000,
   },
-  modules: ['@vueform/nuxt'],
   runtimeConfig: {
     public: {
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://balezaf.com',
@@ -30,8 +29,11 @@ export default defineNuxtConfig({
     '/images/**': {
       headers: { 'cache-control': 'public, max-age=31536000, immutable' },
     },
+    '/_nuxt/**': {
+      headers: { 'cache-control': 'public, max-age=31536000, immutable' },
+    },
   },
-  css: ['~/assets/css/main.css', '@vueform/vueform/dist/vueform.css'],
+  css: ['~/assets/css/main.css'],
   vite: {
     plugins: [tailwindcss()],
     server: {

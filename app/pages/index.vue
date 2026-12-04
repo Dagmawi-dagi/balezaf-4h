@@ -380,6 +380,8 @@ const submitInquiry = async () => {
                 <img
                   :src="product.image"
                   :alt="product.name"
+                  width="155"
+                  height="488"
                   class="relative z-10 h-48 w-auto max-w-[125px] object-contain drop-shadow-2xl transition duration-500 group-hover:scale-105 sm:h-56 sm:max-w-[145px] lg:h-60 lg:max-w-[155px]"
                   loading="lazy"
                   decoding="async"
@@ -463,6 +465,8 @@ const submitInquiry = async () => {
                   v-if="item.avatar"
                   :src="item.avatar"
                   :alt="item.author"
+                  width="44"
+                  height="44"
                   class="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-[#dfe9da]"
                   loading="lazy"
                   decoding="async"

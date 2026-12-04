@@ -2128,7 +2128,8 @@ usePageSeo({
 
         <div class="mt-6">
           <ClientOnly>
-            <Vueform :endpoint="handleAdminLoginVueform">
+            <VueformGate>
+              <Vueform :endpoint="handleAdminLoginVueform">
               <TextElement
                 name="email"
                 input-type="email"
@@ -2149,7 +2150,8 @@ usePageSeo({
                 :submits="true"
                 :full="true"
               />
-            </Vueform>
+              </Vueform>
+            </VueformGate>
           </ClientOnly>
 
           <p class="mt-4 text-center text-[11px] text-gray-400">
@@ -3920,7 +3922,8 @@ usePageSeo({
                 <p class="text-[10px] text-[#6e8a72]">Fill in English or Amharic — at least one is required.</p>
                 <AdminLangToggle v-model="productLang" />
               </div>
-              <Vueform :endpoint="saveProductChangesVueform" :default="productFormValues" :key="editingProduct?.id || 'new-prod'">
+              <VueformGate>
+                <Vueform :endpoint="saveProductChangesVueform" :default="productFormValues" :key="editingProduct?.id || 'new-prod'">
                 <!-- English fields -->
                 <TextElement
                   name="name"
@@ -4094,7 +4097,8 @@ usePageSeo({
                   :submits="true"
                   :full="true"
                 />
-              </Vueform>
+                </Vueform>
+              </VueformGate>
             </ClientOnly>
           </div>
         </div>
@@ -4175,7 +4179,8 @@ usePageSeo({
                 <p class="text-[10px] text-[#6e8a72]">Fill in English or Amharic — at least one is required.</p>
                 <AdminLangToggle v-model="eventLang" />
               </div>
-              <Vueform :endpoint="saveEventChangesVueform" :default="eventFormValues" :key="editingEventId ? `edit-evt-${editingEventId}` : 'new-evt'">
+              <VueformGate>
+                <Vueform :endpoint="saveEventChangesVueform" :default="eventFormValues" :key="editingEventId ? `edit-evt-${editingEventId}` : 'new-evt'">
                 <!-- English fields -->
                 <TextElement
                   name="title"
@@ -4260,7 +4265,8 @@ usePageSeo({
                   :submits="true"
                   :full="true"
                 />
-              </Vueform>
+                </Vueform>
+              </VueformGate>
             </ClientOnly>
           </div>
         </div>
@@ -4367,11 +4373,12 @@ usePageSeo({
 
             <!-- Customer Testimonial Form with Vueform -->
             <ClientOnly v-if="testimonialType === 'customer'">
-              <Vueform
-                :endpoint="saveTestimonialVueform"
-                :default="testimonialFormValues"
-                :key="editingTestimonialId ? `edit-cust-${editingTestimonialId}` : 'new-cust'"
-              >
+              <VueformGate>
+                <Vueform
+                  :endpoint="saveTestimonialVueform"
+                  :default="testimonialFormValues"
+                  :key="editingTestimonialId ? `edit-cust-${editingTestimonialId}` : 'new-cust'"
+                >
                 <TextElement
                   name="author"
                   label="Author Full Name *"
@@ -4440,16 +4447,18 @@ usePageSeo({
                   :submits="true"
                   :full="true"
                 />
-              </Vueform>
+                </Vueform>
+              </VueformGate>
             </ClientOnly>
 
             <!-- Employee Testimonial Form with Vueform -->
             <ClientOnly v-else>
-              <Vueform
-                :endpoint="saveTestimonialVueform"
-                :default="testimonialFormValues"
-                :key="editingTestimonialId ? `edit-emp-${editingTestimonialId}` : 'new-emp'"
-              >
+              <VueformGate>
+                <Vueform
+                  :endpoint="saveTestimonialVueform"
+                  :default="testimonialFormValues"
+                  :key="editingTestimonialId ? `edit-emp-${editingTestimonialId}` : 'new-emp'"
+                >
                 <TextElement
                   name="name"
                   label="Employee Full Name *"
@@ -4503,7 +4512,8 @@ usePageSeo({
                   :submits="true"
                   :full="true"
                 />
-              </Vueform>
+                </Vueform>
+              </VueformGate>
             </ClientOnly>
           </div>
         </div>
@@ -4584,7 +4594,8 @@ usePageSeo({
                 <p class="text-[10px] text-[#6e8a72]">Fill in English or Amharic — at least one is required.</p>
                 <AdminLangToggle v-model="blogLang" />
               </div>
-              <Vueform :endpoint="saveBlogChangesVueform" :default="blogFormValues" :key="editingBlogId ? `edit-blog-${editingBlogId}` : 'new-blog'">
+              <VueformGate>
+                <Vueform :endpoint="saveBlogChangesVueform" :default="blogFormValues" :key="editingBlogId ? `edit-blog-${editingBlogId}` : 'new-blog'">
                 <!-- English fields -->
                 <TextElement
                   name="title"
@@ -4654,7 +4665,8 @@ usePageSeo({
                   :submits="true"
                   :full="true"
                 />
-              </Vueform>
+                </Vueform>
+              </VueformGate>
             </ClientOnly>
           </div>
         </div>
@@ -4692,7 +4704,8 @@ usePageSeo({
 
           <div class="flex-1 overflow-y-auto p-4 sm:p-6 text-xs">
             <ClientOnly>
-              <Vueform :endpoint="postNewVacancy" :default="vacancyFormValues" :key="editingJobId ? `edit-job-${editingJobId}` : 'new-job'">
+              <VueformGate>
+                <Vueform :endpoint="postNewVacancy" :default="vacancyFormValues" :key="editingJobId ? `edit-job-${editingJobId}` : 'new-job'">
                 <StaticElement
                   name="h3"
                   tag="h3"
@@ -4850,7 +4863,8 @@ usePageSeo({
                     container: 10,
                   }"
                 />
-              </Vueform>
+                </Vueform>
+              </VueformGate>
             </ClientOnly>
           </div>
         </div>

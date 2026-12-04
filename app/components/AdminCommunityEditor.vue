@@ -414,8 +414,9 @@ async function handleReset() {
             </div>
 
             <ClientOnly>
-              <Vueform
-                :endpoint="saveStoryChangesVueform"
+              <VueformGate>
+                <Vueform
+                  :endpoint="saveStoryChangesVueform"
                 :default="storyFormValues"
                 :key="isNewStory ? 'new-story' : `edit-story-${editingStoryId}`"
               >
@@ -481,7 +482,8 @@ async function handleReset() {
                   :submits="true"
                   :full="true"
                 />
-              </Vueform>
+                </Vueform>
+              </VueformGate>
             </ClientOnly>
           </div>
         </div>

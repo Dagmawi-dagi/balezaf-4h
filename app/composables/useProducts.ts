@@ -1,16 +1,16 @@
 import { computed } from 'vue'
 import defaultProductsData from '~/data/products.json'
 
-import ananasImg from '~/assets/ananas.png'
-import apperativeImg from '~/assets/apperative.png'
-import appleImg from '~/assets/apple.png'
-import coffeeImg from '~/assets/coffee.png'
-import cognacImg from '~/assets/cognac.png'
-import ginImg from '~/assets/gin.png'
-import limeImg from '~/assets/lime.png'
-import superMintImg from '~/assets/super-mint.png'
-import uozoImg from '~/assets/uozo.png'
-import zebibImg from '~/assets/zebib.png'
+import ananasImg from '~/assets/ananas.webp'
+import apperativeImg from '~/assets/apperative.webp'
+import appleImg from '~/assets/apple.webp'
+import coffeeImg from '~/assets/coffee.webp'
+import cognacImg from '~/assets/cognac.webp'
+import ginImg from '~/assets/gin.webp'
+import limeImg from '~/assets/lime.webp'
+import superMintImg from '~/assets/super-mint.webp'
+import uozoImg from '~/assets/uozo.webp'
+import zebibImg from '~/assets/zebib.webp'
 
 export interface ProductItem {
   id: string

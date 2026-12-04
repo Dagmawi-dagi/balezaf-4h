@@ -85,7 +85,8 @@ const submitOrder = async (FormD: any, form$: any) => {
             </div>
 
             <ClientOnly>
-              <Vueform :endpoint="submitOrder">
+              <VueformGate>
+                <Vueform :endpoint="submitOrder">
                 <RadiogroupElement
                   name="area"
                   view="tabs"
@@ -152,7 +153,8 @@ const submitOrder = async (FormD: any, form$: any) => {
                   :submits="true"
                   :full="true"
                 />
-              </Vueform>
+                </Vueform>
+              </VueformGate>
             </ClientOnly>
           </div>
         </div>

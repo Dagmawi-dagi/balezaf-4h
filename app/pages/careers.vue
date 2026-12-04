@@ -431,7 +431,8 @@ onMounted(() => {
                 {{ submitError }}
               </div>
               <ClientOnly>
-                <Vueform :endpoint="applyVacancy" :key="selectedVacancy?.id || 'apply'">
+                <VueformGate>
+                  <Vueform :endpoint="applyVacancy" :key="selectedVacancy?.id || 'apply'">
                   <StaticElement
                     name="h3"
                     tag="h3"
@@ -625,7 +626,8 @@ onMounted(() => {
                     :submits="true"
                     :full="true"
                   />
-                </Vueform>
+                  </Vueform>
+                </VueformGate>
               </ClientOnly>
             </div>
           </div>

@@ -82,7 +82,8 @@ const submitInquiry = async (FormD: any, form$: any) => {
               {{ t.contactPage.success }}
             </div>
             <ClientOnly>
-              <Vueform :endpoint="submitInquiry">
+              <VueformGate>
+                <Vueform :endpoint="submitInquiry">
                 <TextElement
                   name="name"
                   label="Name"
@@ -110,7 +111,8 @@ const submitInquiry = async (FormD: any, form$: any) => {
                   button-label="Send inquiry ↗"
                   :submits="true"
                 />
-              </Vueform>
+                </Vueform>
+              </VueformGate>
             </ClientOnly>
           </div>
         </div>

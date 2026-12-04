@@ -33,7 +33,8 @@ const postNewVacancy = async (FormD, form$) => {
       </div>
     </div>
     <ClientOnly>
-      <Vueform :endpoint="postNewVacancy">
+      <VueformGate>
+        <Vueform :endpoint="postNewVacancy">
         <StaticElement
           name="h3"
           tag="h3"
@@ -179,7 +180,8 @@ const postNewVacancy = async (FormD, form$) => {
             container: 10,
           }"
         />
-      </Vueform>
+        </Vueform>
+      </VueformGate>
     </ClientOnly>
   </div>
 </template>
