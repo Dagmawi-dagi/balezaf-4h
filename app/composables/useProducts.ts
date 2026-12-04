@@ -1,16 +1,16 @@
 import { computed } from 'vue'
 import defaultProductsData from '~/data/products.json'
 
-import ananasImg from '~/assets/ananas.webp'
-import appleImg from '~/assets/apple.webp'
-import aprativeImg from '~/assets/aprative.webp'
-import coffeeImg from '~/assets/coffee.webp'
-import cognacImg from '~/assets/cognac.webp'
-import ginImg from '~/assets/gin.webp'
-import limeImg from '~/assets/lime.webp'
-import uozoImg from '~/assets/uozo.webp'
-import vodkaImg from '~/assets/vodka.webp'
-import zebibImg from '~/assets/zebib.webp'
+import ananasImg from '~/assets/ananas.png'
+import apperativeImg from '~/assets/apperative.png'
+import appleImg from '~/assets/apple.png'
+import coffeeImg from '~/assets/coffee.png'
+import cognacImg from '~/assets/cognac.png'
+import ginImg from '~/assets/gin.png'
+import limeImg from '~/assets/lime.png'
+import superMintImg from '~/assets/super-mint.png'
+import uozoImg from '~/assets/uozo.png'
+import zebibImg from '~/assets/zebib.png'
 
 export interface ProductItem {
   id: string
@@ -74,7 +74,6 @@ const defaultProducts = defaultProductsData as ProductItem[]
 // Map imageKey to imported asset URL
 const imageMap: Record<string, string> = {
   gin: ginImg,
-  vodka: vodkaImg,
   uozo: uozoImg,
   zebib: zebibImg,
   cognac: cognacImg,
@@ -82,7 +81,8 @@ const imageMap: Record<string, string> = {
   ananas: ananasImg,
   apple: appleImg,
   lime: limeImg,
-  aprative: aprativeImg,
+  aprative: apperativeImg,
+  'super-mint': superMintImg,
 }
 
 export function resolveBottleImage(keyOrUrl: string): string {
@@ -237,8 +237,6 @@ function getBadgeClass(id: string): string {
   switch (id) {
     case 'gin':
       return 'bg-[#e7f4e9] text-[#1f5a2b]'
-    case 'vodka':
-      return 'bg-[#e5f4f8] text-[#13495b]'
     case 'uozo':
       return 'bg-[#e7f1f8] text-[#154661]'
     case 'zebib':
@@ -255,6 +253,8 @@ function getBadgeClass(id: string): string {
       return 'bg-[#f3f9e7] text-[#36510d]'
     case 'aprative':
       return 'bg-[#faebeb] text-[#6a1515]'
+    case 'super-mint':
+      return 'bg-[#e6f6ec] text-[#175e34]'
     default:
       return 'bg-[#edf5e9] text-[#2c6338]'
   }
