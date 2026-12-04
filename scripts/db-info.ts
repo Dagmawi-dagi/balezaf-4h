@@ -1,59 +1,54 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync } from 'node:fs'
 import { PrismaClient } from '@prisma/client'
 import { buildDatabaseUrl } from '../server/utils/database-url'
 
-function findPsql(): string | undefined {
-  const inPath = spawnSync('psql', ['--version'], { encoding: 'utf8' })
-  if (!inPath.error) return 'psql'
+function findMysql(): string | undefined {
+  const inPath = spawnSync('mysql', ['--version'], { encoding: 'utf8' })
+  if (!inPath.error) return 'mysql'
 
-  const base = '/usr/lib/postgresql'
-  if (!existsSync(base)) return undefined
-
-  const versions = readdirSync(base).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
-  for (const version of versions) {
-    const candidate = join(base, version, 'bin', 'psql')
+  for (const candidate of ['/usr/bin/mysql', '/usr/local/mysql/bin/mysql']) {
     if (existsSync(candidate)) return candidate
   }
 
   return undefined
 }
 
-function runPsqlDiagnostic(url: URL) {
-  const psql = findPsql()
-  if (!psql) {
+function runMysqlDiagnostic(url: URL) {
+  const mysql = findMysql()
+  if (!mysql) {
     console.log(
-      '\npsql is not installed. Install the PostgreSQL client or check the PostgreSQL server log' +
-        ' for the exact FATAL message.'
+      '\nThe mysql client is not installed. Install it or check the MySQL server log for' +
+        ' the exact error message.'
     )
     return
   }
 
   const result = spawnSync(
-    psql,
+    mysql,
     [
+      '--protocol=TCP',
       '-h',
       url.hostname,
-      '-p',
-      url.port || '5432',
-      '-U',
+      '-P',
+      url.port || '3306',
+      '-u',
       decodeURIComponent(url.username),
-      '-d',
+      '-D',
       decodeURIComponent(url.pathname.replace(/^\//, '')),
-      '-c',
-      'select current_database() as database, current_user as "user";',
+      '-e',
+      'select database() as `database`, current_user() as `user`;',
     ],
     {
       encoding: 'utf8',
       env: {
         ...process.env,
-        PGPASSWORD: decodeURIComponent(url.password),
+        MYSQL_PWD: decodeURIComponent(url.password),
       },
     }
   )
 
-  console.log('\npsql diagnostic:')
+  console.log('\nmysql diagnostic:')
   if (result.stdout.trim()) console.log(result.stdout.trim())
   if (result.stderr.trim()) console.log(result.stderr.trim())
 }
@@ -75,22 +70,14 @@ async function main() {
 
   console.log('Resolved database target:')
   console.log(`  host:     ${parsed.hostname}`)
-  console.log(`  port:     ${parsed.port || '5432'}`)
+  console.log(`  port:     ${parsed.port || '3306'}`)
   console.log(`  database: ${database}`)
   console.log(`  user:     ${user}`)
-  console.log(`  schema:   ${parsed.searchParams.get('schema') || 'public'}`)
   console.log(
     `  password: ${
       process.env.DB_PASSWORD || process.env.DATABASE_PASSWORD ? 'set' : 'not set'
     }`
   )
-
-  if (database === user) {
-    console.warn(
-      '\nWarning: the database name and user name are identical. Check DB_NAME;' +
-        ' it should be the database (for example BALF), not the user (for example BALF_user).'
-    )
-  }
 
   const prisma = new PrismaClient({ datasourceUrl: url })
 
@@ -98,7 +85,7 @@ async function main() {
     const rows = await prisma.$queryRawUnsafe<
       Array<{ current_database: string; current_user: string; version: string }>
     >(
-      'select current_database() as current_database, current_user as current_user, version() as version'
+      'select database() as `current_database`, current_user() as `current_user`, version() as `version`'
     )
     const row = rows[0]
 
@@ -110,7 +97,7 @@ async function main() {
     console.error('\nConnection: FAILED')
     console.error(error instanceof Error ? error.message : error)
     process.exitCode = 1
-    runPsqlDiagnostic(parsed)
+    runMysqlDiagnostic(parsed)
   } finally {
     await prisma.$disconnect()
   }

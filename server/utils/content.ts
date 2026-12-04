@@ -18,6 +18,30 @@ function stringArray(value: unknown): string[] {
   return value.map((item) => text(item)).filter(Boolean)
 }
 
+function jsonArray(value: unknown): any[] {
+  return Array.isArray(value) ? value : []
+}
+
+export function serializeVacancy(vacancy: any) {
+  return {
+    ...vacancy,
+    locations:
+      Array.isArray(vacancy.locations) && vacancy.locations.length > 0
+        ? vacancy.locations
+        : [vacancy.location || 'Addis Ababa'],
+  }
+}
+
+export function serializeApplication(application: any) {
+  return {
+    ...application,
+    languages: jsonArray(application.languages),
+    skills: jsonArray(application.skills),
+    uploadedFiles: jsonArray(application.uploadedFiles),
+    workExperienceInformation: jsonArray(application.workExperienceInformation),
+  }
+}
+
 export function toProductData(body: any) {
   return {
     name: text(body?.name),
@@ -98,6 +122,7 @@ export function toTestimonialData(body: any) {
 export function serializeTestimonial(testimonial: any) {
   return {
     ...testimonial,
+    highlights: Array.isArray(testimonial.highlights) ? testimonial.highlights : [],
     type: testimonial.type === 'EMPLOYEE' ? 'employee' : 'customer',
     createdAt: testimonial.createdAt instanceof Date
       ? testimonial.createdAt.toISOString()

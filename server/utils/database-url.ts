@@ -13,8 +13,8 @@ function first(names: string[]): string {
 }
 
 /**
- * Builds the PostgreSQL connection URL from either a complete DATABASE_URL or
- * from the separate values Plesk/hosting panels expose. Password and user are
+ * Builds the MySQL connection URL from either a complete DATABASE_URL or from
+ * the separate values Plesk/hosting panels expose. Password and user are
  * URL-encoded, so special characters do not break the connection string.
  */
 export function buildDatabaseUrl(): string {
@@ -24,7 +24,6 @@ export function buildDatabaseUrl(): string {
   const database = first(['DB_NAME', 'DATABASE_NAME'])
   const user = first(['DB_USER', 'DATABASE_USER'])
   const password = first(['DB_PASSWORD', 'DATABASE_PASSWORD'])
-  const schema = first(['DB_SCHEMA', 'DATABASE_SCHEMA']) || 'public'
 
   if (!rawHost || !database || !user) {
     const explicit = first(['DATABASE_URL'])
@@ -35,9 +34,9 @@ export function buildDatabaseUrl(): string {
   }
 
   let host = rawHost
-  let port = first(['DB_PORT', 'DATABASE_PORT']) || '5432'
+  let port = first(['DB_PORT', 'DATABASE_PORT']) || '3306'
 
-  // Plesk shows the host as "localhost:5432"; accept that form too.
+  // Plesk can show the host as "localhost:3306"; accept that form too.
   const ipv6Host = rawHost.match(/^\[(.+)\](?::(\d+))?$/)
   if (ipv6Host) {
     host = `[${ipv6Host[1]}]`
@@ -52,5 +51,5 @@ export function buildDatabaseUrl(): string {
     ? `${encodeURIComponent(user)}:${encodeURIComponent(password)}`
     : encodeURIComponent(user)
 
-  return `postgresql://${auth}@${host}:${port}/${encodeURIComponent(database)}?schema=${encodeURIComponent(schema)}`
+  return `mysql://${auth}@${host}:${port}/${encodeURIComponent(database)}`
 }

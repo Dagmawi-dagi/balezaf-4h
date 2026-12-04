@@ -7,7 +7,7 @@ Company website and admin workspace for an Ethiopian spirits producer based in A
 - **Nuxt 4 / Vue 3** with SSR and Nitro server routes
 - **Tailwind CSS 4** for styling
 - **Vueform** for forms
-- **PostgreSQL** with **Prisma 6**
+- **MySQL 8** with **Prisma 6**
 - **JWT + bcrypt** authentication (HttpOnly cookie `balezaf_token`)
 - **WebSocket** (`/_ws`) for real-time admin notifications
 
@@ -17,7 +17,7 @@ This repository uses **npm** only. `package-lock.json` is the single lockfile, a
 
 - Node.js 20+
 - npm 10+
-- PostgreSQL 14+
+- MySQL 8 (or MariaDB 10.5+)
 
 ## Local setup
 
@@ -30,11 +30,10 @@ Set these in `.env` (the separate format is also what Plesk/hosting panels expos
 
 ```env
 DB_HOST="localhost"
-DB_PORT="5432"
+DB_PORT="3306"
 DB_NAME="BALF"
-DB_USER="BALF_user"
+DB_USER="BALF"
 DB_PASSWORD="your-database-password"
-DB_SCHEMA="public"
 
 JWT_SECRET="a-long-random-secret"
 NUXT_PUBLIC_SITE_URL="http://localhost:3000"   # public origin in production
@@ -43,7 +42,7 @@ NUXT_PUBLIC_SITE_URL="http://localhost:3000"   # public origin in production
 A single `DATABASE_URL` is still supported as a fallback:
 
 ```env
-# DATABASE_URL="postgresql://BALF_user:password@localhost:5432/BALF?schema=public"
+# DATABASE_URL="mysql://BALF:password@localhost:3306/BALF"
 ```
 
 Optional:
@@ -94,7 +93,7 @@ prisma/
 public/           Favicons, fonts, static images
 ```
 
-Data flows in one direction: **page → composable → API route → Prisma → PostgreSQL**, with admin editors writing back through the same composables.
+Data flows in one direction: **page → composable → API route → Prisma → MySQL**, with admin editors writing back through the same composables.
 
 ## Feature development workflow
 
@@ -161,7 +160,7 @@ The sidebar is fixed to the left and scrolls independently. Tabs:
 
 ## Inquiries and real-time notifications
 
-Public contact, home, and order submissions go to `POST /api/inquiries` and are stored in PostgreSQL. Admin sessions connect to `/_ws`, which requires the `balezaf_token` cookie. New inquiries appear immediately with a toast, and admins can enable browser notifications and an alert tone per device.
+Public contact, home, and order submissions go to `POST /api/inquiries` and are stored in MySQL. Admin sessions connect to `/_ws`, which requires the `balezaf_token` cookie. New inquiries appear immediately with a toast, and admins can enable browser notifications and an alert tone per device.
 
 The event bus is in-process memory, so multiple app instances would need a shared adapter such as Redis.
 
@@ -189,7 +188,7 @@ npm run build
 node .output/server/index.mjs
 ```
 
-The server reads `.env` from the project root at startup, but never overrides variables already injected by the platform. With separate database values, set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and optionally `DB_SCHEMA`. `DATABASE_URL` is used only when the separate values are missing.
+The server reads `.env` from the project root at startup, but never overrides variables already injected by the platform. With separate database values, set `DB_HOST`, `DB_PORT` (default `3306`), `DB_NAME`, `DB_USER`, and `DB_PASSWORD`. `DATABASE_URL` is used only when the separate values are missing.
 
 ### Plesk
 
@@ -199,35 +198,48 @@ In **Node.js → Environment variables**, add:
 
 ```env
 DB_HOST=localhost
-DB_PORT=5432
+DB_PORT=3306
 DB_NAME=BALF
-DB_USER=BALF_user
+DB_USER=BALF
 DB_PASSWORD=your-database-password
-DB_SCHEMA=public
 JWT_SECRET=a-long-random-secret
 NUXT_PUBLIC_SITE_URL=https://your-domain.example
 ```
 
 Run `npm install`, `npm run prisma:migrate`, and `npm run build`, then restart the Node.js app. If Plesk does not expose the variables to SSH, create a `.env` file with the same keys for the CLI commands; the running app reads Plesk's process environment and falls back to that `.env` file.
 
-Plesk log location for the 500: **Logs** in the Node.js panel, or `~/.npm/_logs` for install failures. A `JWT_SECRET` is required in production, and the database user needs rights on the `BALF` database and `public` schema.
+Plesk log location for the 500: **Logs** in the Node.js panel, or `~/.npm/_logs` for install failures. A `JWT_SECRET` is required in production, and the database user needs full rights on the `BALF` database (Plesk grants this when you attach the user to the database).
 
-#### Troubleshooting `P1010`
+#### Troubleshooting the database connection
 
-`P1010: User was denied access on the database ...` is an authorization rejection from PostgreSQL's `pg_hba.conf`, not necessarily a wrong database name. The name Prisma prints can be the user or host parsed from the server message, so run:
+Run the diagnostic first:
 
 ```bash
 npm run db:info
 ```
 
-If the Prisma connection fails, the script retries with `psql` and prints the raw `FATAL:` line, which names the actual authentication method (for example `Ident authentication failed for user ...`).
+It prints the resolved host, port, database, and user, then tries the Prisma connection. On failure it retries with the `mysql` client so the raw server message is visible.
 
-If that method is `ident`, `peer`, `pam`, `ldap`, `gssapi`, or `cert`, change the matching `pg_hba.conf` rules for `127.0.0.1/32` and `::1/128` to `scram-sha-256`, then reload:
+Common MySQL errors:
 
-```sql
-SELECT pg_reload_conf();
-ALTER ROLE "BALF_user" WITH LOGIN PASSWORD 'new-password';
-GRANT CONNECT ON DATABASE "BALF" TO "BALF_user";
-```
+**`P1000: Authentication failed` or `ERROR 1045 (28000): Access denied`**
 
-Also try `DB_HOST=127.0.0.1` instead of `localhost` when IPv6 is not configured for PostgreSQL.
+The user name or password is wrong. In **Plesk → Databases → BALF → Users**, reset the password and make sure the user is attached to `BALF`. Put the same value in `.env` and in **Node.js → Environment variables**.
+
+**`P1001: Can't reach database server` or `ECONNREFUSED`**
+
+MySQL is not listening on that host/port. Confirm the port (`3306` by default) and try `DB_HOST=127.0.0.1` instead of `localhost`.
+
+**`P1003: Database does not exist`**
+
+Create the database in **Plesk → Databases**, then set `DB_NAME` to the exact name (case-sensitive on some setups).
+
+**`P1010` / `P1014` on MySQL**
+
+Usually means the database name and user name are mismatched or the user has no privileges. `npm run db:info` shows both values. The database name is the container (for example `BALF`), while the user is the login (often also `BALF` in Plesk).
+
+**Migration fails with a provider mismatch**
+
+This project's migration history is MySQL-only. If you are reusing an old PostgreSQL database directory, remove the database (or the old `_prisma_migrations` table) and run `npm run prisma:migrate` again. The baseline migration creates all tables from scratch.
+
+> Moving an existing PostgreSQL deployment to MySQL? Back up the PostgreSQL data first. `prisma migrate deploy` creates empty MySQL tables; copy content across with a script or re-seed with `npm run prisma:seed`.

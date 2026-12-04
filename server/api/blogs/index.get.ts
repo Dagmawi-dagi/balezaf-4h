@@ -24,12 +24,12 @@ export default defineEventHandler(async (event) => {
 
   if (search) {
     whereClause.OR = [
-      { title: { contains: search, mode: 'insensitive' } },
-      { titleAm: { contains: search, mode: 'insensitive' } },
-      { excerpt: { contains: search, mode: 'insensitive' } },
-      { excerptAm: { contains: search, mode: 'insensitive' } },
-      { content: { contains: search, mode: 'insensitive' } },
-      { contentAm: { contains: search, mode: 'insensitive' } },
+      { title: { contains: search } },
+      { titleAm: { contains: search } },
+      { excerpt: { contains: search } },
+      { excerptAm: { contains: search } },
+      { content: { contains: search } },
+      { contentAm: { contains: search } },
     ]
   }
 

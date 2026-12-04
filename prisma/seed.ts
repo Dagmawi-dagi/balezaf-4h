@@ -218,7 +218,12 @@ async function main() {
       where: { title: job.title },
     })
     if (!existing) {
-      const createdJob = await prisma.vacancy.create({ data: job })
+      const createdJob = await prisma.vacancy.create({
+        data: {
+          ...job,
+          locations: [job.location || 'Addis Ababa'],
+        },
+      })
 
       // Seed a sample application for the first job
       if (job.title === 'Brand & Partnerships Manager') {
@@ -231,6 +236,10 @@ async function main() {
             coverLetter: 'I have 4 years of luxury hospitality management in Bole and would love to champion Balezaf across Addis venues.',
             resumeUrl: 'https://example.com/resumes/abebe-tadesse-cv.pdf',
             status: 'REVIEWING',
+            languages: ['Amharic', 'English'],
+            skills: ['brand activation', 'hospitality management'],
+            uploadedFiles: [],
+            workExperienceInformation: [],
           },
         })
       }

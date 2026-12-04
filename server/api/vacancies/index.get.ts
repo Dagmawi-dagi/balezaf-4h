@@ -1,6 +1,7 @@
 import { defineEventHandler, getQuery } from 'h3'
 import { prisma } from '../../utils/prisma'
 import { getUserFromEvent } from '../../utils/auth'
+import { serializeVacancy } from '../../utils/content'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
@@ -27,9 +28,8 @@ export default defineEventHandler(async (event) => {
 
   // Format with position_name compatibility
   const formatted = vacancies.map((v) => ({
-    ...v,
+    ...serializeVacancy(v),
     position_name: v.positionName || v.title,
-    locations: v.locations && v.locations.length > 0 ? v.locations : [v.location || 'Addis Ababa'],
     company: v.company || 'BALEZAF ALCOHOL & LIQUORS FACTORY PLC',
     salary: v.salary || 'based in the company scale',
     deadline: v.deadline || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),

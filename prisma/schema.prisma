@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -83,7 +83,7 @@ model Vacancy {
   title        String
   positionName String?
   company      String               @default("Balezaf Alcohol & Liquors Factory PLC")
-  locations    String[]             @default(["Addis Ababa"])
+  locations    Json                 @default("[\"Addis Ababa\"]")
   deadline     DateTime?
   salary       String?              @default("Competitive salary based on company scale")
   team         String?              @default("Operations · Addis Ababa")
@@ -109,10 +109,10 @@ model VacancyApplication {
   phoneNumber               String?
   gender                    String?
   workExperience            String?
-  languages                 String[]          @default([])
-  skills                    String[]          @default([])
+  languages                 Json              @default("[]")
+  skills                    Json              @default("[]")
   workExperienceInformation Json?
-  uploadedFiles             String[]          @default([])
+  uploadedFiles             Json              @default("[]")
   files                     UploadedFile[]
   resumeUrl                 String?           @db.Text
   coverLetter               String?           @db.Text
@@ -212,7 +212,7 @@ model Testimonial {
   specialty       String?
   quote           String          @db.Text
   quoteAm         String?         @db.Text
-  highlights      String[]        @default([])
+  highlights      Json            @default("[]")
   sortOrder       Int             @default(0)
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt

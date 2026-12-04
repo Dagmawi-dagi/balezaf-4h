@@ -1,6 +1,7 @@
 import { defineEventHandler, getRouterParam, readBody, createError } from 'h3'
 import { prisma } from '../../../utils/prisma'
 import { requireAdmin } from '../../../utils/auth'
+import { serializeApplication } from '../../../utils/content'
 
 const VALID_STATUSES = ['PENDING', 'REVIEWING', 'INTERVIEWED', 'ACCEPTED', 'REJECTED'] as const
 
@@ -52,6 +53,6 @@ export default defineEventHandler(async (event) => {
 
   return {
     success: true,
-    data: updated,
+    data: serializeApplication(updated),
   }
 })

@@ -3,7 +3,7 @@ import { prisma } from '../../utils/prisma'
 import { requireAuth } from '../../utils/auth'
 
 // Client-side compression keeps avatars small, but enforce a hard ceiling so a
-// malformed request cannot store an arbitrarily large value in PostgreSQL.
+// malformed request cannot store an arbitrarily large value in MySQL.
 const MAX_AVATAR_CHARS = 2_500_000
 
 export default defineEventHandler(async (event) => {

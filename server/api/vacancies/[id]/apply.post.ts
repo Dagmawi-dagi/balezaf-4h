@@ -9,6 +9,7 @@ import {
   type PendingUpload,
   type SavedUpload,
 } from '../../../utils/uploads'
+import { serializeApplication } from '../../../utils/content'
 
 export default defineEventHandler(async (event) => {
   const routerVacancyId = getRouterParam(event, 'id')
@@ -197,7 +198,7 @@ export default defineEventHandler(async (event) => {
     return {
       success: true,
       message: 'Vacancy applied successfully!',
-      data: application,
+      data: serializeApplication(application),
     }
   } catch (error) {
     // Never leave orphaned files behind if saving the application failed.

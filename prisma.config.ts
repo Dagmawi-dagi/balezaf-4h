@@ -26,13 +26,13 @@ if (!databaseUrl) {
         'Database connection is not configured for the Prisma CLI.',
         'Create a .env file in the project root (next to package.json) containing:',
         '  DB_HOST=localhost',
-        '  DB_PORT=5432',
+        '  DB_PORT=3306',
         '  DB_NAME=BALF',
-        '  DB_USER=BALF_user',
+        '  DB_USER=BALF',
         '  DB_PASSWORD=your-database-password',
-        '  DB_SCHEMA=public',
-        'or set DATABASE_URL. Plesk panel environment variables are not always',
-        'visible to SSH/CLI commands, so keep a .env file in the application root.',
+        'or set DATABASE_URL (mysql://user:password@host:3306/database).',
+        'Plesk panel environment variables are not always visible to SSH/CLI',
+        'commands, so keep a .env file in the application root.',
       ].join('\n')
     )
   }

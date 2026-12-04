@@ -1,5 +1,6 @@
 import { defineEventHandler, getRouterParam, createError } from 'h3'
 import { prisma } from '../../utils/prisma'
+import { serializeVacancy } from '../../utils/content'
 
 export default defineEventHandler(async (event) => {
   const id = getRouterParam(event, 'id')
@@ -29,6 +30,6 @@ export default defineEventHandler(async (event) => {
 
   return {
     success: true,
-    data: vacancy,
+    data: serializeVacancy(vacancy),
   }
 })

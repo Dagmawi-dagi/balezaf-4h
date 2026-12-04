@@ -1,6 +1,7 @@
 import { defineEventHandler, getQuery } from 'h3'
 import { prisma } from '../../utils/prisma'
 import { requireAdmin } from '../../utils/auth'
+import { serializeApplication } from '../../utils/content'
 
 export default defineEventHandler(async (event) => {
   requireAdmin(event)
@@ -37,6 +38,6 @@ export default defineEventHandler(async (event) => {
 
   return {
     success: true,
-    data: applications,
+    data: applications.map(serializeApplication),
   }
 })

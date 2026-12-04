@@ -213,7 +213,7 @@ function requireAtLeastOneLanguage(data: Record<string, any>, pairs: LanguagePai
 }
 
 // Client-side image compression helper (max 960px width, 82% quality)
-// Keeps event and testimonial photos small before they are stored in PostgreSQL
+// Keeps event and testimonial photos small before they are stored in MySQL
 async function processImageFile(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     if (!file.type.startsWith('image/')) {

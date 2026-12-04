@@ -1,6 +1,7 @@
 import { defineEventHandler, readBody, createError } from 'h3'
 import { prisma } from '../../utils/prisma'
 import { requireAdmin } from '../../utils/auth'
+import { serializeVacancy } from '../../utils/content'
 
 export default defineEventHandler(async (event) => {
   requireAdmin(event)
@@ -52,6 +53,6 @@ export default defineEventHandler(async (event) => {
 
   return {
     success: true,
-    data: vacancy,
+    data: serializeVacancy(vacancy),
   }
 })
