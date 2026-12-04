@@ -116,7 +116,14 @@ const submitInquiry = async (FormD: any, form$: any) => {
         </div>
 
         <div class="mt-8 overflow-hidden rounded-[2rem] border border-[#d9e6d5] bg-[#dfead9] shadow-[0_18px_45px_rgba(24,59,42,0.1)]">
-          <iframe :title="t.contactPage.mapTitle" src="https://www.openstreetmap.org/export/embed.html?bbox=38.7153%2C9.0085%2C38.7753%2C9.0685&amp;layer=mapnik&amp;marker=9.038473%2C38.745263" class="h-[420px] w-full border-0 sm:h-[520px]" loading="lazy"></iframe>
+          <iframe
+            :title="t.contactPage.mapTitle"
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2985.991199337305!2d38.74526287353448!3d9.038472991023255!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x164b8f59d1ba363f%3A0x65e63546f4781146!2sBalezaf%20Alcohol%20Factory%20Store!5e1!3m2!1sen!2set!4v1796388846553!5m2!1sen!2set"
+            class="h-[420px] w-full border-0 sm:h-[520px]"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+          ></iframe>
         </div>
       </div>
     </section>
