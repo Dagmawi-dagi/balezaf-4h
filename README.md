@@ -40,7 +40,7 @@ JWT_SECRET="a-long-random-secret"
 NUXT_PUBLIC_SITE_URL="http://localhost:3000"   # public origin in production
 ```
 
-A single `DATABASE_URL` is still supported and takes precedence:
+A single `DATABASE_URL` is still supported as a fallback:
 
 ```env
 # DATABASE_URL="postgresql://BALF_user:password@localhost:5432/BALF?schema=public"
@@ -189,7 +189,7 @@ npm run build
 node .output/server/index.mjs
 ```
 
-The built server does not load `.env` automatically — inject the variables from the platform. With separate database values, set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and optionally `DB_SCHEMA` instead of `DATABASE_URL`. A full `DATABASE_URL` still works and takes precedence.
+The built server does not load `.env` automatically — inject the variables from the platform. With separate database values, set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and optionally `DB_SCHEMA`. `DATABASE_URL` is used only when the separate values are missing. The server also loads a `.env` file from the project root if one is present, without overriding platform variables.
 
 ### Plesk
 

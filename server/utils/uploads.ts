@@ -1,7 +1,10 @@
+import { loadEnv } from './env'
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { createError } from 'h3'
+
+loadEnv()
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024 // 10 MB per file
 export const MAX_TOTAL_UPLOAD_BYTES = 25 * 1024 * 1024 // 25 MB per application

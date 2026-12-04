@@ -1,4 +1,7 @@
+import { loadEnv } from './env'
 import jwt from 'jsonwebtoken'
+
+loadEnv()
 
 const configuredSecret = process.env.JWT_SECRET?.trim()
 

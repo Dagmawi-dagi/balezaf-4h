@@ -1,3 +1,5 @@
+import { loadEnv } from './env'
+
 function read(name: string): string {
   return (process.env[name] || '').trim()
 }
@@ -16,8 +18,7 @@ function first(names: string[]): string {
  * URL-encoded, so special characters do not break the connection string.
  */
 export function buildDatabaseUrl(): string {
-  const explicit = first(['DATABASE_URL'])
-  if (explicit) return explicit
+  loadEnv()
 
   const rawHost = first(['DB_HOST', 'DATABASE_HOST'])
   const database = first(['DB_NAME', 'DATABASE_NAME'])
@@ -26,8 +27,10 @@ export function buildDatabaseUrl(): string {
   const schema = first(['DB_SCHEMA', 'DATABASE_SCHEMA']) || 'public'
 
   if (!rawHost || !database || !user) {
+    const explicit = first(['DATABASE_URL'])
+    if (explicit) return explicit
     throw new Error(
-      'Database connection is not configured. Set DATABASE_URL, or set DB_HOST, DB_NAME, DB_USER and DB_PASSWORD.'
+      'Database connection is not configured. Set DB_HOST, DB_NAME, DB_USER and DB_PASSWORD, or set DATABASE_URL.'
     )
   }
 
